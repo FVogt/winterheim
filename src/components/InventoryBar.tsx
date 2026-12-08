@@ -1,0 +1,55 @@
+import { getItemDefinition, type ItemId } from '../data/items';
+
+type InventoryBarProps = {
+  itemIds: ItemId[];
+  selectedItemId: ItemId | null;
+  onToggleItem: (itemId: ItemId) => void;
+};
+
+export function InventoryBar({
+  itemIds,
+  selectedItemId,
+  onToggleItem,
+}: InventoryBarProps) {
+  return (
+    <section className="inventory-bar" aria-label="Inventar">
+      <p className="inventory-bar__label">Inventar</p>
+      <div className="inventory-bar__items">
+        {itemIds.length === 0 ? (
+          <p className="inventory-bar__empty">Leer</p>
+        ) : (
+          itemIds.map((itemId) => {
+            const item = getItemDefinition(itemId);
+            if (!item) {
+              return null;
+            }
+
+            const isSelected = selectedItemId === itemId;
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={
+                  isSelected
+                    ? 'inventory-bar__item inventory-bar__item--selected'
+                    : 'inventory-bar__item'
+                }
+                aria-label={item.name}
+                aria-pressed={isSelected}
+                onClick={() => onToggleItem(item.id)}
+              >
+                <img
+                  className="inventory-bar__icon"
+                  src={item.iconSrc}
+                  alt=""
+                  draggable={false}
+                />
+              </button>
+            );
+          })
+        )}
+      </div>
+    </section>
+  );
+}

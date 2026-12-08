@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kerze">
+  <rect width="64" height="64" rx="12" fill="#1a2f35"/>
+  <rect x="26" y="26" width="12" height="26" rx="2" fill="#f3ead7"/>
+  <path d="M32 14 C36 18 36 22 32 26 C28 22 28 18 32 14 Z" fill="#c9a35a"/>
+  <rect x="31" y="24" width="2" height="4" fill="#8b6914"/>
+  <rect x="22" y="50" width="20" height="5" rx="2" fill="#a88840"/>
+</svg>

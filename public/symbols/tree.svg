@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tanne">
+  <rect width="64" height="64" rx="12" fill="#1a2f35"/>
+  <path d="M32 10 L46 28 H38 L48 40 H36 L50 52 H14 L28 40 H16 L26 28 H18 Z" fill="#3f7a4c"/>
+  <rect x="28" y="50" width="8" height="8" rx="1" fill="#8b6914"/>
+</svg>
