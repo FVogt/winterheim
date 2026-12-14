@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Linke Herzhaelfte">
+  <defs>
+    <linearGradient id="wood-left" x1="10" y1="10" x2="40" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e2b87a"/>
+      <stop offset="55%" stop-color="#c99658"/>
+      <stop offset="100%" stop-color="#a8743c"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <!-- Shared cut: vertical centre with rightward puzzle tab (y=28 to 40, r=6). -->
+  <path
+    fill="url(#wood-left)"
+    stroke="#7a4e28"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+    d="M32 16
+       C32 10 26 6 20 8
+       C12 11 8 18 8 24
+       C8 34 18 44 32 54
+       L32 40
+       A6 6 0 0 1 32 28
+       L32 16
+       Z"
+  />
+  <path
+    d="M14 22 C18 26 20 32 18 38 M20 18 C24 24 26 30 24 40 M26 20 C28 28 28 36 27 44"
+    fill="none"
+    stroke="#8a5a30"
+    stroke-width="0.7"
+    opacity="0.35"
+    stroke-linecap="round"
+  />
+</svg>

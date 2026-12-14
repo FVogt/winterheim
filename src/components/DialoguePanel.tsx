@@ -1,28 +1,82 @@
-import type { DialogueDefinition, DialogueTopicId } from '../data/dialogues';
+import {
+  getAvailableDialogueTopics,
+  getDialogueGreeting,
+  type DialogueDefinition,
+  type DialogueTopicId,
+} from '../data/dialogues';
+import type { StoryLine } from '../data/storySequences';
+import type { ProgressFlags } from '../game/types';
 
 type DialoguePanelProps = {
   dialogue: DialogueDefinition;
+  progressFlags: ProgressFlags;
   showFirstExchange: boolean;
   discussedTopicIds: DialogueTopicId[];
   activeTopicId: DialogueTopicId | null;
   onContinuePastIntro: () => void;
   onSelectTopic: (topicId: DialogueTopicId) => void;
   onClose: () => void;
+  /** Scripted multi-line conversation (e.g. inventory item handover). */
+  scriptedLine?: StoryLine | null;
+  onAdvanceScripted?: () => void;
 };
+
+function getScriptedSpeakerLabel(
+  line: StoryLine,
+  npcDisplayName: string,
+): string | null {
+  if (line.speaker === 'narrator') {
+    return null;
+  }
+
+  if (line.speaker === 'player') {
+    return 'Du';
+  }
+
+  return line.speakerName ?? npcDisplayName;
+}
+
+function getScriptedSpeakerClassName(line: StoryLine): string {
+  if (line.speaker === 'player') {
+    return 'dialogue-panel__speaker dialogue-panel__speaker--player';
+  }
+
+  return 'dialogue-panel__speaker';
+}
+
+function getScriptedTextClassName(line: StoryLine): string {
+  if (line.speaker === 'narrator') {
+    return 'dialogue-panel__text dialogue-panel__text--narrator';
+  }
+
+  return 'dialogue-panel__text';
+}
 
 export function DialoguePanel({
   dialogue,
+  progressFlags,
   showFirstExchange,
   discussedTopicIds,
   activeTopicId,
   onContinuePastIntro,
   onSelectTopic,
   onClose,
+  scriptedLine = null,
+  onAdvanceScripted,
 }: DialoguePanelProps) {
+  const topics = getAvailableDialogueTopics(dialogue, progressFlags);
   const activeTopic =
-    dialogue.topics.find((topic) => topic.id === activeTopicId) ?? null;
+    topics.find((topic) => topic.id === activeTopicId) ?? null;
 
-  const spokenText = activeTopic ? activeTopic.response : dialogue.greeting;
+  const spokenText = activeTopic
+    ? activeTopic.response
+    : getDialogueGreeting(dialogue, progressFlags);
+
+  const scriptedMode = scriptedLine != null;
+  const scriptedSpeakerLabel =
+    scriptedMode && scriptedLine
+      ? getScriptedSpeakerLabel(scriptedLine, dialogue.displayName)
+      : null;
 
   return (
     <section
@@ -32,18 +86,58 @@ export function DialoguePanel({
       aria-label={`Gespräch mit ${dialogue.displayName}`}
     >
       <div className="dialogue-panel__header">
-        <h2 className="dialogue-panel__speaker">{dialogue.displayName}</h2>
-        <button
-          type="button"
-          className="dialogue-panel__end"
-          onClick={onClose}
-        >
-          Gespräch beenden
-        </button>
+        {scriptedMode && scriptedLine ? (
+          scriptedSpeakerLabel ? (
+            <h2 className={getScriptedSpeakerClassName(scriptedLine)}>
+              {scriptedSpeakerLabel}
+            </h2>
+          ) : (
+            <h2
+              className="dialogue-panel__speaker dialogue-panel__speaker--empty"
+              aria-hidden="true"
+            >
+              {'\u00A0'}
+            </h2>
+          )
+        ) : (
+          <h2 className="dialogue-panel__speaker">{dialogue.displayName}</h2>
+        )}
+        {scriptedMode ? null : (
+          <button
+            type="button"
+            className="dialogue-panel__end"
+            onClick={onClose}
+          >
+            Gespräch beenden
+          </button>
+        )}
       </div>
 
       <div className="dialogue-panel__body">
-        {showFirstExchange ? (
+        {scriptedMode && scriptedLine ? (
+          <>
+            <p
+              className={getScriptedTextClassName(scriptedLine)}
+              aria-live="polite"
+            >
+              {scriptedLine.text}
+            </p>
+
+            <div
+              className="dialogue-panel__topics"
+              role="group"
+              aria-label="Gespräch fortsetzen"
+            >
+              <button
+                type="button"
+                className="dialogue-panel__topic"
+                onClick={onAdvanceScripted}
+              >
+                <span className="dialogue-panel__topic-label">Weiter</span>
+              </button>
+            </div>
+          </>
+        ) : showFirstExchange ? (
           <div className="dialogue-panel__exchange">
             <p className="dialogue-panel__line dialogue-panel__line--player">
               <span className="dialogue-panel__line-speaker">Du</span>
@@ -74,7 +168,7 @@ export function DialoguePanel({
               role="group"
               aria-label="Gesprächsthemen"
             >
-              {dialogue.topics.map((topic) => {
+              {topics.map((topic) => {
                 const discussed = discussedTopicIds.includes(topic.id);
                 const selected = activeTopicId === topic.id;
 
@@ -89,7 +183,14 @@ export function DialoguePanel({
                     ]
                       .filter(Boolean)
                       .join(' ')}
-                    onClick={() => onSelectTopic(topic.id)}
+                    onClick={() => {
+                      if (topic.closesDialogue) {
+                        onClose();
+                        return;
+                      }
+
+                      onSelectTopic(topic.id);
+                    }}
                   >
                     <span className="dialogue-panel__topic-label">
                       {topic.label}

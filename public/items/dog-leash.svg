@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hundeleine">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <path d="M14 28 C18 18, 30 18, 34 28 C38 38, 26 44, 22 36 C18 28, 28 26, 36 32 C44 38, 48 30, 46 24" fill="none" stroke="#b33a3a" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="48" cy="22" r="5" fill="none" stroke="#c9a35a" stroke-width="2.5"/>
+  <path d="M52 24 L58 30" stroke="#c9a35a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M56 28 L60 26 M56 32 L60 34" stroke="#c9a35a" stroke-width="2" stroke-linecap="round"/>
+</svg>

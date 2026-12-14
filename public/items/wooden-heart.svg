@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zusammengesetztes Holzherz">
+  <defs>
+    <linearGradient id="wood-left-full" x1="8" y1="8" x2="40" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e2b87a"/>
+      <stop offset="55%" stop-color="#c99658"/>
+      <stop offset="100%" stop-color="#a8743c"/>
+    </linearGradient>
+    <linearGradient id="wood-right-full" x1="24" y1="8" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c48a52"/>
+      <stop offset="50%" stop-color="#9a6438"/>
+      <stop offset="100%" stop-color="#734828"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <!-- Assembled from the same shared cut geometry as the two halves. -->
+  <path
+    fill="url(#wood-left-full)"
+    stroke="#7a4e28"
+    stroke-width="1.1"
+    stroke-linejoin="round"
+    d="M32 16
+       C32 10 26 6 20 8
+       C12 11 8 18 8 24
+       C8 34 18 44 32 54
+       L32 40
+       A6 6 0 0 1 32 28
+       L32 16
+       Z"
+  />
+  <path
+    fill="url(#wood-right-full)"
+    stroke="#5a3218"
+    stroke-width="1.1"
+    stroke-linejoin="round"
+    d="M32 16
+       L32 28
+       A6 6 0 0 0 32 40
+       L32 54
+       C46 44 56 34 56 24
+       C56 18 52 11 44 8
+       C38 6 32 10 32 16
+       Z"
+  />
+  <path
+    d="M32 16 L32 28 A6 6 0 0 0 32 40 L32 54"
+    fill="none"
+    stroke="#5a3a20"
+    stroke-width="0.55"
+    opacity="0.4"
+  />
+  <path
+    d="M14 22 C18 26 20 32 18 38 M46 22 C42 26 40 32 42 38"
+    fill="none"
+    stroke="#6a4428"
+    stroke-width="0.65"
+    opacity="0.3"
+    stroke-linecap="round"
+  />
+</svg>

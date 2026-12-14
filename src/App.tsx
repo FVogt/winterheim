@@ -16,21 +16,54 @@ function App() {
     selectedItemId,
     inspectionText,
     inspectionAction,
+    inspectionSecondaryAction,
     activeOverlay,
     chestWheels,
     chestFeedback,
     doorDigits,
     doorFeedback,
+    combinationFeedback,
+    orderFeedback,
+    pickupFeedback,
+    pickupPuzzleClues,
+    routePuzzleClues,
+    deductionFeedback,
+    routeFeedback,
+    contactPlateFeedback,
+    clockOffsetFeedback,
+    clockOffsetDocumentsExpanded,
+    clockOffsetScrollTop,
+    setClockOffsetDocumentsExpanded,
+    setClockOffsetScrollTop,
+    maintenanceBoxFeedback,
+    maintenanceBoxScrollTop,
+    setMaintenanceBoxScrollTop,
+    timelineFeedback,
+    timelineDocumentsExpanded,
+    timelineScrollTop,
+    setTimelineDocumentsExpanded,
+    setTimelineScrollTop,
+    technicalFeedback,
+    technicalDocumentsExpanded,
+    technicalScrollTop,
+    setTechnicalDocumentsExpanded,
+    setTechnicalScrollTop,
     activeHintGroup,
     revealedHintCount,
     dialogueShowFirstExchange,
     activeDialogueTopicId,
+    storySequenceLineIndex,
     beginNewAdventure,
     completeIntro,
     completeVillageIntro,
     prepareGameEntry,
     activateHotspot,
     toggleInventoryItem,
+    openInventory,
+    useInventoryItemFromOverlay,
+    combineInventoryItems,
+    clearCombinationFeedback,
+    grantDevSampleItems,
     runInspectionAction,
     closeOverlay,
     openHints,
@@ -42,13 +75,79 @@ function App() {
     tryOpenChest,
     collectCrankFromChest,
     openDocument,
+    openDocumentFromLetterTray,
+    openInvestigationDocumentFromFolder,
+    openInvestigation,
+    closeInvestigationToJournal,
+    discoverInvestigationDocument,
+    prepareInvestigationClockView,
+    prepareInvestigationTimelineView,
+    prepareInvestigationTechnicalView,
+    openInvestigationDocumentFromClockOffset,
+    openInvestigationDocumentFromTimeline,
+    openInvestigationDocumentFromTechnical,
     enterDoorDigit,
     backspaceDoorDigit,
     tryOpenDoor,
     leaveCabin,
-    continueMamaIntro,
+    continueNpcIntro,
     selectDialogueTopic,
+    selectDeductionSuspect,
+    toggleDeductionEvidence,
+    clearDeductionEvidence,
+    submitDeduction,
+    selectRouteNode,
+    undoRouteNode,
+    resetRouteDraft,
+    submitRouteReconstruction,
+    submitGearOrder,
+    assignPickupPerson,
+    cyclePickupScratch,
+    submitPickupList,
     completeChapterTransition,
+    advanceStorySequence,
+    openStorySequenceReplay,
+    collectSecondLetterHalfFromCabinet,
+    collectBrassStencilFromCabinet,
+    rotateFloorPlanStencil,
+    removeFloorPlanStencil,
+    placeFloorPlanStencil,
+    revealTavernSymbolLock,
+    stepTavernSymbolLock,
+    confirmTavernSymbolLock,
+    swapContactPlate,
+    rotateContactPlate,
+    submitContactPlatePuzzle,
+    stepClockOffsetValue,
+    resetClockOffsets,
+    submitClockOffsetPuzzle,
+    selectTimelineTime,
+    resetTimelineDraft,
+    submitTimelinePuzzle,
+    selectTechnicalReconstructionField,
+    toggleTechnicalReconstructionEvidence,
+    resetTechnicalReconstructionDraft,
+    submitTechnicalReconstructionPuzzle,
+    assignSuspectTheoryEvidence,
+    clearSuspectTheoryEvidence,
+    evaluateTheoryConfrontation,
+    enableInvestigationConfrontation,
+    submitSuspectConfrontation,
+    activateMaintenanceBoxCover,
+    inspectMaintenanceEventStrip,
+    inspectMaintenanceIndicator,
+    inspectMaintenanceKeySocket,
+    takeMetalFragmentFromMaintenanceBox,
+    takeLeftHeartHalfFromMaintenanceBox,
+    activateEmergencyReleaseMechanism,
+    stepEmergencyReleaseWheel,
+    undoEmergencyReleaseMove,
+    resetEmergencyReleasePuzzle,
+    submitEmergencyReleasePuzzle,
+    openEmergencyReleaseInstructions,
+    emergencyReleaseFeedback,
+    openWinterheimMessage,
+    continueWinterheimMessage,
     resetProgress,
   } = useGameState();
 
@@ -122,8 +221,13 @@ function App() {
         journalUnlocked={progress.flags.cabinCompleted}
         progressFlags={progress.flags}
         discussedDialogueTopics={progress.discussedDialogueTopics}
+        investigationEvidence={progress.investigationEvidence}
+        discoveredInvestigationDocuments={
+          progress.discoveredInvestigationDocuments
+        }
         inspectionText={inspectionText}
         inspectionAction={inspectionAction}
+        inspectionSecondaryAction={inspectionSecondaryAction}
         inventory={progress.inventory}
         selectedItemId={selectedItemId}
         activeOverlay={activeOverlay}
@@ -138,8 +242,49 @@ function App() {
         revealedHintCount={revealedHintCount}
         dialogueShowFirstExchange={dialogueShowFirstExchange}
         activeDialogueTopicId={activeDialogueTopicId}
+        storySequenceLineIndex={storySequenceLineIndex}
+        combinationFeedback={combinationFeedback}
+        orderFeedback={orderFeedback}
+        pickupFeedback={pickupFeedback}
+        pickupAssignments={progress.pickupAssignments}
+        pickupScratchpad={progress.pickupScratchpad}
+        pickupPuzzleClues={pickupPuzzleClues}
+        routePuzzleClues={routePuzzleClues}
+        deductionSuspectId={progress.deductionDraft?.suspectId ?? null}
+        deductionEvidenceIds={progress.deductionDraft?.evidenceIds ?? []}
+        deductionFeedback={deductionFeedback}
+        routeDraft={progress.routeDraft}
+        routeFeedback={routeFeedback}
+        stencilOrientation={progress.stencilOrientation}
+        tavernSymbolLockWheels={progress.tavernSymbolLockWheels}
+        contactPlateBoard={progress.contactPlatePuzzle.board}
+        contactPlateFeedback={contactPlateFeedback}
+        clockOffsets={progress.clockOffsets}
+        clockOffsetFeedback={clockOffsetFeedback}
+        clockOffsetDocumentsExpanded={clockOffsetDocumentsExpanded}
+        clockOffsetScrollTop={clockOffsetScrollTop}
+        maintenanceBoxFeedback={maintenanceBoxFeedback}
+        maintenanceBoxScrollTop={maintenanceBoxScrollTop}
+        timelineDraft={progress.timelineDraft}
+        timelineFeedback={timelineFeedback}
+        timelineDocumentsExpanded={timelineDocumentsExpanded}
+        timelineScrollTop={timelineScrollTop}
+        technicalReconstructionDraft={progress.technicalReconstructionDraft}
+        technicalFeedback={technicalFeedback}
+        technicalDocumentsExpanded={technicalDocumentsExpanded}
+        technicalScrollTop={technicalScrollTop}
+        suspectTheories={progress.suspectTheories}
+        discoveredRawTimeRecords={progress.discoveredRawTimeRecords}
+        emergencyReleaseWheels={progress.emergencyReleaseWheels}
+        emergencyReleaseHistoryLength={progress.emergencyReleaseHistory.length}
+        emergencyReleaseFeedback={emergencyReleaseFeedback}
         onHotspotActivate={activateHotspot}
         onToggleInventoryItem={toggleInventoryItem}
+        onOpenInventory={openInventory}
+        onUseInventoryItem={useInventoryItemFromOverlay}
+        onCombineInventoryItems={combineInventoryItems}
+        onClearCombinationFeedback={clearCombinationFeedback}
+        onGrantDevSampleItems={grantDevSampleItems}
         onInspectionAction={runInspectionAction}
         onCloseOverlay={closeOverlay}
         onStepChestWheel={stepChestWheel}
@@ -154,12 +299,104 @@ function App() {
         onOpenMap={openMap}
         onOpenJournal={openJournal}
         onTravelToMapLocation={handleTravel}
-        onContinueMamaIntro={continueMamaIntro}
+        onContinueNpcIntro={continueNpcIntro}
         onSelectDialogueTopic={selectDialogueTopic}
+        onSelectDeductionSuspect={selectDeductionSuspect}
+        onToggleDeductionEvidence={toggleDeductionEvidence}
+        onClearDeductionEvidence={clearDeductionEvidence}
+        onSubmitDeduction={submitDeduction}
+        onSelectRouteNode={selectRouteNode}
+        onUndoRouteNode={undoRouteNode}
+        onResetRouteDraft={resetRouteDraft}
+        onSubmitRouteReconstruction={submitRouteReconstruction}
+        onSubmitGearOrder={submitGearOrder}
+        onAssignPickupPerson={assignPickupPerson}
+        onCyclePickupScratch={cyclePickupScratch}
+        onSubmitPickupList={submitPickupList}
+        onOpenDocumentFromLetterTray={openDocumentFromLetterTray}
+        onOpenInvestigationDocumentFromFolder={
+          openInvestigationDocumentFromFolder
+        }
+        onOpenInvestigation={() => openInvestigation()}
+        onCloseInvestigationToJournal={closeInvestigationToJournal}
+        onEnableInvestigationConfrontation={enableInvestigationConfrontation}
+        onSubmitSuspectConfrontation={submitSuspectConfrontation}
+        onDiscoverInvestigationDocument={discoverInvestigationDocument}
+        onPrepareInvestigationClockView={prepareInvestigationClockView}
+        onPrepareInvestigationTimelineView={prepareInvestigationTimelineView}
+        onPrepareInvestigationTechnicalView={
+          prepareInvestigationTechnicalView
+        }
+        onOpenInvestigationDocumentFromClockOffset={
+          openInvestigationDocumentFromClockOffset
+        }
+        onOpenInvestigationDocumentFromTimeline={
+          openInvestigationDocumentFromTimeline
+        }
+        onOpenInvestigationDocumentFromTechnical={
+          openInvestigationDocumentFromTechnical
+        }
+        onStepClockOffset={stepClockOffsetValue}
+        onResetClockOffsets={resetClockOffsets}
+        onSubmitClockOffsetPuzzle={submitClockOffsetPuzzle}
+        onClockOffsetDocumentsExpandedChange={setClockOffsetDocumentsExpanded}
+        onClockOffsetScrollTopChange={setClockOffsetScrollTop}
+        onSelectTimelineTime={selectTimelineTime}
+        onResetTimelineDraft={resetTimelineDraft}
+        onSubmitTimelinePuzzle={submitTimelinePuzzle}
+        onTimelineDocumentsExpandedChange={setTimelineDocumentsExpanded}
+        onTimelineScrollTopChange={setTimelineScrollTop}
+        onSelectTechnicalReconstructionField={selectTechnicalReconstructionField}
+        onToggleTechnicalReconstructionEvidence={
+          toggleTechnicalReconstructionEvidence
+        }
+        onResetTechnicalReconstructionDraft={resetTechnicalReconstructionDraft}
+        onSubmitTechnicalReconstructionPuzzle={
+          submitTechnicalReconstructionPuzzle
+        }
+        onTechnicalDocumentsExpandedChange={setTechnicalDocumentsExpanded}
+        onTechnicalScrollTopChange={setTechnicalScrollTop}
+        onAssignSuspectTheoryEvidence={assignSuspectTheoryEvidence}
+        onClearSuspectTheoryEvidence={clearSuspectTheoryEvidence}
+        onActivateMaintenanceBoxCover={activateMaintenanceBoxCover}
+        onInspectMaintenanceEventStrip={inspectMaintenanceEventStrip}
+        onInspectMaintenanceIndicator={inspectMaintenanceIndicator}
+        onInspectMaintenanceKeySocket={inspectMaintenanceKeySocket}
+        onTakeMetalFragmentFromMaintenanceBox={
+          takeMetalFragmentFromMaintenanceBox
+        }
+        onTakeLeftHeartHalfFromMaintenanceBox={
+          takeLeftHeartHalfFromMaintenanceBox
+        }
+        onActivateEmergencyReleaseMechanism={
+          activateEmergencyReleaseMechanism
+        }
+        onMaintenanceBoxScrollTopChange={setMaintenanceBoxScrollTop}
+        onStepEmergencyReleaseWheel={stepEmergencyReleaseWheel}
+        onUndoEmergencyReleaseMove={undoEmergencyReleaseMove}
+        onResetEmergencyReleasePuzzle={resetEmergencyReleasePuzzle}
+        onSubmitEmergencyReleasePuzzle={submitEmergencyReleasePuzzle}
+        onOpenEmergencyReleaseInstructions={openEmergencyReleaseInstructions}
         onCompleteChapterTransition={completeChapterTransition}
+        onAdvanceStorySequence={advanceStorySequence}
+        onReplayStorySequence={openStorySequenceReplay}
+        onTakeSecondLetterFromCabinet={collectSecondLetterHalfFromCabinet}
+        onTakeBrassStencilFromCabinet={collectBrassStencilFromCabinet}
+        onRotateFloorPlanStencil={rotateFloorPlanStencil}
+        onRemoveFloorPlanStencil={removeFloorPlanStencil}
+        onPlaceFloorPlanStencil={placeFloorPlanStencil}
+        onRevealTavernSymbolLock={revealTavernSymbolLock}
+        onStepTavernSymbolLock={stepTavernSymbolLock}
+        onConfirmTavernSymbolLock={confirmTavernSymbolLock}
+        onSwapContactPlate={swapContactPlate}
+        onRotateContactPlate={rotateContactPlate}
+        onSubmitContactPlatePuzzle={submitContactPlatePuzzle}
+        onReadWinterheimMessage={openWinterheimMessage}
+        onContinueWinterheimMessage={continueWinterheimMessage}
         onOpenHelp={openHints}
         onRevealNextHint={revealNextHint}
         onResetProgress={resetProgress}
+        onEvaluateTheoryConfrontation={evaluateTheoryConfrontation}
       />
     </div>
   );

@@ -3,9 +3,17 @@ import type { JournalContent } from '../data/journal';
 type JournalOverlayProps = {
   content: JournalContent;
   onClose: () => void;
+  onOpenInvestigation?: () => void;
 };
 
-export function JournalOverlay({ content, onClose }: JournalOverlayProps) {
+export function JournalOverlay({
+  content,
+  onClose,
+  onOpenInvestigation,
+}: JournalOverlayProps) {
+  const hasCase =
+    content.investigationCase !== null && onOpenInvestigation != null;
+
   return (
     <div
       className="overlay"
@@ -41,7 +49,34 @@ export function JournalOverlay({ content, onClose }: JournalOverlayProps) {
               <p className="journal-overlay__objective">{content.objective}</p>
             </section>
 
-            <section className="journal-overlay__section" aria-label="Hinweise">
+            {hasCase ? (
+              <section
+                className="journal-overlay__section"
+                aria-label="Fallakte"
+              >
+                <h3 className="journal-overlay__heading">Ermittlung</h3>
+                <div className="journal-overlay__case-card">
+                  <p className="journal-overlay__item-title">
+                    Der Fall des Lichtblitzes
+                  </p>
+                  <p className="journal-overlay__item-text">
+                    Beweise, Rekonstruktionen und Theorien zur Unfallnacht.
+                  </p>
+                  <button
+                    type="button"
+                    className="journal-overlay__read-button"
+                    onClick={onOpenInvestigation}
+                  >
+                    Fallakte öffnen
+                  </button>
+                </div>
+              </section>
+            ) : null}
+
+            <section
+              className="journal-overlay__section"
+              aria-label="Hinweise"
+            >
               <h3 className="journal-overlay__heading">Gesammelte Hinweise</h3>
               {content.clues.length > 0 ? (
                 <ul className="journal-overlay__list">
@@ -66,14 +101,18 @@ export function JournalOverlay({ content, onClose }: JournalOverlayProps) {
               <ul className="journal-overlay__list">
                 {content.questions.map((question) => (
                   <li key={question.id} className="journal-overlay__item">
-                    <p className="journal-overlay__item-text">{question.text}</p>
+                    <p className="journal-overlay__item-text">
+                      {question.text}
+                    </p>
                   </li>
                 ))}
               </ul>
             </section>
 
             {content.developmentNote ? (
-              <p className="journal-overlay__dev-note">{content.developmentNote}</p>
+              <p className="journal-overlay__dev-note">
+                {content.developmentNote}
+              </p>
             ) : null}
           </div>
         </div>

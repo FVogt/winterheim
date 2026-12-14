@@ -33,7 +33,7 @@ export function HintOverlay({
 
         {!group ? (
           <p className="hint-overlay__empty">
-            Für die Hütte brauchst du gerade keinen Hinweis mehr.
+            Für den aktuellen Schritt brauchst du gerade keinen Hinweis.
           </p>
         ) : (
           <>

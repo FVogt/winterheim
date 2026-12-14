@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zwei kleine Weizenglaeser">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <!-- shared wooden base -->
+  <rect x="14" y="48" width="36" height="8" rx="2" fill="#6b4a2e" stroke="#c9a35a" stroke-width="1.2"/>
+  <rect x="24" y="50" width="16" height="3" rx="1" fill="#c9a35a"/>
+  <!-- left wheat glass -->
+  <path d="M18 46 L20 22 H28 L30 46 Z" fill="#f0e2b0" stroke="#d8c48a" stroke-width="1"/>
+  <path d="M20.5 34 H27.5 L28.2 46 H19.8 Z" fill="#d4a84b"/>
+  <ellipse cx="24" cy="22" rx="4" ry="2.2" fill="#f7f4ea"/>
+  <!-- right wheat glass -->
+  <path d="M34 46 L36 22 H44 L46 46 Z" fill="#f0e2b0" stroke="#d8c48a" stroke-width="1"/>
+  <path d="M36.5 34 H43.5 L44.2 46 H35.8 Z" fill="#d4a84b"/>
+  <ellipse cx="40" cy="22" rx="4" ry="2.2" fill="#f7f4ea"/>
+</svg>

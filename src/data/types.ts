@@ -17,6 +17,8 @@ export type Hotspot = {
 export type Scene = {
   id: string;
   name: string;
+  /** Optional ambient description shown after traveling to this scene. */
+  description?: string;
   /** Intrinsic illustration aspect ratio width / height. */
   aspectRatio: number;
   illustrationSrc: string;

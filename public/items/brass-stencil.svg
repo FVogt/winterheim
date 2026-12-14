@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Messingschablone TEMP">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <text x="32" y="12" text-anchor="middle" fill="#8f856f" font-size="7" font-family="sans-serif">TEMP</text>
+  <rect x="14" y="16" width="36" height="36" rx="3" fill="#b08a45" stroke="#c9a35a" stroke-width="2"/>
+  <!-- Openings when tip points north: A top-center, E mid-left, D mid-right, C bottom-left, B bottom-right -->
+  <rect x="26" y="19" width="10" height="9" rx="1.5" fill="#243a42"/>
+  <rect x="17" y="30" width="10" height="9" rx="1.5" fill="#243a42"/>
+  <rect x="37" y="30" width="10" height="9" rx="1.5" fill="#243a42"/>
+  <rect x="17" y="41" width="10" height="9" rx="1.5" fill="#243a42"/>
+  <rect x="37" y="41" width="10" height="9" rx="1.5" fill="#243a42"/>
+  <text x="31" y="26" text-anchor="middle" fill="#3b2a18" font-size="5.5" font-family="sans-serif" font-weight="700">A</text>
+  <text x="22" y="37" text-anchor="middle" fill="#3b2a18" font-size="5.5" font-family="sans-serif" font-weight="700">E</text>
+  <text x="42" y="37" text-anchor="middle" fill="#3b2a18" font-size="5.5" font-family="sans-serif" font-weight="700">D</text>
+  <text x="22" y="48" text-anchor="middle" fill="#3b2a18" font-size="5.5" font-family="sans-serif" font-weight="700">C</text>
+  <text x="42" y="48" text-anchor="middle" fill="#3b2a18" font-size="5.5" font-family="sans-serif" font-weight="700">B</text>
+  <path d="M32 14 L36 18 L28 18 Z" fill="#c9a35a"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Lieferzettel TEMP">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <text x="32" y="12" text-anchor="middle" fill="#8f856f" font-size="7" font-family="sans-serif">TEMP</text>
+  <path d="M16 15 L48 15 L48 51 L16 51 Z" fill="#d8c7a0" stroke="#c4b79a" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M21 23 H43 M21 29 H40 M21 35 H43 M21 41 H36" fill="none" stroke="#6a5436" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="24" cy="47" r="2.2" fill="none" stroke="#5a4630" stroke-width="1.4"/>
+  <path d="M31 45.2 L32.2 47.8 L35 48.1 L32.9 49.9 L33.5 52.6 L31 51.2 L28.5 52.6 L29.1 49.9 L27 48.1 L29.8 47.8 Z" fill="#5a4630"/>
+  <path d="M39.5 45.5 L42.5 48.5 M42.5 45.5 L39.5 48.5" fill="none" stroke="#5a4630" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

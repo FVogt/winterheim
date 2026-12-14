@@ -1,31 +1,114 @@
+import { useEffect, useState } from 'react';
 import type { ChestSymbolId } from '../data/chestLock';
 import { getVisibleCharacterPlacements } from '../data/characterPlacements';
 import { CHARACTERS } from '../data/characters';
 import { DIALOGUES, type DialogueTopicId } from '../data/dialogues';
 import { DOCUMENTS, type DocumentId } from '../data/documents';
+import type { GearOrderId } from '../data/gearOrders';
+import type { StencilOrientation } from '../data/brassStencil';
 import type { HintGroup } from '../data/hints';
+import type { TavernSymbolLockWheels } from '../data/tavernSymbolLock';
+import type { ContactPlateBoard } from '../data/contactPlatePuzzle';
+import type {
+  AdjustableClockId,
+  ClockOffsetState,
+} from '../data/clockOffsetPuzzle';
 import type { ItemId } from '../data/items';
+import type {
+  InvestigationDocumentId,
+  InvestigationFolderId,
+  RawTimeRecordId,
+} from '../data/investigationDocuments';
+import {
+  getInvestigationEvidenceDisplay,
+  type DiscoveredInvestigationEvidence,
+  type InvestigationEvidenceId,
+} from '../data/investigationEvidence';
 import { getJournalContent } from '../data/journal';
+import { InvestigationFolderOverlay } from './InvestigationFolderOverlay';
 import {
   getVisibleMapLocations,
   type MapLocationDefinition,
 } from '../data/map';
+import type {
+  PickupPersonId,
+  ScratchMark,
+} from '../data/pickupLedger';
 import type { Scene } from '../data/types';
 import type { InspectionAction } from '../game/interactions';
+import type { ConfrontationEvaluation } from '../data/confrontationValidation';
+import type {
+  InvestigationSuspectId,
+  SuspectTheories,
+  TheorySectionId,
+} from '../data/suspectTheories';
 import type { ActiveOverlay, ProgressFlags } from '../game/types';
 import { BottomNav } from './BottomNav';
-import { ChapterTransitionOverlay } from './ChapterTransitionOverlay';
+import { BlueprintOverlay } from './BlueprintOverlay';
+import {
+  CHAPTER_1_TO_2_CONTENT,
+  CHAPTER_2_TO_3_CONTENT,
+  CHAPTER_3_TO_4_CONTENT,
+  CHAPTER_4_TO_5_CONTENT,
+  ChapterTransitionOverlay,
+} from './ChapterTransitionOverlay';
+import { PhotoFrameDetailOverlay } from './PhotoFrameDetailOverlay';
 import { ChestLockOverlay } from './ChestLockOverlay';
-import { DevResetControl } from './DevResetControl';
+import {
+  getStorySequence,
+  type StorySequenceId,
+} from '../data/storySequences';
+import { DevPanel } from './DevPanel';
 import { DialoguePanel } from './DialoguePanel';
 import { DocumentOverlay } from './DocumentOverlay';
+import type {
+  DeductionCaseId,
+  DeductionSuspectId,
+  EvidenceLetter,
+} from '../data/deduction';
+import type { RouteNodeId } from '../data/routeReconstruction';
 import { DoorLockOverlay } from './DoorLockOverlay';
+import { DeductionOverlay } from './DeductionOverlay';
+import { EvidenceDetailOverlay } from './EvidenceDetailOverlay';
 import { GameHeader } from './GameHeader';
+import { RouteMapOverlay } from './RouteMapOverlay';
 import { HintOverlay } from './HintOverlay';
 import { InspectionPanel } from './InspectionPanel';
 import { InventoryBar } from './InventoryBar';
+import { InventoryOverlay } from './InventoryOverlay';
+import { InvestigationWorkspace } from './InvestigationWorkspace';
 import { JournalOverlay } from './JournalOverlay';
+import { AssembledLetterDetailOverlay } from './AssembledLetterDetailOverlay';
+import { BookshelfSideDetailOverlay } from './BookshelfSideDetailOverlay';
+import { ContactPlatePuzzleOverlay } from './ContactPlatePuzzleOverlay';
+import { ClockOffsetOverlay } from './ClockOffsetOverlay';
+import { TimelineOverlay } from './TimelineOverlay';
+import {
+  areAllTimelineSourcesDiscovered,
+  getDiscoveredTimelineEvents,
+  type TimelineDraft,
+  type TimelineEventId,
+} from '../data/timelineReconstruction';
+import { TechnicalReconstructionOverlay } from './TechnicalReconstructionOverlay';
+import {
+  getDiscoveredTechnicalObservations,
+  hasTechnicalReconstructionEvidence,
+  type TechnicalReconstructionDraft,
+  type TechnicalReconstructionFieldId,
+} from '../data/technicalReconstruction';
+import { MaintenanceBoxOverlay } from './MaintenanceBoxOverlay';
+import { EmergencyReleaseOverlay } from './EmergencyReleaseOverlay';
+import type { EmergencyReleaseWheels } from '../data/emergencyRelease';
+import { FractureComparisonOverlay } from './FractureComparisonOverlay';
+import { TavernDeliveryListDetailOverlay } from './TavernDeliveryListDetailOverlay';
+import { getDiscoveredMaintenanceIndicatorIds } from '../data/maintenanceBox';
+import type { MaintenanceIndicatorId } from '../data/maintenanceBox';
+import { TavernFloorPlanDetailOverlay } from './TavernFloorPlanDetailOverlay';
+import { FilingCabinetDetailOverlay } from './FilingCabinetDetailOverlay';
+import { LetterTrayOverlay } from './LetterTrayOverlay';
 import { MapOverlay } from './MapOverlay';
+import { OrderArchiveOverlay } from './OrderArchiveOverlay';
+import { PickupLedgerOverlay } from './PickupLedgerOverlay';
 import { SceneView } from './SceneView';
 import { VillageDetailOverlay } from './VillageDetailOverlay';
 import { VillageIntroOverlay } from './VillageIntroOverlay';
@@ -38,8 +121,11 @@ type GameScreenProps = {
   journalUnlocked: boolean;
   progressFlags: ProgressFlags;
   discussedDialogueTopics: DialogueTopicId[];
+  investigationEvidence: DiscoveredInvestigationEvidence[];
+  discoveredInvestigationDocuments: InvestigationDocumentId[];
   inspectionText: string;
   inspectionAction: InspectionAction | null;
+  inspectionSecondaryAction?: InspectionAction | null;
   inventory: ItemId[];
   selectedItemId: ItemId | null;
   activeOverlay: ActiveOverlay | null;
@@ -50,12 +136,50 @@ type GameScreenProps = {
   doorUnlocked: boolean;
   doorDigits: string;
   doorFeedback: string | null;
+  combinationFeedback: string | null;
+  orderFeedback: string | null;
+  pickupFeedback: string | null;
+  pickupAssignments: Array<PickupPersonId | null>;
+  pickupScratchpad: ScratchMark[][];
+  pickupPuzzleClues: Array<{ id: string; text: string; source: string }>;
+  routePuzzleClues: Array<{ id: string; text: string; source: string }>;
+  deductionSuspectId: DeductionSuspectId | null;
+  deductionEvidenceIds: EvidenceLetter[];
+  deductionFeedback: string[] | null;
+  routeDraft: RouteNodeId[];
+  routeFeedback: string | null;
+  stencilOrientation: StencilOrientation;
+  tavernSymbolLockWheels: TavernSymbolLockWheels;
+  contactPlateBoard: ContactPlateBoard;
+  contactPlateFeedback: string | null;
+  clockOffsets: ClockOffsetState;
+  clockOffsetFeedback: string | null;
+  clockOffsetDocumentsExpanded: boolean;
+  clockOffsetScrollTop: number;
+  maintenanceBoxFeedback: string | null;
+  maintenanceBoxScrollTop: number;
+  timelineDraft: TimelineDraft;
+  timelineFeedback: string | null;
+  timelineDocumentsExpanded: boolean;
+  timelineScrollTop: number;
+  technicalReconstructionDraft: TechnicalReconstructionDraft;
+  technicalFeedback: string | null;
+  technicalDocumentsExpanded: boolean;
+  technicalScrollTop: number;
+  suspectTheories: SuspectTheories;
+  discoveredRawTimeRecords: RawTimeRecordId[];
   activeHintGroup: HintGroup | null;
   revealedHintCount: number;
   dialogueShowFirstExchange: boolean;
   activeDialogueTopicId: DialogueTopicId | null;
+  storySequenceLineIndex: number;
   onHotspotActivate: (hotspotId: string) => void;
   onToggleInventoryItem: (itemId: ItemId) => void;
+  onOpenInventory: () => void;
+  onUseInventoryItem: (itemId: ItemId) => void;
+  onCombineInventoryItems: (firstId: ItemId, secondId: ItemId) => ItemId | null;
+  onClearCombinationFeedback: () => void;
+  onGrantDevSampleItems: () => void;
   onInspectionAction: (actionId: InspectionAction['id']) => void;
   onCloseOverlay: () => void;
   onStepChestWheel: (index: number, direction: -1 | 1) => void;
@@ -70,12 +194,124 @@ type GameScreenProps = {
   onOpenMap: () => void;
   onOpenJournal: () => void;
   onTravelToMapLocation: (location: MapLocationDefinition) => void;
-  onContinueMamaIntro: () => void;
+  onContinueNpcIntro: () => void;
   onSelectDialogueTopic: (topicId: DialogueTopicId) => void;
+  onSelectDeductionSuspect: (suspectId: DeductionSuspectId) => void;
+  onToggleDeductionEvidence: (evidenceId: EvidenceLetter) => void;
+  onClearDeductionEvidence: () => void;
+  onSubmitDeduction: () => void;
+  onSelectRouteNode: (nodeId: RouteNodeId) => void;
+  onUndoRouteNode: () => void;
+  onResetRouteDraft: () => void;
+  onSubmitRouteReconstruction: () => void;
+  onSubmitGearOrder: (orderId: GearOrderId) => void;
+  onAssignPickupPerson: (
+    slotIndex: number,
+    personId: PickupPersonId | null,
+  ) => void;
+  onCyclePickupScratch: (personIndex: number, slotIndex: number) => void;
+  onSubmitPickupList: () => void;
+  onOpenDocumentFromLetterTray: (documentId: DocumentId) => void;
+  onOpenInvestigationDocumentFromFolder: (
+    documentId: InvestigationDocumentId,
+  ) => void;
+  onOpenInvestigation: () => void;
+  onCloseInvestigationToJournal: () => void;
+  onDiscoverInvestigationDocument: (
+    documentId: InvestigationDocumentId,
+  ) => void;
+  onPrepareInvestigationClockView: () => void;
+  onPrepareInvestigationTimelineView: () => void;
+  onPrepareInvestigationTechnicalView: () => void;
+  onOpenInvestigationDocumentFromClockOffset: (
+    documentId: InvestigationDocumentId,
+  ) => void;
+  onOpenInvestigationDocumentFromTimeline: (
+    documentId: InvestigationDocumentId,
+  ) => void;
+  onOpenInvestigationDocumentFromTechnical: (
+    documentId: InvestigationDocumentId,
+  ) => void;
+  onStepClockOffset: (clockId: AdjustableClockId, direction: -1 | 1) => void;
+  onResetClockOffsets: () => void;
+  onSubmitClockOffsetPuzzle: () => void;
+  onClockOffsetDocumentsExpandedChange: (expanded: boolean) => void;
+  onClockOffsetScrollTopChange: (scrollTop: number) => void;
+  onSelectTimelineTime: (eventId: TimelineEventId, minutes: number | null) => void;
+  onResetTimelineDraft: () => void;
+  onSubmitTimelinePuzzle: () => void;
+  onTimelineDocumentsExpandedChange: (expanded: boolean) => void;
+  onTimelineScrollTopChange: (scrollTop: number) => void;
+  onSelectTechnicalReconstructionField: (
+    fieldId: TechnicalReconstructionFieldId,
+    value: string,
+  ) => void;
+  onToggleTechnicalReconstructionEvidence: (
+    fieldId: TechnicalReconstructionFieldId,
+    indicatorId: MaintenanceIndicatorId,
+  ) => void;
+  onResetTechnicalReconstructionDraft: () => void;
+  onSubmitTechnicalReconstructionPuzzle: () => void;
+  onTechnicalDocumentsExpandedChange: (expanded: boolean) => void;
+  onTechnicalScrollTopChange: (scrollTop: number) => void;
+  onAssignSuspectTheoryEvidence: (
+    suspectId: InvestigationSuspectId,
+    sectionId: TheorySectionId,
+    slotIndex: number,
+    evidenceId: InvestigationEvidenceId,
+  ) => void;
+  onClearSuspectTheoryEvidence: (
+    suspectId: InvestigationSuspectId,
+    sectionId: TheorySectionId,
+    slotIndex: number,
+  ) => void;
+  onActivateMaintenanceBoxCover: () => void;
+  onInspectMaintenanceEventStrip: () => void;
+  onInspectMaintenanceIndicator: (id: MaintenanceIndicatorId) => void;
+  onInspectMaintenanceKeySocket: () => void;
+  onTakeMetalFragmentFromMaintenanceBox: () => void;
+  onTakeLeftHeartHalfFromMaintenanceBox: () => void;
+  onActivateEmergencyReleaseMechanism: () => void;
+  onMaintenanceBoxScrollTopChange: (scrollTop: number) => void;
+  emergencyReleaseWheels: EmergencyReleaseWheels;
+  emergencyReleaseHistoryLength: number;
+  emergencyReleaseFeedback: string | null;
+  onStepEmergencyReleaseWheel: (
+    wheelIndex: 0 | 1 | 2 | 3,
+    direction: -1 | 1,
+  ) => void;
+  onUndoEmergencyReleaseMove: () => void;
+  onResetEmergencyReleasePuzzle: () => void;
+  onSubmitEmergencyReleasePuzzle: () => void;
+  onOpenEmergencyReleaseInstructions: () => void;
   onCompleteChapterTransition: () => void;
+  onAdvanceStorySequence: () => void;
+  onReplayStorySequence: (sequenceId: StorySequenceId) => void;
+  onTakeSecondLetterFromCabinet: () => void;
+  onTakeBrassStencilFromCabinet: () => void;
+  onRotateFloorPlanStencil: (direction: -1 | 1) => void;
+  onRemoveFloorPlanStencil: () => void;
+  onPlaceFloorPlanStencil: () => void;
+  onRevealTavernSymbolLock: () => void;
+  onStepTavernSymbolLock: (index: number, direction: -1 | 1) => void;
+  onConfirmTavernSymbolLock: () => boolean;
+  onSwapContactPlate: (indexA: number, indexB: number) => void;
+  onRotateContactPlate: (index: number, direction: -1 | 1) => void;
+  onSubmitContactPlatePuzzle: () => void;
+  onReadWinterheimMessage: () => void;
+  onContinueWinterheimMessage: () => void;
   onOpenHelp: () => void;
   onRevealNextHint: () => void;
   onResetProgress: () => void;
+  onEvaluateTheoryConfrontation: (
+    suspectId: InvestigationSuspectId,
+  ) => ConfrontationEvaluation;
+  onEnableInvestigationConfrontation: (
+    suspectId: InvestigationSuspectId,
+  ) => void;
+  onSubmitSuspectConfrontation: (
+    suspectId: InvestigationSuspectId,
+  ) => void;
 };
 
 export function GameScreen({
@@ -86,8 +322,11 @@ export function GameScreen({
   journalUnlocked,
   progressFlags,
   discussedDialogueTopics,
+  investigationEvidence,
+  discoveredInvestigationDocuments,
   inspectionText,
   inspectionAction,
+  inspectionSecondaryAction = null,
   inventory,
   selectedItemId,
   activeOverlay,
@@ -98,12 +337,50 @@ export function GameScreen({
   doorUnlocked,
   doorDigits,
   doorFeedback,
+  combinationFeedback,
+  orderFeedback,
+  pickupFeedback,
+  pickupAssignments,
+  pickupScratchpad,
+  pickupPuzzleClues,
+  routePuzzleClues,
+  deductionSuspectId,
+  deductionEvidenceIds,
+  deductionFeedback,
+  routeDraft,
+  routeFeedback,
+  stencilOrientation,
+  tavernSymbolLockWheels,
+  contactPlateBoard,
+  contactPlateFeedback,
+  clockOffsets,
+  clockOffsetFeedback,
+  clockOffsetDocumentsExpanded,
+  clockOffsetScrollTop,
+  maintenanceBoxFeedback,
+  maintenanceBoxScrollTop,
+  timelineDraft,
+  timelineFeedback,
+  timelineDocumentsExpanded,
+  timelineScrollTop,
+  technicalReconstructionDraft,
+  technicalFeedback,
+  technicalDocumentsExpanded,
+  technicalScrollTop,
+  suspectTheories,
+  discoveredRawTimeRecords,
   activeHintGroup,
   revealedHintCount,
   dialogueShowFirstExchange,
   activeDialogueTopicId,
+  storySequenceLineIndex,
   onHotspotActivate,
   onToggleInventoryItem,
+  onOpenInventory,
+  onUseInventoryItem,
+  onCombineInventoryItems,
+  onClearCombinationFeedback,
+  onGrantDevSampleItems,
   onInspectionAction,
   onCloseOverlay,
   onStepChestWheel,
@@ -118,54 +395,216 @@ export function GameScreen({
   onOpenMap,
   onOpenJournal,
   onTravelToMapLocation,
-  onContinueMamaIntro,
+  onContinueNpcIntro,
   onSelectDialogueTopic,
+  onSelectDeductionSuspect,
+  onToggleDeductionEvidence,
+  onClearDeductionEvidence,
+  onSubmitDeduction,
+  onSelectRouteNode,
+  onUndoRouteNode,
+  onResetRouteDraft,
+  onSubmitRouteReconstruction,
+  onSubmitGearOrder,
+  onAssignPickupPerson,
+  onCyclePickupScratch,
+  onSubmitPickupList,
+  onOpenDocumentFromLetterTray,
+  onOpenInvestigationDocumentFromFolder,
+  onOpenInvestigation,
+  onCloseInvestigationToJournal,
+  onDiscoverInvestigationDocument,
+  onPrepareInvestigationClockView,
+  onPrepareInvestigationTimelineView,
+  onPrepareInvestigationTechnicalView,
+  onOpenInvestigationDocumentFromClockOffset,
+  onOpenInvestigationDocumentFromTimeline,
+  onOpenInvestigationDocumentFromTechnical,
+  onStepClockOffset,
+  onResetClockOffsets,
+  onSubmitClockOffsetPuzzle,
+  onClockOffsetDocumentsExpandedChange,
+  onClockOffsetScrollTopChange,
+  onSelectTimelineTime,
+  onResetTimelineDraft,
+  onSubmitTimelinePuzzle,
+  onTimelineDocumentsExpandedChange,
+  onTimelineScrollTopChange,
+  onSelectTechnicalReconstructionField,
+  onToggleTechnicalReconstructionEvidence,
+  onResetTechnicalReconstructionDraft,
+  onSubmitTechnicalReconstructionPuzzle,
+  onTechnicalDocumentsExpandedChange,
+  onTechnicalScrollTopChange,
+  onAssignSuspectTheoryEvidence,
+  onClearSuspectTheoryEvidence,
+  onActivateMaintenanceBoxCover,
+  onInspectMaintenanceEventStrip,
+  onInspectMaintenanceIndicator,
+  onInspectMaintenanceKeySocket,
+  onTakeMetalFragmentFromMaintenanceBox,
+  onTakeLeftHeartHalfFromMaintenanceBox,
+  onActivateEmergencyReleaseMechanism,
+  onMaintenanceBoxScrollTopChange,
+  emergencyReleaseWheels,
+  emergencyReleaseHistoryLength,
+  emergencyReleaseFeedback,
+  onStepEmergencyReleaseWheel,
+  onUndoEmergencyReleaseMove,
+  onResetEmergencyReleasePuzzle,
+  onSubmitEmergencyReleasePuzzle,
+  onOpenEmergencyReleaseInstructions,
   onCompleteChapterTransition,
+  onAdvanceStorySequence,
+  onReplayStorySequence,
+  onTakeSecondLetterFromCabinet,
+  onTakeBrassStencilFromCabinet,
+  onRotateFloorPlanStencil,
+  onRemoveFloorPlanStencil,
+  onPlaceFloorPlanStencil,
+  onRevealTavernSymbolLock,
+  onStepTavernSymbolLock,
+  onConfirmTavernSymbolLock,
+  onSwapContactPlate,
+  onRotateContactPlate,
+  onSubmitContactPlatePuzzle,
+  onReadWinterheimMessage,
+  onContinueWinterheimMessage,
   onOpenHelp,
   onRevealNextHint,
   onResetProgress,
+  onEvaluateTheoryConfrontation,
+  onEnableInvestigationConfrontation,
+  onSubmitSuspectConfrontation,
 }: GameScreenProps) {
+  const [devPanelOpen, setDevPanelOpen] = useState(false);
+  const [debugHotspots, setDebugHotspots] = useState(false);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (
+        event.ctrlKey &&
+        event.shiftKey &&
+        !event.altKey &&
+        !event.metaKey &&
+        (event.key === 'D' || event.key === 'd')
+      ) {
+        event.preventDefault();
+        setDevPanelOpen((current) => !current);
+        return;
+      }
+
+      if (event.key !== 'h' && event.key !== 'H') {
+        return;
+      }
+
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+
+      setDebugHotspots((current) => !current);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const overlayOpen = activeOverlay !== null;
-  const conversationActive = activeOverlay?.type === 'dialogue';
+  const conversationActive =
+    activeOverlay?.type === 'dialogue' ||
+    activeOverlay?.type === 'story-sequence';
+  const investigationActive = activeOverlay?.type === 'investigation';
+  const hideExploreChrome = conversationActive || investigationActive;
   const mapLocations = getVisibleMapLocations(progressFlags);
-  const journalContent = getJournalContent(chapter, progressFlags);
+  const journalContent = getJournalContent(
+    chapter,
+    progressFlags,
+    investigationEvidence,
+    discoveredInvestigationDocuments,
+  );
+  const activeStorySequence =
+    activeOverlay?.type === 'story-sequence'
+      ? (activeOverlay.runtimeSequence ??
+        getStorySequence(activeOverlay.sequenceId))
+      : null;
   const activeDialogue =
     activeOverlay?.type === 'dialogue'
       ? DIALOGUES[activeOverlay.npcId]
-      : undefined;
+      : activeStorySequence?.npcId
+        ? DIALOGUES[activeStorySequence.npcId]
+        : undefined;
+  const playerOnlyStorySequence =
+    activeStorySequence != null && !activeStorySequence.npcId;
   const dialogueCharacter =
-    conversationActive && activeDialogue
+    conversationActive && activeDialogue && !playerOnlyStorySequence
       ? (CHARACTERS[activeDialogue.npcId] ?? null)
       : null;
+  const scriptedLine =
+    activeStorySequence != null
+      ? (activeStorySequence.lines[storySequenceLineIndex] ??
+        activeStorySequence.lines[0])
+      : null;
+  const playerReflectionDialogue: (typeof DIALOGUES)[keyof typeof DIALOGUES] = {
+    npcId: 'player-reflection',
+    displayName: 'Du',
+    greeting: '',
+    firstExchange: {
+      player: '',
+      npc: '',
+    },
+    topics: [],
+  };
   const explorationPlacements = conversationActive
     ? []
     : getVisibleCharacterPlacements(scene.id, progressFlags);
 
   return (
     <div
-      className={
-        conversationActive
-          ? 'game-screen game-screen--conversation'
-          : 'game-screen'
-      }
+      className={[
+        'game-screen',
+        conversationActive ? 'game-screen--conversation' : '',
+        investigationActive ? 'game-screen--investigation' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
-      <GameHeader sceneName={scene.name} showClock={showClock} />
+      {!investigationActive ? (
+        <GameHeader sceneName={scene.name} showClock={showClock} />
+      ) : null}
       <main className="game-main">
-        <SceneView
-          scene={scene}
-          dialogueCharacter={dialogueCharacter}
-          explorationPlacements={explorationPlacements}
-          interactionDisabled={overlayOpen}
-          onHotspotActivate={onHotspotActivate}
-        />
+        {!investigationActive ? (
+          <SceneView
+            scene={scene}
+            dialogueCharacter={dialogueCharacter}
+            explorationPlacements={explorationPlacements}
+            debugHotspots={import.meta.env.DEV ? debugHotspots : false}
+            interactionDisabled={overlayOpen || devPanelOpen}
+            onHotspotActivate={onHotspotActivate}
+          />
+        ) : null}
         <div
           className="explore-chrome"
-          aria-hidden={conversationActive}
-          inert={conversationActive ? true : undefined}
+          aria-hidden={hideExploreChrome}
+          inert={hideExploreChrome ? true : undefined}
         >
           <InspectionPanel
             text={inspectionText}
             action={overlayOpen ? null : inspectionAction}
+            secondaryAction={overlayOpen ? null : inspectionSecondaryAction}
             onAction={onInspectionAction}
           />
           <div className="inventory-row">
@@ -174,36 +613,45 @@ export function GameScreen({
               selectedItemId={selectedItemId}
               onToggleItem={onToggleInventoryItem}
             />
-            <DevResetControl onReset={onResetProgress} />
           </div>
         </div>
       </main>
       <div
         className="bottom-nav-slot"
-        aria-hidden={conversationActive}
-        inert={conversationActive ? true : undefined}
+        aria-hidden={hideExploreChrome}
+        inert={hideExploreChrome ? true : undefined}
       >
         <BottomNav
           mapUnlocked={mapUnlocked}
           journalUnlocked={journalUnlocked}
+          inventoryUnlocked
           onOpenHelp={onOpenHelp}
           onOpenMap={onOpenMap}
           onOpenJournal={onOpenJournal}
+          onOpenInventory={onOpenInventory}
           helpActive={activeOverlay?.type === 'hints'}
           mapActive={activeOverlay?.type === 'map'}
-          journalActive={activeOverlay?.type === 'journal'}
+          journalActive={
+            activeOverlay?.type === 'journal' || investigationActive
+          }
+          inventoryActive={activeOverlay?.type === 'inventory'}
         />
       </div>
 
-      {conversationActive && activeDialogue ? (
+      {conversationActive && (activeDialogue || playerOnlyStorySequence) ? (
         <DialoguePanel
-          dialogue={activeDialogue}
-          showFirstExchange={dialogueShowFirstExchange}
+          dialogue={activeDialogue ?? playerReflectionDialogue}
+          progressFlags={progressFlags}
+          showFirstExchange={
+            activeStorySequence ? false : dialogueShowFirstExchange
+          }
           discussedTopicIds={discussedDialogueTopics}
           activeTopicId={activeDialogueTopicId}
-          onContinuePastIntro={onContinueMamaIntro}
+          onContinuePastIntro={onContinueNpcIntro}
           onSelectTopic={onSelectDialogueTopic}
           onClose={onCloseOverlay}
+          scriptedLine={scriptedLine}
+          onAdvanceScripted={onAdvanceStorySequence}
         />
       ) : null}
 
@@ -211,6 +659,28 @@ export function GameScreen({
         <DocumentOverlay
           document={DOCUMENTS[activeOverlay.documentId as DocumentId]}
           onClose={onCloseOverlay}
+          showSchematic={
+            activeOverlay.documentId === 'clock-control-schematic-006'
+          }
+          continueLabel={
+            activeOverlay.documentId === 'winterheim-draft-message'
+              ? 'Weiter'
+              : null
+          }
+          onContinue={
+            activeOverlay.documentId === 'winterheim-draft-message'
+              ? onContinueWinterheimMessage
+              : null
+          }
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'investigation-folder' ? (
+        <InvestigationFolderOverlay
+          folderId={activeOverlay.folderId as InvestigationFolderId}
+          discoveredDocumentIds={discoveredInvestigationDocuments}
+          onClose={onCloseOverlay}
+          onOpenDocument={onOpenInvestigationDocumentFromFolder}
         />
       ) : null}
 
@@ -265,16 +735,416 @@ export function GameScreen({
       ) : null}
 
       {activeOverlay?.type === 'journal' ? (
-        <JournalOverlay content={journalContent} onClose={onCloseOverlay} />
+        <JournalOverlay
+          content={journalContent}
+          onClose={onCloseOverlay}
+          onOpenInvestigation={
+            journalContent.investigationCase ? onOpenInvestigation : undefined
+          }
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'investigation' &&
+      journalContent.investigationCase ? (
+        <InvestigationWorkspace
+          investigationCase={journalContent.investigationCase}
+          investigationEvidence={investigationEvidence}
+          discoveredInvestigationDocuments={discoveredInvestigationDocuments}
+          discoveredRawTimeRecords={discoveredRawTimeRecords}
+          suspectTheories={suspectTheories}
+          clockOffsets={clockOffsets}
+          clockOffsetSolved={progressFlags.clockOffsetPuzzleSolved}
+          clockOffsetFeedback={clockOffsetFeedback}
+          timelineDraft={timelineDraft}
+          timelineSolved={progressFlags.timelinePuzzleSolved}
+          timelineFeedback={timelineFeedback}
+          technicalDraft={technicalReconstructionDraft}
+          technicalSolved={progressFlags.technicalReconstructionSolved}
+          technicalFeedback={technicalFeedback}
+          onClose={onCloseInvestigationToJournal}
+          onDiscoverDocument={onDiscoverInvestigationDocument}
+          onEnterClockView={onPrepareInvestigationClockView}
+          onEnterTimelineView={onPrepareInvestigationTimelineView}
+          onEnterTechnicalView={onPrepareInvestigationTechnicalView}
+          onStepClockOffset={onStepClockOffset}
+          onResetClockOffsets={onResetClockOffsets}
+          onSubmitClockOffsetPuzzle={onSubmitClockOffsetPuzzle}
+          onSelectTimelineTime={onSelectTimelineTime}
+          onResetTimelineDraft={onResetTimelineDraft}
+          onSubmitTimelinePuzzle={onSubmitTimelinePuzzle}
+          onSelectTechnicalField={onSelectTechnicalReconstructionField}
+          onToggleTechnicalEvidence={onToggleTechnicalReconstructionEvidence}
+          onResetTechnicalDraft={onResetTechnicalReconstructionDraft}
+          onSubmitTechnicalPuzzle={onSubmitTechnicalReconstructionPuzzle}
+          onAssignSuspectTheoryEvidence={onAssignSuspectTheoryEvidence}
+          onClearSuspectTheoryEvidence={onClearSuspectTheoryEvidence}
+          focusSuspectId={activeOverlay.focusSuspectId}
+          confrontationActive={activeOverlay.confrontationActive === true}
+          confessionCompleted={progressFlags.confessionCompleted}
+          currentSceneId={scene.id}
+          onEnableConfrontation={onEnableInvestigationConfrontation}
+          onSubmitConfrontation={onSubmitSuspectConfrontation}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'inventory' ? (
+        <InventoryOverlay
+          itemIds={inventory}
+          selectedItemId={selectedItemId}
+          combinationFeedback={combinationFeedback}
+          onClose={onCloseOverlay}
+          onUseItem={onUseInventoryItem}
+          onCombineItems={onCombineInventoryItems}
+          onClearCombinationFeedback={onClearCombinationFeedback}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'blueprint' ? (
+        <BlueprintOverlay onClose={onCloseOverlay} />
+      ) : null}
+
+      {activeOverlay?.type === 'order-archive' ? (
+        <OrderArchiveOverlay
+          solved={progressFlags.gearOrderSolved}
+          feedback={orderFeedback}
+          onClose={onCloseOverlay}
+          onSubmitOrder={onSubmitGearOrder}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'pickup-ledger' ? (
+        <PickupLedgerOverlay
+          solved={progressFlags.pickupListSolved}
+          assignments={pickupAssignments}
+          scratchpad={pickupScratchpad}
+          feedback={pickupFeedback}
+          clues={pickupPuzzleClues}
+          onClose={onCloseOverlay}
+          onAssign={onAssignPickupPerson}
+          onCycleScratch={onCyclePickupScratch}
+          onSubmit={onSubmitPickupList}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'letter-tray' ? (
+        <LetterTrayOverlay
+          onClose={onCloseOverlay}
+          onOpenDocument={onOpenDocumentFromLetterTray}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'footprint-detail' ? (
+        <EvidenceDetailOverlay kind="footprint" onClose={onCloseOverlay} />
+      ) : null}
+
+      {activeOverlay?.type === 'shoe-sole-detail' ? (
+        <EvidenceDetailOverlay kind="shoe-sole" onClose={onCloseOverlay} />
+      ) : null}
+
+      {activeOverlay?.type === 'paw-trail-detail' ? (
+        <EvidenceDetailOverlay kind="paw-trail" onClose={onCloseOverlay} />
+      ) : null}
+
+      {activeOverlay?.type === 'paw-reference-detail' ? (
+        <EvidenceDetailOverlay kind="paw-reference" onClose={onCloseOverlay} />
+      ) : null}
+
+      {activeOverlay?.type === 'deduction' ? (
+        <DeductionOverlay
+          caseId={activeOverlay.caseId as DeductionCaseId}
+          progressFlags={progressFlags}
+          suspectId={deductionSuspectId}
+          evidenceIds={deductionEvidenceIds}
+          feedback={deductionFeedback}
+          solved={progressFlags.packageDeductionSolved}
+          onClose={onCloseOverlay}
+          onSelectSuspect={onSelectDeductionSuspect}
+          onToggleEvidence={onToggleDeductionEvidence}
+          onClearEvidence={onClearDeductionEvidence}
+          onSubmit={onSubmitDeduction}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'route-reconstruction' ? (
+        <RouteMapOverlay
+          route={routeDraft}
+          feedback={routeFeedback}
+          clues={routePuzzleClues}
+          solved={progressFlags.routeReconstructionSolved}
+          onClose={onCloseOverlay}
+          onSelectNode={onSelectRouteNode}
+          onUndo={onUndoRouteNode}
+          onReset={onResetRouteDraft}
+          onSubmit={onSubmitRouteReconstruction}
+        />
       ) : null}
 
       {activeOverlay?.type === 'village-intro' ? (
         <VillageIntroOverlay onLookAround={onCompleteVillageIntro} />
       ) : null}
 
-      {activeOverlay?.type === 'chapter-transition' ? (
-        <ChapterTransitionOverlay onContinue={onCompleteChapterTransition} />
+      {activeOverlay?.type === 'photo-frame-detail' ? (
+        <PhotoFrameDetailOverlay
+          engravingDiscovered={progressFlags.discoveredPhotoEngraving}
+          onClose={onCloseOverlay}
+        />
       ) : null}
+
+      {activeOverlay?.type === 'friendship-memory-detail' ? (
+        <PhotoFrameDetailOverlay
+          variant="friendship-memory"
+          engravingDiscovered={progressFlags.discoveredFriendshipEngraving}
+          onClose={onCloseOverlay}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'experience-memory-detail' ? (
+        <PhotoFrameDetailOverlay
+          variant="experience-memory"
+          engravingDiscovered={progressFlags.discoveredExperienceEngraving}
+          onClose={onCloseOverlay}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'love-memory-detail' ? (
+        <PhotoFrameDetailOverlay
+          variant="love-memory"
+          engravingDiscovered={progressFlags.discoveredLoveEngraving}
+          onClose={onCloseOverlay}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'filing-cabinet-detail' ? (
+        <FilingCabinetDetailOverlay
+          secondLetterTaken={progressFlags.secondLetterHalfTaken}
+          brassStencilTaken={progressFlags.brassStencilTaken}
+          onTakeSecondLetter={onTakeSecondLetterFromCabinet}
+          onTakeBrassStencil={onTakeBrassStencilFromCabinet}
+          onClose={onCloseOverlay}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'assembled-letter-detail' ? (
+        <AssembledLetterDetailOverlay
+          decoded={progressFlags.secretLetterDecoded}
+          onClose={onCloseOverlay}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'tavern-delivery-list-detail' ? (
+        <TavernDeliveryListDetailOverlay onClose={onCloseOverlay} />
+      ) : null}
+
+      {activeOverlay?.type === 'tavern-floor-plan-detail' ? (
+        <TavernFloorPlanDetailOverlay
+          stencilApplied={activeOverlay.stencilApplied}
+          stencilOrientation={stencilOrientation}
+          canApplyStencil={
+            progressFlags.stencilFloorPlanDiscovered &&
+            inventory.includes('brass-stencil')
+          }
+          onRotateLeft={() => onRotateFloorPlanStencil(-1)}
+          onRotateRight={() => onRotateFloorPlanStencil(1)}
+          onApplyStencil={onPlaceFloorPlanStencil}
+          onRemoveStencil={onRemoveFloorPlanStencil}
+          onClose={onCloseOverlay}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'bookshelf-side-detail' ? (
+        <BookshelfSideDetailOverlay
+          mechanismDiscovered={progressFlags.tavernSymbolLockDiscovered}
+          lockSolved={progressFlags.tavernSymbolLockSolved}
+          wheels={tavernSymbolLockWheels}
+          onRevealMechanism={onRevealTavernSymbolLock}
+          onStepWheel={onStepTavernSymbolLock}
+          onConfirmLock={onConfirmTavernSymbolLock}
+          onClose={onCloseOverlay}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'contact-plate-puzzle' ? (
+        <ContactPlatePuzzleOverlay
+          board={contactPlateBoard}
+          solved={progressFlags.contactPlatePuzzleSolved}
+          feedback={contactPlateFeedback}
+          onClose={onCloseOverlay}
+          onSwap={onSwapContactPlate}
+          onRotate={onRotateContactPlate}
+          onSubmit={onSubmitContactPlatePuzzle}
+          onReadMessage={
+            progressFlags.contactPlatePuzzleSolved
+              ? onReadWinterheimMessage
+              : null
+          }
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'clock-offset-reconstruction' ? (
+        <ClockOffsetOverlay
+          offsets={clockOffsets}
+          solved={progressFlags.clockOffsetPuzzleSolved}
+          feedback={clockOffsetFeedback}
+          discoveredDocumentIds={discoveredInvestigationDocuments}
+          documentsExpanded={clockOffsetDocumentsExpanded}
+          scrollTop={clockOffsetScrollTop}
+          onClose={onCloseOverlay}
+          onStepOffset={onStepClockOffset}
+          onResetOffsets={onResetClockOffsets}
+          onSubmit={onSubmitClockOffsetPuzzle}
+          onOpenDocument={onOpenInvestigationDocumentFromClockOffset}
+          onDocumentsExpandedChange={onClockOffsetDocumentsExpandedChange}
+          onScrollTopChange={onClockOffsetScrollTopChange}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'timeline-reconstruction' ? (
+        <TimelineOverlay
+          draft={timelineDraft}
+          solved={progressFlags.timelinePuzzleSolved}
+          feedback={timelineFeedback}
+          discoveredEvents={getDiscoveredTimelineEvents(
+            discoveredRawTimeRecords,
+            investigationEvidence,
+          )}
+          allSourcesDiscovered={areAllTimelineSourcesDiscovered(
+            discoveredRawTimeRecords,
+            investigationEvidence,
+          )}
+          discoveredDocumentIds={discoveredInvestigationDocuments}
+          witnessObservations={getInvestigationEvidenceDisplay(
+            investigationEvidence,
+          ).filter(
+            (entry) =>
+              entry.id === 'obs-tower-figure-0002' ||
+              entry.id === 'obs-cafe-detective-departure',
+          )}
+          documentsExpanded={timelineDocumentsExpanded}
+          scrollTop={timelineScrollTop}
+          onClose={onCloseOverlay}
+          onSelectTime={onSelectTimelineTime}
+          onResetDraft={onResetTimelineDraft}
+          onSubmit={onSubmitTimelinePuzzle}
+          onOpenDocument={onOpenInvestigationDocumentFromTimeline}
+          onDocumentsExpandedChange={onTimelineDocumentsExpandedChange}
+          onScrollTopChange={onTimelineScrollTopChange}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'technical-reconstruction' ? (
+        <TechnicalReconstructionOverlay
+          draft={technicalReconstructionDraft}
+          solved={progressFlags.technicalReconstructionSolved}
+          evidenceGranted={hasTechnicalReconstructionEvidence(
+            investigationEvidence,
+          )}
+          feedback={technicalFeedback}
+          observations={getDiscoveredTechnicalObservations(
+            investigationEvidence,
+          )}
+          discoveredDocumentIds={discoveredInvestigationDocuments}
+          documentsExpanded={technicalDocumentsExpanded}
+          scrollTop={technicalScrollTop}
+          onClose={onCloseOverlay}
+          onSelectField={onSelectTechnicalReconstructionField}
+          onToggleEvidence={onToggleTechnicalReconstructionEvidence}
+          onResetDraft={onResetTechnicalReconstructionDraft}
+          onSubmit={onSubmitTechnicalReconstructionPuzzle}
+          onOpenDocument={onOpenInvestigationDocumentFromTechnical}
+          onDocumentsExpandedChange={onTechnicalDocumentsExpandedChange}
+          onScrollTopChange={onTechnicalScrollTopChange}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'maintenance-box' ? (
+        <MaintenanceBoxOverlay
+          opened={progressFlags.maintenanceBoxOpened}
+          selectedItemId={selectedItemId}
+          feedback={maintenanceBoxFeedback}
+          eventStripDiscovered={discoveredInvestigationDocuments.includes(
+            'mechanical-event-strip',
+          )}
+          discoveredIndicatorIds={getDiscoveredMaintenanceIndicatorIds(
+            investigationEvidence,
+          )}
+          fragmentPresent={
+            progressFlags.investigationStarted &&
+            !progressFlags.metalFragmentTaken
+          }
+          leftHeartHalfPresent={
+            progressFlags.investigationStarted &&
+            !progressFlags.leftHeartHalfTaken
+          }
+          emergencyReleaseAvailable={
+            progressFlags.emergencyReleaseCrankTaken ||
+            progressFlags.emergencyReleaseActivated ||
+            progressFlags.emergencyReleaseSolved
+          }
+          emergencyReleaseActivated={progressFlags.emergencyReleaseActivated}
+          emergencyReleaseSolved={progressFlags.emergencyReleaseSolved}
+          scrollTop={maintenanceBoxScrollTop}
+          onClose={onCloseOverlay}
+          onCoverActivate={onActivateMaintenanceBoxCover}
+          onInspectEventStrip={onInspectMaintenanceEventStrip}
+          onInspectIndicator={onInspectMaintenanceIndicator}
+          onInspectKeySocket={onInspectMaintenanceKeySocket}
+          onTakeMetalFragment={onTakeMetalFragmentFromMaintenanceBox}
+          onTakeLeftHeartHalf={onTakeLeftHeartHalfFromMaintenanceBox}
+          onActivateEmergencyRelease={onActivateEmergencyReleaseMechanism}
+          onScrollTopChange={onMaintenanceBoxScrollTopChange}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'emergency-release' ? (
+        <EmergencyReleaseOverlay
+          wheels={emergencyReleaseWheels}
+          solved={progressFlags.emergencyReleaseSolved}
+          canUndo={
+            !progressFlags.emergencyReleaseSolved &&
+            emergencyReleaseHistoryLength > 0
+          }
+          feedback={emergencyReleaseFeedback}
+          onClose={onCloseOverlay}
+          onStepWheel={onStepEmergencyReleaseWheel}
+          onUndo={onUndoEmergencyReleaseMove}
+          onReset={onResetEmergencyReleasePuzzle}
+          onSubmit={onSubmitEmergencyReleasePuzzle}
+          onOpenInstructions={onOpenEmergencyReleaseInstructions}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'fracture-comparison' ? (
+        <FractureComparisonOverlay
+          variant={activeOverlay.variant}
+          onClose={onCloseOverlay}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'chapter-transition' ? (
+        <ChapterTransitionOverlay
+          content={
+            activeOverlay.variant === 'chapter4'
+              ? CHAPTER_4_TO_5_CONTENT
+              : activeOverlay.variant === 'chapter3'
+                ? CHAPTER_3_TO_4_CONTENT
+                : activeOverlay.variant === 'chapter2'
+                  ? CHAPTER_2_TO_3_CONTENT
+                  : CHAPTER_1_TO_2_CONTENT
+          }
+          onContinue={onCompleteChapterTransition}
+        />
+      ) : null}
+
+      <DevPanel
+        open={devPanelOpen}
+        debugHotspots={debugHotspots}
+        onClose={() => setDevPanelOpen(false)}
+        onToggleHotspots={() => setDebugHotspots((current) => !current)}
+        onGrantSampleItems={onGrantDevSampleItems}
+        onResetProgress={onResetProgress}
+        onReplayStorySequence={onReplayStorySequence}
+        onEvaluateTheoryConfrontation={onEvaluateTheoryConfrontation}
+      />
     </div>
   );
 }

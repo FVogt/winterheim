@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { getItemDefinition, type ItemId } from '../data/items';
 
 type InventoryBarProps = {
@@ -11,10 +12,33 @@ export function InventoryBar({
   selectedItemId,
   onToggleItem,
 }: InventoryBarProps) {
+  const itemsRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Partial<Record<ItemId, HTMLButtonElement | null>>>(
+    {},
+  );
+
+  useEffect(() => {
+    if (!selectedItemId) {
+      return;
+    }
+
+    const selectedButton = itemRefs.current[selectedItemId];
+    const scroller = itemsRef.current;
+    if (!selectedButton || !scroller) {
+      return;
+    }
+
+    selectedButton.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'nearest',
+    });
+  }, [selectedItemId, itemIds]);
+
   return (
     <section className="inventory-bar" aria-label="Inventar">
       <p className="inventory-bar__label">Inventar</p>
-      <div className="inventory-bar__items">
+      <div ref={itemsRef} className="inventory-bar__items">
         {itemIds.length === 0 ? (
           <p className="inventory-bar__empty">Leer</p>
         ) : (
@@ -29,6 +53,9 @@ export function InventoryBar({
             return (
               <button
                 key={item.id}
+                ref={(element) => {
+                  itemRefs.current[item.id] = element;
+                }}
                 type="button"
                 className={
                   isSelected

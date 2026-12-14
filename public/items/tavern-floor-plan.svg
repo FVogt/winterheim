@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bauplan des Gasthauses TEMP">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <text x="32" y="12" text-anchor="middle" fill="#8f856f" font-size="7" font-family="sans-serif">TEMP</text>
+  <path d="M14 15 L50 15 L50 48 L14 48 Z" fill="#d8c7a0" stroke="#c4b79a" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="18" y="20" width="22" height="22" fill="none" stroke="#6a5436" stroke-width="1.5"/>
+  <path d="M25.3 20 V42 M32.7 20 V42 M18 27.3 H40 M18 34.7 H40" fill="none" stroke="#8f856f" stroke-width="1" opacity="0.7"/>
+  <circle cx="47" cy="41" r="7" fill="none" stroke="#5a4630" stroke-width="1.4"/>
+  <path d="M47 36 L48.2 40 L47 38.5 L45.8 40 Z" fill="#5a4630"/>
+  <text x="47" y="35" text-anchor="middle" fill="#5a4630" font-size="5" font-family="sans-serif" font-weight="700">N</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kleines Abenteuerbuch">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <!-- book body -->
+  <rect x="16" y="12" width="32" height="40" rx="3" fill="#6b4a2e" stroke="#c9a35a" stroke-width="1.2"/>
+  <!-- spine highlight -->
+  <rect x="16" y="12" width="6" height="40" rx="2" fill="#5a3d24"/>
+  <path d="M22 14 V50" stroke="#c9a35a" stroke-width="1" opacity="0.7"/>
+  <!-- decorative brass corner pieces -->
+  <path d="M24 16 H32 L30 18 H24 Z" fill="#c9a35a"/>
+  <path d="M40 16 H48 L48 18 H42 Z" fill="#c9a35a"/>
+  <path d="M24 48 H32 L30 46 H24 Z" fill="#c9a35a"/>
+  <path d="M40 48 H48 L48 46 H42 Z" fill="#c9a35a"/>
+  <!-- tiny illustrated panel -->
+  <rect x="26" y="22" width="18" height="14" rx="1.5" fill="#e8d9b4" stroke="#a88840" stroke-width="1"/>
+  <path d="M29 32 L32 26 L35 30 L38 27 L41 32 Z" fill="none" stroke="#6b4a2e" stroke-width="1.1" stroke-linejoin="round"/>
+  <circle cx="38" cy="26" r="1.4" fill="#6b4a2e"/>
+  <!-- binding bands -->
+  <rect x="24" y="40" width="20" height="2" rx="1" fill="#a88840"/>
+  <rect x="24" y="44" width="20" height="2" rx="1" fill="#a88840"/>
+</svg>

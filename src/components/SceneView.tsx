@@ -11,6 +11,8 @@ type SceneViewProps = {
   dialogueCharacter?: CharacterDefinition | null;
   /** Scene-placed NPC sprites for exploration (hidden during dialogue). */
   explorationPlacements?: SceneCharacterPlacement[];
+  /** DEV-only hotspot/hitbox overlay (controlled by GameScreen). */
+  debugHotspots?: boolean;
   interactionDisabled?: boolean;
   onHotspotActivate: (hotspotId: string) => void;
 };
@@ -52,6 +54,7 @@ export function SceneView({
   scene,
   dialogueCharacter = null,
   explorationPlacements = [],
+  debugHotspots = false,
   interactionDisabled = false,
   onHotspotActivate,
 }: SceneViewProps) {
@@ -59,7 +62,6 @@ export function SceneView({
   const feedbackTimerRef = useRef<number | null>(null);
   const [contentBox, setContentBox] = useState<ContentBox>(EMPTY_BOX);
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
-  const [debugHotspots, setDebugHotspots] = useState(false);
 
   useEffect(() => {
     const img = imageRef.current;
@@ -89,37 +91,6 @@ export function SceneView({
         window.clearTimeout(feedbackTimerRef.current);
       }
     };
-  }, []);
-
-  useEffect(() => {
-    if (!import.meta.env.DEV) {
-      return;
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'h' && event.key !== 'H') {
-        return;
-      }
-
-      if (event.ctrlKey || event.metaKey || event.altKey) {
-        return;
-      }
-
-      const target = event.target;
-      if (
-        target instanceof HTMLElement &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-
-      setDebugHotspots((current) => !current);
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   const handleActivate = (hotspotId: string) => {
@@ -164,47 +135,82 @@ export function SceneView({
           }}
         >
           {showExplorationCharacters
-            ? explorationPlacements.map((placement) => {
+            ? explorationPlacements.map((placement, placementIndex) => {
                 const character = CHARACTERS[placement.characterId];
                 if (!character) {
                   return null;
                 }
 
                 const isActive = activeHotspotId === placement.id;
+                const hitbox = placement.hitbox;
                 const className = [
                   'scene-character',
+                  placement.contactShadow
+                    ? 'scene-character--contact-shadow'
+                    : '',
                   isActive ? 'scene-character--active' : '',
                   debugHotspots ? 'scene-character--debug' : '',
                 ]
                   .filter(Boolean)
                   .join(' ');
+                const hitClassName = [
+                  'scene-character__hit',
+                  isActive ? 'scene-character__hit--active' : '',
+                  debugHotspots ? 'scene-character__hit--debug' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ');
+                const debugLabelOffset = (placementIndex % 3) * 0.7;
 
                 return (
-                  <button
+                  <div
                     key={placement.id}
-                    type="button"
                     className={className}
                     style={{
                       left: `${placement.x}%`,
                       top: `${placement.y}%`,
                       height: `${placement.heightPercent}%`,
                     }}
-                    aria-label={placement.label}
-                    disabled={interactionDisabled}
-                    onClick={() => handleActivate(placement.id)}
                   >
+                    {placement.contactShadow ? (
+                      <span
+                        className="scene-character__contact-shadow"
+                        aria-hidden="true"
+                      />
+                    ) : null}
                     <img
                       className="scene-character__image"
                       src={character.imageSrc}
                       alt=""
                       draggable={false}
                     />
+                    <button
+                      type="button"
+                      className={hitClassName}
+                      style={
+                        hitbox
+                          ? {
+                              left: `${hitbox.left}%`,
+                              top: `${hitbox.top}%`,
+                              width: `${hitbox.width}%`,
+                              height: `${hitbox.height}%`,
+                            }
+                          : undefined
+                      }
+                      aria-label={placement.label}
+                      disabled={interactionDisabled}
+                      onClick={() => handleActivate(placement.id)}
+                    />
                     {debugHotspots ? (
-                      <span className="scene-character__debug-id" aria-hidden="true">
+                      <span
+                        className="scene-character__debug-id"
+                        style={{ top: `${0.15 + debugLabelOffset}rem` }}
+                        aria-hidden="true"
+                      >
                         {placement.id}
                       </span>
                     ) : null}
-                  </button>
+                  </div>
                 );
               })
             : null}
@@ -216,7 +222,7 @@ export function SceneView({
                 : 'scene-view__hotspot-layer'
             }
           >
-            {scene.hotspots.map((hotspot) => {
+            {scene.hotspots.map((hotspot, hotspotIndex) => {
               const isActive = activeHotspotId === hotspot.id;
               const className = [
                 'scene-hotspot',
@@ -225,6 +231,15 @@ export function SceneView({
               ]
                 .filter(Boolean)
                 .join(' ');
+              const labelCorner = hotspotIndex % 4;
+              const debugLabelStyle =
+                labelCorner === 0
+                  ? { top: '2px', left: '2px' }
+                  : labelCorner === 1
+                    ? { top: '2px', right: '2px', left: 'auto' }
+                    : labelCorner === 2
+                      ? { bottom: '2px', left: '2px', top: 'auto' }
+                      : { bottom: '2px', right: '2px', left: 'auto', top: 'auto' };
 
               return (
                 <button
@@ -242,7 +257,11 @@ export function SceneView({
                   onClick={() => handleActivate(hotspot.id)}
                 >
                   {debugHotspots ? (
-                    <span className="scene-hotspot__debug-id" aria-hidden="true">
+                    <span
+                      className="scene-hotspot__debug-id"
+                      style={debugLabelStyle}
+                      aria-hidden="true"
+                    >
                       {hotspot.id}
                     </span>
                   ) : null}

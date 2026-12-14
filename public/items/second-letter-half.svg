@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zweite Briefhaelfte PLACEHOLDER">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <text x="32" y="14" text-anchor="middle" fill="#8f856f" font-size="7" font-family="sans-serif">TEMP</text>
+  <path d="M22 18 L50 18 L50 48 L28 48 L22 42 Z" fill="none" stroke="#c4b79a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M22 42 L28 42 L28 48" fill="none" stroke="#c4b79a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 28 H44 M30 34 H40 M30 40 H38" fill="none" stroke="#8f856f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M14 28 L22 22 L24 36 L16 40 Z" fill="none" stroke="#c9a35a" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

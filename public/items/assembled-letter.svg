@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zusammengesetzter Brief TEMP">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <text x="32" y="12" text-anchor="middle" fill="#8f856f" font-size="7" font-family="sans-serif">TEMP</text>
+  <path d="M14 16 L50 16 L50 50 L14 50 Z" fill="none" stroke="#c4b79a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 24 H44 M20 30 H40 M20 36 H44 M20 42 H36" fill="none" stroke="#8f856f" stroke-width="2" stroke-linecap="round"/>
+  <path d="M32 16 L32 50" fill="none" stroke="#c9a35a" stroke-width="1.5" stroke-dasharray="3 2"/>
+</svg>

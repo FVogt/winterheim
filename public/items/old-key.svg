@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Alter Schluessel">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <circle cx="24" cy="24" r="9" fill="none" stroke="#c9a35a" stroke-width="4"/>
+  <circle cx="24" cy="24" r="3.5" fill="#1a2f35"/>
+  <path d="M31 28 L50 47" stroke="#c9a35a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M42 39 L48 39 M46 43 L52 43" stroke="#c9a35a" stroke-width="3" stroke-linecap="round"/>
+</svg>

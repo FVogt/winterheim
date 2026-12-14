@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hundeleckerli">
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <ellipse cx="32" cy="34" rx="16" ry="11" fill="#c9a35a"/>
+  <ellipse cx="32" cy="34" rx="11" ry="7" fill="#a67c3d"/>
+  <circle cx="24" cy="30" r="2" fill="#8a6430"/>
+  <circle cx="36" cy="36" r="2" fill="#8a6430"/>
+  <circle cx="30" cy="32" r="1.5" fill="#8a6430"/>
+</svg>

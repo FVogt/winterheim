@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Rechte Herzhaelfte">
+  <defs>
+    <linearGradient id="wood-right" x1="24" y1="8" x2="56" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c48a52"/>
+      <stop offset="50%" stop-color="#9a6438"/>
+      <stop offset="100%" stop-color="#734828"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#243a42"/>
+  <!-- Complementary right half: same cut curve as wooden-heart-left (female notch). -->
+  <path
+    fill="url(#wood-right)"
+    stroke="#5a3218"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+    d="M32 16
+       L32 28
+       A6 6 0 0 0 32 40
+       L32 54
+       C46 44 56 34 56 24
+       C56 18 52 11 44 8
+       C38 6 32 10 32 16
+       Z"
+  />
+  <path
+    d="M46 22 C42 26 40 32 42 38 M40 18 C36 24 34 30 36 40 M38 20 C36 28 36 36 37 44"
+    fill="none"
+    stroke="#4a2814"
+    stroke-width="0.7"
+    opacity="0.4"
+    stroke-linecap="round"
+  />
+</svg>

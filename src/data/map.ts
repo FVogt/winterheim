@@ -5,7 +5,22 @@ export type MapLocationId =
   | 'start-cabin'
   | 'village-square'
   | 'bakery'
+  | 'clockmaker-workshop'
+  | 'post-office'
+  | 'detective-office'
+  | 'gym'
+  | 'wood-storage'
+  | 'tavern'
+  | 'cafe'
   | 'clock-tower';
+
+/**
+ * Chapter 3 tavern and café access — either gate unlocks both independently.
+ * Visiting one location is not required for the other.
+ */
+export function isTavernUnlocked(flags: ProgressFlags): boolean {
+  return flags.photoShownToSchwester || flags.assembledLetterInspected;
+}
 
 export type MapLocationDefinition = {
   id: MapLocationId;
@@ -56,6 +71,79 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
     lockedMessage: 'Die Weihnachtsbäckerei ist noch verschlossen.',
     isAccessible: (flags) => flags.bakeryUnlocked,
     isVisible: () => true,
+  },
+  {
+    id: 'clockmaker-workshop',
+    label: 'Uhrmacherwerkstatt',
+    x: 68,
+    y: 42,
+    sceneId: 'clockmaker-workshop',
+    lockedMessage: 'Die Uhrmacherwerkstatt ist noch nicht freigeschaltet.',
+    isAccessible: (flags) => flags.workshopUnlocked,
+    isVisible: (flags) => flags.workshopUnlocked || flags.chapter1TransitionSeen,
+  },
+  {
+    id: 'post-office',
+    label: 'Postamt',
+    x: 52,
+    y: 30,
+    sceneId: 'post-office',
+    lockedMessage: 'Das Postamt ist noch nicht freigeschaltet.',
+    isAccessible: (flags) => flags.postOfficeUnlocked,
+    isVisible: (flags) => flags.postOfficeUnlocked || flags.chapter1TransitionSeen,
+  },
+  {
+    id: 'detective-office',
+    label: 'Meisterdetektei',
+    x: 78,
+    y: 58,
+    sceneId: 'detective-office',
+    lockedMessage: 'Die Meisterdetektei ist noch nicht freigeschaltet.',
+    isAccessible: (flags) => flags.detectiveOfficeUnlocked,
+    isVisible: (flags) =>
+      flags.detectiveOfficeUnlocked || flags.chapter1TransitionSeen,
+  },
+  {
+    id: 'gym',
+    label: 'Fitnessstudio',
+    x: 36,
+    y: 58,
+    sceneId: 'gym',
+    lockedMessage: 'Das Fitnessstudio ist noch nicht freigeschaltet.',
+    isAccessible: (flags) => flags.gymUnlocked,
+    isVisible: (flags) => flags.gymUnlocked || flags.chapter1TransitionSeen,
+  },
+  {
+    id: 'wood-storage',
+    label: 'Holzlager',
+    x: 18,
+    y: 48,
+    sceneId: 'wood-storage',
+    lockedMessage: 'Das Holzlager ist noch nicht freigeschaltet.',
+    isAccessible: (flags) =>
+      flags.routeReconstructionSolved || flags.discoveredHolzlagerDestination,
+    isVisible: (flags) =>
+      flags.routeReconstructionSolved || flags.discoveredHolzlagerDestination,
+  },
+  {
+    id: 'tavern',
+    label: 'Gasthaus zum letzten Schluck',
+    x: 58,
+    y: 68,
+    sceneId: 'tavern',
+    lockedMessage: 'Das Gasthaus ist noch nicht freigeschaltet.',
+    isAccessible: (flags) => isTavernUnlocked(flags),
+    isVisible: (flags) => isTavernUnlocked(flags),
+  },
+  {
+    id: 'cafe',
+    label: 'Weihnachtscafé',
+    x: 42,
+    y: 75,
+    sceneId: 'cafe',
+    lockedMessage: 'Das Weihnachtscafé ist noch nicht freigeschaltet.',
+    isAccessible: (flags) => isTavernUnlocked(flags),
+    isVisible: (flags) => isTavernUnlocked(flags),
   },
   {
     id: 'clock-tower',

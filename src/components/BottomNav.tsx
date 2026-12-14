@@ -2,18 +2,21 @@ type NavItem = {
   id: string;
   label: string;
   enabled: boolean;
-  icon?: 'lightbulb' | 'map' | 'notes';
+  icon?: 'lightbulb' | 'map' | 'notes' | 'inventory';
 };
 
 type BottomNavProps = {
   mapUnlocked?: boolean;
   journalUnlocked?: boolean;
+  inventoryUnlocked?: boolean;
   onOpenHelp?: () => void;
   onOpenMap?: () => void;
   onOpenJournal?: () => void;
+  onOpenInventory?: () => void;
   helpActive?: boolean;
   mapActive?: boolean;
   journalActive?: boolean;
+  inventoryActive?: boolean;
 };
 
 function LightbulbIcon() {
@@ -88,20 +91,54 @@ function NotesIcon() {
   );
 }
 
+function InventoryIcon() {
+  return (
+    <svg
+      className="bottom-nav__icon"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M5 8.5 H19 L17.5 19.5 H6.5 Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9 8.5 V6.5 A3 3 0 0 1 15 6.5 V8.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function BottomNav({
   mapUnlocked = false,
   journalUnlocked = false,
+  inventoryUnlocked = true,
   onOpenHelp,
   onOpenMap,
   onOpenJournal,
+  onOpenInventory,
   helpActive = false,
   mapActive = false,
   journalActive = false,
+  inventoryActive = false,
 }: BottomNavProps) {
   const items: NavItem[] = [
     { id: 'scene', label: 'Szene', enabled: true },
     { id: 'map', label: 'Karte', enabled: mapUnlocked, icon: 'map' },
-    { id: 'inventory', label: 'Inventar', enabled: false },
+    {
+      id: 'inventory',
+      label: 'Inventar',
+      enabled: inventoryUnlocked,
+      icon: 'inventory',
+    },
     { id: 'notes', label: 'Notizen', enabled: journalUnlocked, icon: 'notes' },
     { id: 'help', label: 'Hilfe', enabled: true, icon: 'lightbulb' },
   ];
@@ -112,6 +149,7 @@ export function BottomNav({
         const isHelp = item.id === 'help';
         const isMap = item.id === 'map';
         const isNotes = item.id === 'notes';
+        const isInventory = item.id === 'inventory';
         const isScene = item.id === 'scene';
         const isActive = isHelp
           ? helpActive
@@ -119,7 +157,13 @@ export function BottomNav({
             ? mapActive
             : isNotes
               ? journalActive
-              : isScene && !helpActive && !mapActive && !journalActive;
+              : isInventory
+                ? inventoryActive
+                : isScene &&
+                  !helpActive &&
+                  !mapActive &&
+                  !journalActive &&
+                  !inventoryActive;
 
         const className = [
           'bottom-nav__item',
@@ -144,12 +188,15 @@ export function BottomNav({
                   ? onOpenMap
                   : isNotes
                     ? onOpenJournal
-                    : undefined
+                    : isInventory
+                      ? onOpenInventory
+                      : undefined
             }
           >
             {item.icon === 'lightbulb' ? <LightbulbIcon /> : null}
             {item.icon === 'map' ? <MapIcon /> : null}
             {item.icon === 'notes' ? <NotesIcon /> : null}
+            {item.icon === 'inventory' ? <InventoryIcon /> : null}
             <span className="bottom-nav__label">{item.label}</span>
             {!item.enabled ? (
               <span className="bottom-nav__lock" aria-hidden="true">

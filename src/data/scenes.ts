@@ -1,7 +1,18 @@
 import { publicUrl } from '../assets/publicUrl';
 import type { Scene } from './types';
 
-export type SceneId = 'start-cabin' | 'village-square' | 'bakery';
+export type SceneId =
+  | 'start-cabin'
+  | 'village-square'
+  | 'bakery'
+  | 'clockmaker-workshop'
+  | 'post-office'
+  | 'detective-office'
+  | 'gym'
+  | 'wood-storage'
+  | 'tavern'
+  | 'cafe'
+  | 'preparation-room';
 
 /**
  * Starthütte scene — hotspot rects are percentages of the rendered PNG (1024×1536).
@@ -129,6 +140,14 @@ export const villageSquareScene: Scene = {
         'Aus der Bäckerei duftet es nach frisch gebackenen Plätzchen. Irgendwie kommt dir dieser Duft bekannt vor.',
       rect: { x: 2, y: 22, width: 28, height: 33 },
     },
+    {
+      id: 'theft-snow-tracks',
+      label: 'Spuren im Schnee',
+      inspectionText:
+        'Im Schnee vor dem Zaun erkennst du eine Spur. Kleine Pfotenabdrücke führen von der Stelle weg, an der das Paket gelegen haben soll.',
+      // Snow in front of the tree fence; below the tree hotspot, clear of well/board.
+      rect: { x: 40, y: 68, width: 22, height: 14 },
+    },
   ],
 };
 
@@ -175,6 +194,695 @@ export const bakeryScene: Scene = {
         'Genug Mehl, um das ganze Dorf mit Plätzchen zu versorgen.',
       rect: { x: 5, y: 52, width: 24, height: 22 },
     },
+    {
+      id: 'bakery-paw-prints',
+      label: 'Pfotenabdrücke am Boden',
+      inspectionText:
+        'Am Boden nahe dem Eingangsbereich sind mehlige Pfotenabdrücke zu sehen. Irgendwer kennt diesen Besuch sicher.',
+      // Floor between flour sacks and rug; natural entrance-adjacent inspection.
+      rect: { x: 30, y: 74, width: 22, height: 12 },
+    },
+  ],
+};
+
+/**
+ * Uhrmacherwerkstatt — hotspot rects are percentages of the rendered PNG (1024×1536).
+ * Tuned for mobile tap targets with minimal overlap between adjacent objects.
+ */
+export const clockmakerWorkshopScene: Scene = {
+  id: 'clockmaker-workshop',
+  name: 'Uhrmacherwerkstatt',
+  aspectRatio: 1024 / 1536,
+  illustrationSrc: publicUrl('scenes/clockmaker-workshop.png'),
+  hotspots: [
+    {
+      id: 'order-archive',
+      label: 'Bestellarchiv',
+      inspectionText:
+        'Ein Ordner mit nummerierten Zahnrad-Bestellungen. Alles säuberlich sortiert.',
+      // Shelf binders above the desk; kept clear of the wall blueprint.
+      rect: { x: 48, y: 15, width: 16, height: 11 },
+    },
+    {
+      id: 'old-clocks',
+      label: 'Alte Uhren',
+      inspectionText:
+        'Eine Sammlung alter Uhren. Keine davon zeigt 23:59 – aus Prinzip.',
+      // Grandfather clock on the far right; kept clear of Papa's body hitbox.
+      rect: { x: 91, y: 10, width: 8, height: 34 },
+    },
+    {
+      id: 'technical-blueprint',
+      label: 'Technischer Bauplan',
+      inspectionText:
+        'Ein sauber gezeichneter Bauplan des Diagnosemechanismus.',
+      // Gear schematic pinned on the back wall.
+      rect: { x: 68, y: 27, width: 12, height: 11 },
+    },
+    {
+      id: 'diagnostic-mechanism',
+      label: 'Diagnosemechanismus',
+      inspectionText:
+        'Ein sorgfältig aufgebauter Diagnosemechanismus. Ein Zahnrad fehlt deutlich sichtbar.',
+      // Brass gear assembly; ends above the notebook.
+      rect: { x: 33, y: 33, width: 13, height: 13 },
+    },
+    {
+      id: 'cancellation-document',
+      label: 'Storno-Unterlage',
+      inspectionText:
+        'Ein einzelnes Blatt ragt aus dem Archiv: ein Storno-Vermerk.',
+      // Paper tray on the desk; kept left of Papa.
+      rect: { x: 55, y: 38, width: 11, height: 8 },
+    },
+    {
+      id: 'drink',
+      label: 'Getränk',
+      inspectionText:
+        'Ein angebrochenes Kristallweizen. Papa nennt das „Denkhilfe“.',
+      // Mug near the window; ambient, kept off the notebook.
+      rect: { x: 13, y: 46, width: 9, height: 9 },
+    },
+    {
+      id: 'clockmaker-notebook',
+      label: 'Uhrmacher-Notizbuch',
+      inspectionText:
+        'Papas Notizbuch. Darin stehen Grundsätze zu Zahnrädern und Materialien.',
+      // Open notebook on the green mat; below the mechanism.
+      rect: { x: 23, y: 49, width: 13, height: 9 },
+    },
+    {
+      id: 'workshop-magnet',
+      label: 'Magnet',
+      inspectionText: 'Ein kleiner, aber überraschend kräftiger Hufeisenmagnet.',
+      // Horseshoe magnet; staggered above the screwdriver.
+      rect: { x: 45, y: 47, width: 7, height: 8 },
+    },
+    {
+      id: 'workshop-screwdriver',
+      label: 'Schraubenzieher',
+      inspectionText: 'Ein stabiler Schraubenzieher mit einem Holzgriff.',
+      // Horizontal screwdriver; offset down from the magnet.
+      rect: { x: 52, y: 51, width: 7, height: 7 },
+    },
+    {
+      id: 'workshop-damaged-spanner',
+      label: 'Beschädigter Schraubenschlüssel',
+      inspectionText:
+        'Ein beschädigter Schraubenschlüssel auf der Werkbank. An einer Backe fehlt ein kleines Metallstück.',
+      // Workbench tool cluster left of the screwdriver; distinct from it.
+      rect: { x: 39, y: 52, width: 8, height: 7 },
+    },
+    {
+      id: 'brass-sample',
+      label: 'Messingprobe',
+      inspectionText: 'Eine rechteckige Messingprobe mit warmem Goldton.',
+      // Center 57%, 49.7% → top-left; height kept from overlapping the screwdriver.
+      rect: { x: 53.5, y: 47, width: 7, height: 4 },
+    },
+    {
+      id: 'steel-sample',
+      label: 'Stahlprobe',
+      inspectionText: 'Eine rechteckige Metallprobe mit silbrig grauer Oberfläche.',
+      // Center 63.8%, 50.1% → top-left; clear of brass, tools and Papa.
+      rect: { x: 60.8, y: 48.1, width: 6, height: 4 },
+    },
+  ],
+};
+
+/**
+ * Postamt — hotspot rects are percentages of the rendered PNG (1024×1536).
+ * Centers from artwork inspection; boxes sized for mobile taps without
+ * overlapping Schwester (lower-right floor) or neighboring counter objects.
+ */
+export const postOfficeScene: Scene = {
+  id: 'post-office',
+  name: 'Postamt',
+  aspectRatio: 1024 / 1536,
+  illustrationSrc: publicUrl('scenes/post-office.png'),
+  hotspots: [
+    {
+      id: 'pickup-ledger',
+      label: 'Abholliste',
+      inspectionText:
+        'Ein aufgeschlagenes Abholbuch. Die Empfängernamen fehlen – nur die Paketnummern stehen da.',
+      // Center ~47%, 51% — widened to cover the full open book.
+      rect: { x: 37, y: 47, width: 20, height: 9 },
+    },
+    {
+      id: 'letter-tray',
+      label: 'Briefablage',
+      inspectionText:
+        'Eine Holzablage mit Briefen und Notizen. Zwei Zettel wirken besonders interessant.',
+      // Center ~27%, 46%
+      rect: { x: 21, y: 42, width: 13, height: 9 },
+    },
+    {
+      id: 'notice-board',
+      label: 'Aushangbrett',
+      inspectionText:
+        'Am Pfeiler hängt ein Aushangbrett mit ein paar Zetteln.',
+      // Center ~93%, 29%
+      rect: { x: 88, y: 22, width: 10, height: 16 },
+    },
+    {
+      id: 'mail-sorting',
+      label: 'Sortierfächer',
+      inspectionText:
+        'Hölzerne Sortierfächer voller Briefe und kleiner Päckchen.',
+      // Center ~58%, 29%
+      rect: { x: 48, y: 20, width: 20, height: 16 },
+    },
+    {
+      id: 'string-spool',
+      label: 'Schnurrolle',
+      inspectionText: 'Eine Rolle robuster Paketschnur liegt auf dem Tresen.',
+      // Center ~65%, 49%
+      rect: { x: 61, y: 46, width: 8, height: 7 },
+    },
+    {
+      id: 'torn-letter',
+      label: 'Zerrissener Brief',
+      inspectionText:
+        'Ein zerrissenes Briefstück mit einem roten Siegel. Die andere Hälfte fehlt.',
+      // Center ~79%, 51% — kept clear of Schwester below
+      rect: { x: 74, y: 48, width: 10, height: 7 },
+    },
+    {
+      id: 'service-bell',
+      label: 'Klingel',
+      inspectionText: 'Eine blanke Tresenklingel. Fast schon einladend.',
+      // Center ~15%, 50%
+      rect: { x: 11, y: 46, width: 8, height: 8 },
+    },
+    {
+      id: 'postal-scale',
+      label: 'Briefwaage',
+      inspectionText:
+        'Eine alte Briefwaage aus Messing. Sie steht still, als warte sie auf das nächste Päckchen.',
+      // Center ~77%, 42%
+      rect: { x: 72, y: 36, width: 10, height: 10 },
+    },
+    {
+      id: 'postal-trunk',
+      label: 'Fundkiste',
+      inspectionText:
+        'Eine offene Fundkiste neben dem Tresen. Darin liegen vergessene Kleinteile und ein kleines Holzstück.',
+      // Center ~10%, 87% — existing depicted trunk/chest area.
+      rect: { x: 2, y: 78, width: 20, height: 18 },
+    },
+    {
+      id: 'wall-map',
+      label: 'Wandkarte',
+      inspectionText:
+        'Eine Karte von Winterheim und Umgebung. Rote Linien verbinden die Orte wie Postwege.',
+      // Center ~34%, 28%
+      rect: { x: 28, y: 22, width: 12, height: 12 },
+    },
+  ],
+};
+
+/**
+ * Meisterdetektei — hotspot rects are percentages of the rendered PNG (1024×1536).
+ * Tuned from artwork inspection for mobile taps without covering the detective.
+ */
+export const detectiveOfficeScene: Scene = {
+  id: 'detective-office',
+  name: 'Meisterdetektei',
+  aspectRatio: 1024 / 1536,
+  illustrationSrc: publicUrl('scenes/detective-office.png'),
+  hotspots: [
+    {
+      id: 'evidence-board',
+      label: 'Ermittlungsbrett',
+      inspectionText:
+        'Ein dicht bestücktes Ermittlungsbrett. Fotos, Fäden und Fragezeichen – viel Theorie, wenig Abschluss.',
+      // Corkboard under the Meisterdetektei sign.
+      rect: { x: 24, y: 11, width: 40, height: 26 },
+    },
+    {
+      id: 'package-wrapping',
+      label: 'Verpackungspapier',
+      inspectionText:
+        'Ein Stück beschädigtes Verpackungspapier. Auf einem Teil des Versandetiketts ist noch W-17 zu erkennen.',
+      // Torn wrapping on the desk, right of the map.
+      rect: { x: 40, y: 53, width: 12, height: 8 },
+    },
+    {
+      id: 'magnifying-glass',
+      label: 'Lupe',
+      inspectionText:
+        'Eine Lupe mit einem Messingrahmen. Damit lassen sich selbst kleinste Details erkennen.',
+      // Brass loupe on the desk surface.
+      rect: { x: 30, y: 59, width: 11, height: 8 },
+    },
+    {
+      id: 'black-feather',
+      label: 'Schwarze Feder',
+      inspectionText:
+        'Eine einzelne schwarze Feder. Sie wurde in der Nähe der Bank gefunden – mehr weiß niemand.',
+      // Feather right of the wrapping/loupe cluster.
+      rect: { x: 48, y: 62, width: 11, height: 7 },
+    },
+    {
+      id: 'detective-notebook',
+      label: 'Detektiv-Notizbuch',
+      inspectionText:
+        'Ein dickes Ledernotizbuch mit eingeprägter Lupe. Die Einträge klingen sehr selbstbewusst.',
+      // Leather notebook on the left desk edge.
+      rect: { x: 6, y: 62, width: 16, height: 11 },
+    },
+    {
+      id: 'desk-village-map',
+      label: 'Dorfkarte',
+      inspectionText:
+        'Eine handgezeichnete Karte von Winterheim. Mehrere Kreise und Fragezeichen, aber keine klare Spur.',
+      // Map on the upper desk; kept clear of the coffee mug to the left.
+      rect: { x: 18, y: 51, width: 20, height: 8 },
+    },
+    {
+      id: 'detective-diploma',
+      label: 'Detektiv-Diplom',
+      inspectionText:
+        '„Diplom Meisterdetektiv“ – ausgestellt von… ihm selbst. Mit Kronensymbol und Siegel.',
+      // Framed certificate on the left wall/shelf.
+      rect: { x: 2, y: 25, width: 14, height: 11 },
+    },
+    {
+      id: 'filing-cabinet',
+      label: 'Aktenschrank',
+      inspectionText:
+        'Ein metallener Aktenschrank. Die oberste Schublade ist mit einem Vorhängeschloss gesichert.',
+      // Locked cabinet near the window.
+      rect: { x: 69, y: 24, width: 15, height: 30 },
+    },
+    {
+      id: 'coffee-mug',
+      label: 'Kaffeetasse',
+      inspectionText:
+        'Eine dampfende Tasse mit Hirschmotiv. Der Kaffee ist noch warm – Ermittlungspause?',
+      // Mug by the green banker's lamp; separated from the desk map.
+      rect: { x: 10, y: 49, width: 7, height: 8 },
+    },
+  ],
+};
+
+/**
+ * Fitnessstudio — hotspot rects are percentages of the rendered PNG (1024×1536).
+ * Shoe, mirror and leash are intentionally separated for independent mobile taps.
+ */
+export const gymScene: Scene = {
+  id: 'gym',
+  name: 'Fitnessstudio',
+  aspectRatio: 1024 / 1536,
+  illustrationSrc: publicUrl('scenes/gym.png'),
+  hotspots: [
+    {
+      id: 'dirty-shoe',
+      label: 'Schmutziger Schuh',
+      inspectionText:
+        'Ein schmutziger Sportschuh. An der Sohle klebt noch Erde vom Dorfplatz.',
+      // Full visible sneaker; kept clear of mirror (y≥69) and leash (x≥38).
+      rect: { x: 24, y: 54, width: 13, height: 14 },
+    },
+    {
+      id: 'pocket-mirror',
+      label: 'Taschenspiegel',
+      inspectionText:
+        'Ein kleiner aufklappbarer Spiegel mit einem Messingrahmen.',
+      // Open brass compact left of the shoe.
+      rect: { x: 15, y: 69, width: 10, height: 8 },
+    },
+    {
+      id: 'dog-leash',
+      label: 'Hundeleine',
+      inspectionText:
+        'Eine rote Hundeleine mit einem stabilen Metallverschluss.',
+      // Coiled red leash right of the shoe cluster.
+      rect: { x: 38, y: 69, width: 12, height: 9 },
+    },
+    {
+      id: 'training-plan',
+      label: 'Trainingsplan',
+      inspectionText:
+        'Brust, Rücken und Beine sind abgehakt. Cardio und Mobility… na ja.',
+      // Chalkboard on the left wall.
+      rect: { x: 14, y: 20, width: 16, height: 14 },
+    },
+    {
+      id: 'dumbbells',
+      label: 'Hantelregal',
+      inspectionText:
+        'Ein Regal voller Hanteln. Hier trainiert jemand ernsthaft – oder zumindest laut.',
+      // Dumbbell rack left of the training bench.
+      rect: { x: 10, y: 36, width: 18, height: 14 },
+    },
+    {
+      id: 'training-bench',
+      label: 'Trainingsbank',
+      inspectionText:
+        'Eine verstellbare Trainingsbank. Darauf liegt ein Handtuch, als wäre gerade Pause.',
+      // Adjustable bench in the room center.
+      rect: { x: 38, y: 44, width: 18, height: 16 },
+    },
+    {
+      id: 'locker',
+      label: 'Spind',
+      inspectionText:
+        'Ein Metallspind mit Weihnachtsmütze oben drauf. Drinnen klappert irgendetwas Harmloses.',
+      // Lockers under the window wall.
+      rect: { x: 54, y: 22, width: 14, height: 26 },
+    },
+    {
+      id: 'water-bottle',
+      label: 'Wasserflasche',
+      inspectionText:
+        'Eine mattschwarze Trinkflasche mit Hantel-Symbol. Noch halb voll.',
+      // Bottle on the far left of the foreground bench.
+      rect: { x: 2, y: 60, width: 9, height: 12 },
+    },
+    {
+      id: 'trophy',
+      label: 'Pokal',
+      inspectionText:
+        'Ein kleiner goldener Pokal. Die Gravur ist unleserlich – absichtlich?',
+      // Trophy on the high left shelf.
+      rect: { x: 1, y: 5, width: 10, height: 10 },
+    },
+  ],
+};
+
+/**
+ * Holzlager — hotspot rects are percentages of the rendered PNG (1024×1536).
+ * Package, frame and key remain baked into the background after pickup.
+ * The dog is a separate character placement, not a background hotspot.
+ */
+export const woodStorageScene: Scene = {
+  id: 'wood-storage',
+  name: 'Holzlager',
+  aspectRatio: 1024 / 1536,
+  illustrationSrc: publicUrl('scenes/wood-storage.png'),
+  hotspots: [
+    {
+      id: 'package-w17',
+      label: 'Paket W-17',
+      inspectionText:
+        'Ein aufgerissenes Paket mit dem Etikett W-17. Der Hund bewacht seine Sammlung offenbar sehr ernst.',
+      // Torn package on the blanket, center-back (incl. W-17 label and ribbon).
+      rect: { x: 40, y: 42, width: 24, height: 12 },
+    },
+    {
+      id: 'picture-frame',
+      label: 'Bilderrahmen',
+      inspectionText:
+        'Ein schlichter Holzrahmen. Das Motiv zeigt vorerst nur eine winterliche Landschaft.',
+      // Frame resting on the left side of the red blanket.
+      rect: { x: 24, y: 48, width: 14, height: 13 },
+    },
+    {
+      id: 'hideout-key',
+      label: 'Alter Schlüssel',
+      inspectionText:
+        'Ein schwerer, verzierter Schlüssel liegt mitten in der Hundeschatzkammer.',
+      // Ornate key on the blanket in front of the package.
+      rect: { x: 38, y: 57, width: 12, height: 7 },
+    },
+    {
+      id: 'socks',
+      label: 'Socken',
+      inspectionText:
+        'Ein Paar gestreifte Socken. Vermutlich ein weiterer Beweis für den guten Geschmack des Hundes.',
+      // White knit socks with red stripes on the floor right of the blanket.
+      rect: { x: 52, y: 64, width: 15, height: 8 },
+    },
+    {
+      id: 'slippers',
+      label: 'Hausschuhe',
+      inspectionText:
+        'Flauschige Hausschuhe. Irgendwer läuft jetzt barfuß durch Winterheim.',
+      // Blue plaid slippers with fleece lining, right of the socks.
+      rect: { x: 68, y: 61, width: 16, height: 9 },
+    },
+    {
+      id: 'firewood',
+      label: 'Brennholz',
+      inspectionText:
+        'Ein ordentlicher Holzstoß. Wenigstens einer hier hat System.',
+      // Log stack filling the right side of the shed.
+      rect: { x: 74, y: 28, width: 24, height: 36 },
+    },
+    {
+      id: 'shelf',
+      label: 'Regal',
+      inspectionText:
+        'Ein Regal voller nützlicher und weniger nützlicher Vorräte. Der Hund hat selektiv geplündert.',
+      // Full shelving unit on the back wall, including left support and crate.
+      rect: { x: 34, y: 15, width: 40, height: 27 },
+    },
+    {
+      id: 'hideout-paw-prints',
+      label: 'Pfotenabdrücke',
+      inspectionText:
+        'Frische Pfotenabdrücke führen direkt zur Decke. Die Spur endet genau hier.',
+      // Paw trail from the foreground toward the blanket.
+      rect: { x: 34, y: 78, width: 28, height: 14 },
+    },
+  ],
+};
+
+/**
+ * Gasthaus — hotspot rects are percentages of the rendered PNG (1024×1536).
+ * Wirt and Köchin are placed via characterPlacements, not as background hotspots.
+ */
+export const tavernScene: Scene = {
+  id: 'tavern',
+  name: 'Gasthaus zum letzten Schluck',
+  description:
+    'Warme Kaminluft, der Duft von Gewürzen und ein leises Knistern im Hintergrund. Hier lässt es sich offenbar auch bei stillstehender Zeit ganz gut aushalten.',
+  aspectRatio: 1024 / 1536,
+  illustrationSrc: publicUrl('scenes/tavern.png'),
+  hotspots: [
+    {
+      id: 'bookshelf',
+      label: 'Bücherregal',
+      inspectionText:
+        'Ein großes, schweres Holzregal voller Bücher, Krüge und kleiner Schachteln. An seiner Seitenwand befinden sich einige Messingverzierungen.',
+      // Tall shelf right of the fireplace; kept clear of the mantel and left barrel.
+      rect: { x: 14, y: 12, width: 18, height: 34 },
+    },
+    {
+      id: 'window-sill',
+      label: 'Fensterbank',
+      inspectionText:
+        'Auf der Fensterbank stehen eine Laterne und winterliche Pflanzen. Draußen liegt Winterheim unter einer dicken Schneedecke.',
+      // Window ledge with lantern and plant above the seating nook.
+      rect: { x: 34, y: 24, width: 18, height: 10 },
+    },
+    {
+      id: 'fireplace-mantel',
+      label: 'Kaminablage',
+      inspectionText:
+        'Kerzen, Tannenzweige und ein kleiner Hirsch schmücken die Kaminablage. Das Feuer darunter verbreitet eine angenehme Wärme.',
+      // Mantel shelf above the firebox; not the fire itself.
+      rect: { x: 1, y: 27, width: 15, height: 10 },
+    },
+    {
+      id: 'bar-counter',
+      label: 'Tresen',
+      inspectionText:
+        'Ein massiver Holztresen mit Krügen, einem Tablett und allerlei Kleinigkeiten. Hier wurde bestimmt schon der eine oder andere lustige Abend verbracht.',
+      // Countertop surface; kept above the stool seats and clear of Wirt.
+      rect: { x: 58, y: 48, width: 26, height: 12 },
+    },
+    {
+      id: 'door-shelf',
+      label: 'Türablage',
+      inspectionText:
+        'Eine kleine Ablage im Eingangsbereich zur Küche. Darauf stehen eine Laterne und eine Vase.',
+      // Small side table immediately left of the kitchen arch.
+      rect: { x: 54, y: 36, width: 11, height: 12 },
+    },
+    {
+      id: 'barrels-left',
+      label: 'Fässer',
+      inspectionText:
+        'Mehrere Holzfässer. Was wohl darin ist? Bei diesem Wirt hast du da so eine Vermutung.',
+      // Barrel between fireplace and bookshelf.
+      rect: { x: 15, y: 52, width: 12, height: 14 },
+    },
+    {
+      id: 'barrels-right',
+      label: 'Fässer',
+      inspectionText:
+        'Mehrere Holzfässer. Was wohl darin ist? Bei diesem Wirt hast du da so eine Vermutung.',
+      // Foreground barrel with sack in the lower-right corner.
+      rect: { x: 86, y: 80, width: 13, height: 16 },
+    },
+    {
+      id: 'floor-gap',
+      label: 'Bodenspalte',
+      inspectionText:
+        'Zwischen den Holzdielen steckt eine kleine Glasplatte mit einem metallischen Rahmen. Mit den Fingern kommst du allerdings nicht tief genug hinein.',
+      // Actual horizontal plank crack between the NPCs (source ~38–67% × 80–84%).
+      rect: { x: 38, y: 80, width: 29, height: 5 },
+    },
+    {
+      id: 'seating-bench',
+      label: 'Sitzbank',
+      inspectionText:
+        'Eine gemütliche Sitzbank am Fenster, mit Kissen und einem kleinen Tisch davor. Hier könnte man es sich stundenlang gemütlich machen.',
+      // Visible table/bench to the right of Köchin's hitbox (character taps win overlaps).
+      rect: { x: 40, y: 46, width: 14, height: 12 },
+    },
+    {
+      id: 'kitchen-area',
+      label: 'Küchenbereich',
+      inspectionText:
+        'Aus der Küche duftet es nach Gewürzen und etwas frisch Gekochtem. Natürlich wurde auch hier weihnachtlich dekoriert.',
+      // Lit kitchen visible through the arched opening; above Köchin's torso.
+      rect: { x: 64, y: 26, width: 14, height: 13 },
+    },
+  ],
+};
+
+/**
+ * Weihnachtscafé — hotspot rects are percentages of the rendered PNG (1024×1536).
+ * Beste Freundin is placed via characterPlacements, not as a background hotspot.
+ */
+export const cafeScene: Scene = {
+  id: 'cafe',
+  name: 'Weihnachtscafé',
+  description:
+    'Es duftet nach frisch gebrühtem Kaffee und süßem Gebäck. Hinter den großen Fenstern liegt das verschneite Winterheim.',
+  aspectRatio: 1024 / 1536,
+  illustrationSrc: publicUrl('scenes/cafe.png'),
+  hotspots: [
+    {
+      id: 'cafe-menu',
+      label: 'Speisekarte',
+      inspectionText:
+        'Die Preise scheinen trotz stillstehender Zeit ganz normal weiterzubestehen. Schade eigentlich.',
+      // Large chalkboard on the upper left wall.
+      rect: { x: 4, y: 14, width: 24, height: 18 },
+    },
+    {
+      id: 'cafe-coffee-machine',
+      label: 'Kaffeemaschine',
+      inspectionText: 'Offenbar das wichtigste Gerät im ganzen Café.',
+      // Espresso machine behind the cake counter.
+      rect: { x: 14, y: 32, width: 16, height: 10 },
+    },
+    {
+      id: 'cafe-cake-counter',
+      label: 'Kuchentheke',
+      inspectionText:
+        'All diese Kuchen sehen verdächtig lecker aus. Ermittlungen machen hungrig.',
+      // Illuminated pastry display on the left counter.
+      rect: { x: 6, y: 44, width: 26, height: 16 },
+    },
+    {
+      id: 'cafe-noticeboard',
+      label: 'Pinnwand',
+      inspectionText:
+        'Alte Fotos, kleine Zettel und Postkarten aus Winterheim.',
+      // Corkboard between coffee station and window curtains.
+      rect: { x: 34, y: 25, width: 12, height: 12 },
+    },
+    {
+      id: 'cafe-window',
+      label: 'Fenster',
+      inspectionText:
+        'Draußen liegt Winterheim unter einer dicken Schneedecke. Alles wirkt vollkommen still.',
+      // Large arched window overlooking the snowy square.
+      rect: { x: 58, y: 18, width: 36, height: 26 },
+    },
+    {
+      id: 'cafe-seating-area',
+      label: 'Sitzgruppe',
+      inspectionText:
+        'Hier könnte man stundenlang sitzen, Kaffee trinken und über andere Leute reden.',
+      // Right-side armchairs/tables; kept clear of the central NPC.
+      rect: { x: 72, y: 62, width: 24, height: 26 },
+    },
+  ],
+};
+
+/**
+ * Geheimer Vorbereitungsraum — hotspot rects are percentages of the rendered PNG (1024×1536).
+ * Accessible only via the unlocked tavern bookshelf passage; not on the village map.
+ */
+export const preparationRoomScene: Scene = {
+  id: 'preparation-room',
+  name: 'Geheimer Vorbereitungsraum',
+  description:
+    'Überall liegen Entwürfe, Schriftrollen und verpackte Geschenke. Offenbar wurde hier schon seit längerer Zeit etwas vorbereitet.',
+  aspectRatio: 1024 / 1536,
+  illustrationSrc: publicUrl('scenes/preparation-room.png'),
+  hotspots: [
+    {
+      id: 'preparation-room-exit',
+      label: 'Durchgang zum Gasthaus',
+      inspectionText:
+        'Durch den geheimen Durchgang gelangst du zurück ins Gasthaus.',
+      // Tall doorway on the far left with the tavern visible beyond.
+      rect: { x: 1, y: 16, width: 16, height: 43 },
+    },
+    {
+      id: 'preparation-room-scrolls',
+      label: 'Schriftrollen',
+      inspectionText:
+        'Zusammengerollte Entwürfe und alte Notizen. Jemand hat hier offenbar eine ganze Menge geplant.',
+      // Barrel of rolled parchments between doorway and drawer cabinet.
+      rect: { x: 21, y: 31, width: 9, height: 22 },
+    },
+    {
+      id: 'preparation-room-drawers',
+      label: 'Schubladenschrank',
+      inspectionText:
+        'Ein alter Schrank mit vielen kleinen, beschrifteten Schubladen. Eine davon steht ein kleines Stück offen.',
+      // Visible bank of small wooden drawers (above the workbench line).
+      rect: { x: 31, y: 29, width: 20, height: 12 },
+    },
+    {
+      id: 'preparation-room-snow-globe',
+      label: 'Schneekugel',
+      inspectionText:
+        'Eine kleine Schneekugel mit einem verschneiten Tannenbaum. Selbst die winzigen Schneeflocken darin scheinen vollkommen stillzustehen.',
+      // Glass dome with miniature tree on top of the drawer cabinet.
+      rect: { x: 40, y: 22, width: 10, height: 7 },
+    },
+    {
+      id: 'preparation-room-sketches',
+      label: 'Entwürfe',
+      inspectionText:
+        'An der Wand hängen Zeichnungen von Gebäuden, Schneeflocken und merkwürdigen Vorrichtungen. Einige Motive kommen dir erstaunlich bekannt vor.',
+      // Parchment sketches pinned to the wall above the workbench.
+      rect: { x: 58, y: 20, width: 40, height: 9 },
+    },
+    {
+      id: 'preparation-room-viewer',
+      label: 'Bildbetrachter',
+      inspectionText:
+        'Ein antikes optisches Gerät aus Holz und Messing. An seiner Seite befindet sich ein schmaler Einschub für eine Glasplatte.',
+      // Brass-and-wood optical device including the lens on the workbench.
+      rect: { x: 65, y: 29, width: 24, height: 16 },
+    },
+    {
+      id: 'preparation-room-slide-box',
+      label: 'Glasplattenkiste',
+      inspectionText:
+        'Eine kleine Kiste mit alten Glasplatten. Einige sind zerkratzt, andere noch unbeschriftet. Offenbar wurde hier mit verschiedenen Bildern experimentiert.',
+      // Open wooden box of glass plates immediately right of the viewer.
+      rect: { x: 90, y: 41, width: 9, height: 8 },
+    },
+    {
+      id: 'preparation-room-gifts',
+      label: 'Geschenke',
+      inspectionText:
+        'Mehrere sorgfältig verpackte Geschenke. Irgendjemand scheint sich hier sehr viel Mühe gegeben zu haben.',
+      // Wrapped presents underneath the right-hand workbench.
+      rect: { x: 75, y: 52, width: 20, height: 17 },
+    },
   ],
 };
 
@@ -182,11 +890,29 @@ export const SCENES: Record<SceneId, Scene> = {
   'start-cabin': startCabinScene,
   'village-square': villageSquareScene,
   bakery: bakeryScene,
+  'clockmaker-workshop': clockmakerWorkshopScene,
+  'post-office': postOfficeScene,
+  'detective-office': detectiveOfficeScene,
+  gym: gymScene,
+  'wood-storage': woodStorageScene,
+  tavern: tavernScene,
+  cafe: cafeScene,
+  'preparation-room': preparationRoomScene,
 };
 
 export function isSceneId(value: string): value is SceneId {
   return (
-    value === 'start-cabin' || value === 'village-square' || value === 'bakery'
+    value === 'start-cabin' ||
+    value === 'village-square' ||
+    value === 'bakery' ||
+    value === 'clockmaker-workshop' ||
+    value === 'post-office' ||
+    value === 'detective-office' ||
+    value === 'gym' ||
+    value === 'wood-storage' ||
+    value === 'tavern' ||
+    value === 'cafe' ||
+    value === 'preparation-room'
   );
 }
 
