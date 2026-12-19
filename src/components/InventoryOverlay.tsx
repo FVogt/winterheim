@@ -1,20 +1,28 @@
 import { useEffect, useState } from 'react';
 import { getItemDefinition, type ItemId } from '../data/items';
+import { ItemIcon } from './ItemIcon';
 
 type InventoryOverlayProps = {
   itemIds: ItemId[];
   selectedItemId: ItemId | null;
   combinationFeedback: string | null;
+  /** Item IDs whose engraving has been discovered — quiet gold outline only. */
+  recognizedItemIds?: readonly ItemId[];
   onClose: () => void;
   onUseItem: (itemId: ItemId) => void;
   onCombineItems: (firstId: ItemId, secondId: ItemId) => ItemId | null;
   onClearCombinationFeedback: () => void;
 };
 
+function isMemoryDetailIcon(itemId: ItemId): boolean {
+  return itemId === 'friendship-memory' || itemId === 'experience-memory';
+}
+
 export function InventoryOverlay({
   itemIds,
   selectedItemId,
   combinationFeedback,
+  recognizedItemIds = [],
   onClose,
   onUseItem,
   onCombineItems,
@@ -24,6 +32,7 @@ export function InventoryOverlay({
     selectedItemId && itemIds.includes(selectedItemId) ? selectedItemId : null,
   );
   const [combineFirstId, setCombineFirstId] = useState<ItemId | null>(null);
+  const recognized = new Set(recognizedItemIds);
 
   useEffect(() => {
     if (focusedItemId && !itemIds.includes(focusedItemId)) {
@@ -123,6 +132,7 @@ export function InventoryOverlay({
 
                 const isFocused = focusedItemId === itemId;
                 const isCombineSource = combineFirstId === itemId;
+                const isRecognized = recognized.has(item.id);
 
                 return (
                   <button
@@ -141,12 +151,22 @@ export function InventoryOverlay({
                     aria-pressed={isFocused}
                     onClick={() => handleSelectItem(item.id)}
                   >
-                    <img
-                      className="inventory-overlay__cell-icon"
-                      src={item.iconSrc}
-                      alt=""
-                      draggable={false}
-                    />
+                    <span
+                      className={[
+                        'inventory-overlay__thumb',
+                        isRecognized
+                          ? 'inventory-overlay__thumb--recognized'
+                          : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    >
+                      <ItemIcon
+                        itemId={item.id}
+                        iconSrc={item.iconSrc}
+                        className="inventory-overlay__cell-icon"
+                      />
+                    </span>
                     <span className="inventory-overlay__cell-name">
                       {item.name}
                     </span>
@@ -159,12 +179,25 @@ export function InventoryOverlay({
               {focusedItem ? (
                 <>
                   <div className="inventory-overlay__details-header">
-                    <img
-                      className="inventory-overlay__details-icon"
-                      src={focusedItem.iconSrc}
-                      alt=""
-                      draggable={false}
-                    />
+                    <span
+                      className={[
+                        'inventory-overlay__details-thumb',
+                        isMemoryDetailIcon(focusedItem.id)
+                          ? 'inventory-overlay__details-thumb--memory'
+                          : '',
+                        recognized.has(focusedItem.id)
+                          ? 'inventory-overlay__details-thumb--recognized'
+                          : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    >
+                      <ItemIcon
+                        itemId={focusedItem.id}
+                        iconSrc={focusedItem.iconSrc}
+                        className="inventory-overlay__details-icon"
+                      />
+                    </span>
                     <h3 className="inventory-overlay__details-name">
                       {focusedItem.name}
                     </h3>

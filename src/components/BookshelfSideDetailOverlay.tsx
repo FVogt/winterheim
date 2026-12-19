@@ -39,6 +39,7 @@ export function BookshelfSideDetailOverlay({
 }: BookshelfSideDetailOverlayProps) {
   const [showRevealFeedback, setShowRevealFeedback] = useState(false);
   const [showSolveFeedback, setShowSolveFeedback] = useState(false);
+  const [unlockFlash, setUnlockFlash] = useState(false);
   const [incorrectFeedback, setIncorrectFeedback] = useState<string | null>(
     null,
   );
@@ -77,6 +78,8 @@ export function BookshelfSideDetailOverlay({
     if (solved) {
       setIncorrectFeedback(null);
       setShowSolveFeedback(true);
+      setUnlockFlash(true);
+      window.setTimeout(() => setUnlockFlash(false), 700);
       return;
     }
     setIncorrectFeedback(TAVERN_SYMBOL_LOCK_INCORRECT_FEEDBACK);
@@ -110,40 +113,26 @@ export function BookshelfSideDetailOverlay({
           {description}
         </p>
 
-        <div
-          className={[
-            'bookshelf-side-detail-overlay__panel',
-            mechanismDiscovered
-              ? 'bookshelf-side-detail-overlay__panel--revealed'
-              : '',
-            lockSolved
-              ? 'bookshelf-side-detail-overlay__panel--solved'
-              : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          <BookshelfSidePanelSvg revealed={mechanismDiscovered} />
-
-          {!mechanismDiscovered ? (
+        {!mechanismDiscovered ? (
+          <div className="bookshelf-side-detail-overlay__panel">
+            <BookshelfSidePanelSvg />
             <button
               type="button"
               className="bookshelf-side-detail-overlay__ornament-hit"
               onClick={handleReveal}
               aria-label="Messingverzierung drehen"
             />
-          ) : (
-            <div className="bookshelf-side-detail-overlay__lock-slot">
-              <TavernSymbolLockPreview
-                symbols={wheels}
-                interactive
-                solved={lockSolved}
-                onStepWheel={handleStepWheel}
-                onConfirm={handleConfirm}
-              />
-            </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <TavernSymbolLockPreview
+            symbols={wheels}
+            interactive
+            solved={lockSolved}
+            unlockFlash={unlockFlash}
+            onStepWheel={handleStepWheel}
+            onConfirm={handleConfirm}
+          />
+        )}
 
         {!mechanismDiscovered ? (
           <button
@@ -175,17 +164,14 @@ export function BookshelfSideDetailOverlay({
   );
 }
 
-function BookshelfSidePanelSvg({ revealed }: { revealed: boolean }) {
+/** Concealed mechanism only — lock artwork is never shown before discovery. */
+function BookshelfSidePanelSvg() {
   return (
     <svg
       className="bookshelf-side-detail-overlay__drawing"
       viewBox="0 0 280 220"
       role="img"
-      aria-label={
-        revealed
-          ? 'Geöffnete Holzvertäfelung mit Symbolschloss'
-          : 'Holzvertäfelung mit Messingverzierung'
-      }
+      aria-label="Holzvertäfelung mit Messingverzierung"
     >
       <defs>
         <linearGradient id="bookshelf-wood" x1="0" y1="0" x2="1" y2="1">
@@ -238,25 +224,7 @@ function BookshelfSidePanelSvg({ revealed }: { revealed: boolean }) {
         strokeWidth="2"
       />
 
-      <rect
-        x="70"
-        y="48"
-        width="140"
-        height="124"
-        rx="3"
-        fill="#24160d"
-        stroke="#1a1008"
-        strokeWidth="1.5"
-        opacity={revealed ? 1 : 0}
-      />
-
-      <g
-        className={
-          revealed
-            ? 'bookshelf-side-detail-overlay__cover bookshelf-side-detail-overlay__cover--open'
-            : 'bookshelf-side-detail-overlay__cover'
-        }
-      >
+      <g className="bookshelf-side-detail-overlay__cover">
         <rect
           x="78"
           y="58"
@@ -274,15 +242,9 @@ function BookshelfSidePanelSvg({ revealed }: { revealed: boolean }) {
         />
       </g>
 
-      {revealed ? (
-        <g transform="translate(214 42)">
-          <BrassOrnament scale={0.7} />
-        </g>
-      ) : (
-        <g transform="translate(140 110)">
-          <BrassOrnament />
-        </g>
-      )}
+      <g transform="translate(140 110)">
+        <BrassOrnament />
+      </g>
     </svg>
   );
 }

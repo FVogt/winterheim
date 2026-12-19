@@ -38,23 +38,34 @@ function sequence(
 
 function buildGeneralMama(): StorySequence {
   return sequence('confrontation-general-mama', 'mama', 'Mama', [
-    player(
-      'Ich versuche herauszufinden, wer den Lichtblitz ausgelöst hat. Kannst du mir erklären, was du damit zu tun hattest?',
-    ),
-    npc(
-      'Natürlich, mein Schatz. Aber überleg erst mal, was du wirklich weißt und was du nur vermutest.',
-    ),
-    player('Dann muss ich wohl noch ein bisschen nachforschen.'),
+    player('Mama, wir müssen reden.'),
+    npc('Oh Gott. Was ist passiert?'),
+    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
+    npc('ICH?!'),
+    player('Ja.'),
+    npc('Ich steh hier den ganzen Tag in der Küche, back euch Plätzchen und jetzt werd ich auch noch beschuldigt?!'),
+    player('Ich muss eben alle Möglichkeiten in Betracht ziehen.'),
+    npc('Dann zieh doch mal die Möglichkeit in Betracht, dass du dir das noch mal genauer anschauen solltest.'),
+    player('Maaaaamaaaaaa …'),
+    npc('Jaaaa, Tochti? ❤️'),
+    player('Vergiss es.'),
   ]);
 }
 
 function buildGeneralPapa(): StorySequence {
   return sequence('confrontation-general-papa', 'papa', 'Papa', [
-    player('Ich möchte mit dir über meine Theorie sprechen.'),
-    npc(
-      'Na, dann leg mal los. Aber überprüf erst, ob deine Hinweise auch wirklich zum Zeitpunkt passen.',
-    ),
-    player('Ich schau mir das noch mal an.'),
+    player('Papa, ich hab da eine Theorie.'),
+    npc('Na, dann lass mal hören.'),
+    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
+    npc('Hast du dafür auch Beweise?'),
+    player('Ich hab Hinweise!'),
+    npc('Sind die zeitlich überprüft?'),
+    player('Also …'),
+    npc('Dokumentiert?'),
+    player('Papa …'),
+    npc('Ausgedruckt?'),
+    player('PAPAAAA!'),
+    npc('Ich frag ja nur.'),
   ]);
 }
 
@@ -66,19 +77,28 @@ function buildGeneralBruder(): StorySequence {
     npc('Ach so. Ich dachte, du meinst was anderes.'),
     player('Was anderes?!'),
     npc('Egal.'),
-    player('Ich brauche wohl noch mehr Beweise.'),
+    player('Was hast du gemacht?!'),
+    npc('Wir reden hier gerade über den Lichtblitz. Konzentrier dich mal bitte auf deine Ermittlungen.'),
+    player('Ich glaub, ich geh wieder.'),
   ]);
 }
 
 function buildGeneralSchwester(schwesterWhereKnown: boolean): StorySequence {
   return sequence('confrontation-general-schwester', 'schwester', 'Schwester', [
-    player('Ich habe da so eine Theorie ...'),
-    npc('Oh nein. Nicht noch ein Ermittler!'),
-    player('Ich muss jeden Verdacht überprüfen.'),
+    player('Patrinkia, ich hab da so einen Verdacht.'),
+    npc('Nein.'),
+    player('Ich hab doch noch gar nichts gesagt!'),
+    npc('Ich kenn dich.'),
+    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
+    npc('SAG MAL, SPINNST DU?!'),
+    player('Ich muss jeden Verdacht überprüfen!'),
+    npc('Oh Gott, du wirst ja schon genauso wie mein Freund.'),
+    player('Nimm das zurück!'),
+    npc('Nein.'),
     npc(
       schwesterWhereKnown
-        ? 'Dann überprüf bitte auch, was ich dir über das Postamt erzählt habe.'
-        : 'Dann frag mich doch erst mal, wo ich überhaupt war.',
+        ? 'Und jetzt denk noch mal ganz genau darüber nach, was ich dir über das Postamt erzählt hab.'
+        : 'Vielleicht fragst du mich erst mal, wo ich überhaupt war?!',
     ),
   ]);
 }
@@ -89,34 +109,53 @@ function buildGeneralBesteFreundin(): StorySequence {
     'beste-freundin',
     'Beste Freundin',
     [
-      player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-      npc('QUEEN?! Dein Ernst?'),
-      player('Ich muss jeden Verdacht überprüfen.'),
-      npc('Ich verkaufe Kaffee. Seit wann sehe ich aus wie eine Uhrmacherin?'),
+      player('Ich muss dir jetzt eine etwas unangenehme Frage stellen.'),
+      npc('Oh mein Gott. Ich liebe unangenehme Fragen!'),
+      player('Hast du etwas mit dem Lichtblitz zu tun?'),
+      npc('…'),
+      npc('QUEEN?!'),
+      player('Was denn?'),
+      npc('ICH DACHTE, ES GEHT UM JEMAND ANDEREN!'),
+      player('😂'),
+      npc('Ich verkaufe hier Kaffee und Kuchen. Seh ich aus wie eine Uhrmacherin?!'),
       player('Das ist kein Alibi.'),
       npc('Und das ist keine Freundschaft mehr.'),
-      npc('Spaß! Frag ruhig, wenn du noch was wissen willst.'),
+      player('😂😂😂'),
+      npc('Spaß, Queen. ❤️'),
+      npc('Aber wenn du rausfindest, wer\'s war, will ich ALLES wissen.'),
     ],
   );
 }
 
 function buildGeneralWirt(): StorySequence {
   return sequence('confrontation-general-wirt', 'wirt', 'Wirt', [
-    player('Ich muss dich wegen des Lichtblitzes befragen.'),
+    player('Ich muss dich jetzt mal verhören.'),
+    npc('Ach herrje.'),
+    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
     npc('Darf ich wenigstens noch einen Schluck trinken, bevor das Verhör losgeht?'),
-    player('Erst die Beweise.'),
-    npc('Dann sammel mal weiter. Ich bleib hier.'),
+    player('Na gut.'),
+    narrator('Er nimmt einen Schluck von seinem Kristallweizen.'),
+    npc('So. Was wird mir vorgeworfen?'),
+    player('Ich hab\'s dir doch gerade gesagt!'),
+    npc('Ach so. Ja, da bin ich unschuldig.'),
+    player('So einfach ist das nicht!'),
+    npc('Dann ermittel mal schön weiter. Ich lauf dir nicht weg.'),
+    npc('Mein Glas ist ja noch voll.'),
   ]);
 }
 
 function buildGeneralKoechin(): StorySequence {
   return sequence('confrontation-general-koechin', 'koechin', 'Köchin', [
-    player('Ich möchte dich wegen des Lichtblitzes zur Rede stellen.'),
-    npc(
-      'Wie soll ich denn gleichzeitig für alle kochen und ein magisches Uhrwerk bedienen?',
-    ),
-    player('Ich muss eben alles überprüfen.'),
-    npc('Dann frag ruhig weiter nach. Hier gibt\'s nichts zu verheimlichen.'),
+    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
+    npc('Ach, du meine Güte!'),
+    player('Was hast du dazu zu sagen?'),
+    npc('Hast du heute eigentlich schon was gegessen?'),
+    player('Was hat das denn jetzt damit zu tun?'),
+    npc('Na, du kommst auf ganz komische Gedanken.'),
+    player('Du versuchst doch nur, vom Thema abzulenken!'),
+    npc('Möchtest du trotzdem was essen?'),
+    player('…'),
+    player('Was gibt\'s denn?'),
   ]);
 }
 
@@ -126,11 +165,14 @@ function buildDetectiveWeak(): StorySequence {
     'detective',
     'Meisterdetektiv',
     [
-      player('Ich habe da eine Theorie.'),
-      npc(
-        'Eine interessante Theorie. Allerdings solltest du als meine angehende Detektivkollegin wissen, dass man für eine Beschuldigung auch Beweise benötigt.',
-      ),
-      player('Ich werde noch weiter ermitteln.'),
+      player('Ich hab da eine Theorie.'),
+      npc('Ausgezeichnet! Meine Ausbildung trägt endlich Früchte.'),
+      player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
+      npc('Ich nehme meine Aussage zurück.'),
+      player('Was sagst du zu den Vorwürfen?'),
+      npc('Als Meisterdetektiv muss ich dich darauf hinweisen, dass eine derart schwerwiegende Beschuldigung auch entsprechende Beweise erfordert.'),
+      player('Du bist ganz schön überzeugt von dir.'),
+      npc('Selbstverständlich. Ich kenne mich schließlich persönlich.'),
     ],
   );
 }
@@ -141,35 +183,56 @@ function buildDetectiveFalseAlibi(): StorySequence {
     'detective',
     'Meisterdetektiv',
     [
-      player('Deine Detektei gab es vor dem Lichtblitz noch gar nicht.'),
-      npc(
-        'Gut, vielleicht habe ich da ein kleines zeitliches Detail durcheinandergebracht.',
-      ),
-      player('Also warst du nicht hier?'),
-      npc(
-        'Das bedeutet doch noch lange nicht, dass ich etwas mit dem Lichtblitz zu tun hatte.',
-      ),
+      player('Du hast mir doch erzählt, dass du während des Lichtblitzes hier in deiner Detektei warst.'),
+      npc('Korrekt.'),
+      player('An deinem Schreibtisch.'),
+      npc('Ebenfalls korrekt.'),
+      player('Blöd nur, dass es deine Detektei damals noch gar nicht gab.'),
+      npc('…'),
+      player('Na?'),
+      npc('Gut. Möglicherweise habe ich da ein kleines zeitliches Detail durcheinandergebracht.'),
+      player('Ein kleines zeitliches Detail?!'),
+      npc('Wir haben hier schließlich erhebliche Probleme mit den Uhren!'),
+      player('Das ist jetzt nicht dein Ernst.'),
+      npc('Selbst wenn ich nicht hier gewesen sein sollte, bedeutet das noch lange nicht, dass ich für den Lichtblitz verantwortlich bin.'),
     ],
   );
 }
 
 function buildDetectiveKey(u1Known: boolean): StorySequence {
-  const closing = u1Known
-    ? 'Und was genau soll mich mit diesem Startimpuls verbinden?'
-    : 'Willst du mir jetzt ernsthaft erzählen, dass du weißt, was in diesem Uhrwerk passiert ist?';
-
-  return sequence(
-    u1Known
-      ? 'confrontation-detective-key-u1'
-      : 'confrontation-detective-key',
-    'detective',
-    'Meisterdetektiv',
-    [
-      player('Du hattest den Wartungsschlüssel.'),
-      npc(`Ja, ich hatte den Schlüssel. Und? ${closing}`),
-      player('Ich werde meine Theorie noch einmal überprüfen.'),
-    ],
-  );
+  return u1Known
+    ? sequence(
+        'confrontation-detective-key-u1',
+        'detective',
+        'Meisterdetektiv',
+        [
+          player('Du hattest den Wartungsschlüssel.'),
+          npc('Ja. Hatte ich.'),
+          player('Und ich weiß mittlerweile auch, was den Lichtblitz ausgelöst hat.'),
+          npc('…'),
+          player('Möchtest du mir vielleicht irgendwas erzählen?'),
+          npc('Was genau verbindet mich denn mit diesem Startimpuls?'),
+          player('Du weichst meiner Frage aus.'),
+          npc('Und du meiner.'),
+          narrator('Zum ersten Mal wirkt er ein wenig angespannt.'),
+        ],
+      )
+    : sequence(
+        'confrontation-detective-key',
+        'detective',
+        'Meisterdetektiv',
+        [
+          player('Du hattest den Wartungsschlüssel.'),
+          npc('Ja, und?'),
+          player('Schon ein bisschen verdächtig, findest du nicht?'),
+          npc('Ich durfte bei den Vorbereitungen helfen. Natürlich hatte ich dafür auch Werkzeug.'),
+          player('Was hast du damit gemacht?'),
+          npc('Weißt du denn überhaupt, was in diesem Uhrwerk passiert ist?'),
+          player('…'),
+          npc('Vielleicht solltest du das erst mal herausfinden.'),
+          player('Mach dir mal keine Sorgen. Das werde ich.'),
+        ],
+      );
 }
 
 function buildPapaTool(
@@ -181,154 +244,221 @@ function buildPapaTool(
 
   if (presented.v5) {
     return sequence('confrontation-papa-tool-v5', 'papa', 'Papa', [
-      player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-      npc('Ach, jetzt werde ich hier auch noch verhört?'),
-      player('Dein Werkzeug ist beschädigt.'),
-      npc(
-        'Du hast doch selbst festgestellt, dass das Stück nicht von meinem Werkzeug stammt.',
-      ),
-      player('Das werde ich noch einmal prüfen.'),
+      player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+      npc('Ja?'),
+      player('Und ich hab da so einen Verdacht.'),
+      npc('Du hast doch selbst festgestellt, dass das Metallstück nicht zu meinem Schraubenschlüssel passt.'),
+      player('Ja, aber …'),
+      npc('Aber?'),
+      player('Ich wollte nur noch mal deine Reaktion testen.'),
+      npc('Aha.'),
+      player('Hat funktioniert.'),
     ]);
   }
 
   if (!ctx.metalFragmentTaken) {
-    const lines: StoryLine[] = [
-      player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-      npc('Ach, jetzt werde ich hier auch noch verhört?'),
-      player('Dein Werkzeug ist beschädigt.'),
-    ];
     if (hasAccess) {
-      lines.push(player('Und du hattest Zugang zum Uhrwerk.'));
+      return sequence('confrontation-papa-tool-no-fragment', 'papa', 'Papa', [
+        player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+        npc('Das hast du richtig erkannt.'),
+        player('Und du hattest Zugang zum Uhrwerk!'),
+        npc('Und wie genau soll mein Schraubenschlüssel jetzt mit dem Lichtblitz zusammenhängen?'),
+        player('Das finde ich noch heraus.'),
+        npc('Vielleicht findest du ja am Uhrwerk eine Spur, die du mit meinem Werkzeug vergleichen kannst.'),
+        player('Gute Idee.'),
+        npc('Dafür bin ich doch da.'),
+      ]);
     }
-    lines.push(
-      npc(
-        'Vielleicht findest du ja am Uhrwerk eine Spur, die du mit meinem Werkzeug vergleichen kannst.',
-      ),
-      player('Das werde ich.'),
-    );
-    return sequence('confrontation-papa-tool-no-fragment', 'papa', 'Papa', lines);
+    return sequence('confrontation-papa-tool-no-fragment', 'papa', 'Papa', [
+      player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+      npc('Das hast du richtig erkannt.'),
+      npc('Und wie genau soll mein Schraubenschlüssel jetzt mit dem Lichtblitz zusammenhängen?'),
+      player('Das finde ich noch heraus.'),
+      npc('Vielleicht findest du ja am Uhrwerk eine Spur, die du mit meinem Werkzeug vergleichen kannst.'),
+      player('Gute Idee.'),
+      npc('Dafür bin ich doch da.'),
+    ]);
   }
 
   if (hasAccess) {
     return sequence('confrontation-papa-tool-access', 'papa', 'Papa', [
-      player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-      npc('Ach, jetzt werde ich hier auch noch verhört?'),
-      player('Dein Werkzeug ist beschädigt. Und du hattest Zugang zum Uhrwerk.'),
-      npc(
-        'Dann solltest du vielleicht erst einmal überprüfen, ob dein Fund überhaupt zu meinem Werkzeug passt.',
-      ),
-      player('Das werde ich.'),
+      player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+      npc('Richtig.'),
+      player('Und ich hab am Wartungskasten ein abgebrochenes Metallstück gefunden.'),
+      npc('Auch richtig.'),
+      player('Na?!'),
+      npc('Was „Na“?'),
+      player('Das ist doch verdächtig!'),
+      player('Außerdem hattest du Zugang zum Uhrwerk!'),
+      npc('Natürlich hatte ich Zugang zum Uhrwerk. Ich bin der Uhrmacher.'),
+      npc('Hast du denn schon überprüft, ob dein Metallstück überhaupt zu meinem Schraubenschlüssel passt?'),
+      player('Das werde ich jetzt machen.'),
       npc('Sehr gut. Soll ich dir das Ergebnis dann auch noch ausdrucken?'),
+      player('Nein!'),
     ]);
   }
 
   return sequence('confrontation-papa-tool', 'papa', 'Papa', [
-    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-    npc('Ach, jetzt werde ich hier auch noch verhört?'),
-    player('Dein Werkzeug ist beschädigt.'),
-    npc(
-      'Dann solltest du vielleicht erst einmal überprüfen, ob dein Fund überhaupt zu meinem Werkzeug passt.',
-    ),
-    player('Das werde ich.'),
+    player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+    npc('Richtig.'),
+    player('Und ich hab am Wartungskasten ein abgebrochenes Metallstück gefunden.'),
+    npc('Auch richtig.'),
+    player('Na?!'),
+    npc('Was „Na“?'),
+    player('Das ist doch verdächtig!'),
+    npc('Hast du denn schon überprüft, ob dein Metallstück überhaupt zu meinem Schraubenschlüssel passt?'),
+    player('…'),
+    npc('Dachte ich mir.'),
   ]);
 }
 
 function buildBruderKeyMatch(): StorySequence {
   return sequence('confrontation-bruder-key-match', 'bruder', 'Bruder', [
-    player('Das Metallstück aus dem Wartungskasten passt exakt zu deinem Schlüssel.'),
+    player('Ich hab dich!'),
+    npc('Hä?'),
+    player('Das Metallstück aus dem Wartungskasten passt exakt zu deinem Schlüssel!'),
     npc('Krass.'),
-    player('KRASS?! Mehr hast du dazu nicht zu sagen?'),
-    npc(
-      'Was soll ich denn sagen? Nur weil mir was gehört, heißt das doch nicht, dass ich es kaputtgemacht hab.',
-    ),
-    player('Wer hatte den Schlüssel denn sonst?'),
-    npc(
-      'Schau halt in mein Ausleihbuch. Dafür hab ich den ganzen Quatsch doch aufgeschrieben.',
-    ),
+    player('KRASS?! Mehr hast du dazu nicht zu sagen?!'),
+    npc('Was soll ich denn sagen?'),
+    player('Vielleicht, was dein Schlüssel da zu suchen hat?!'),
+    npc('Wenn ich dir meine Hantel ausleihe und du lässt die auf deinen Fuß fallen, bin dann auch ich schuld?'),
+    player('Das ist doch was ganz anderes!'),
+    npc('Nee.'),
+    player('…'),
+    npc('Schau halt in mein Ausleihbuch. Dafür hab ich den ganzen Quatsch doch aufgeschrieben.'),
   ]);
 }
 
 function buildSchwesterMessage(hasE4: boolean): StorySequence {
-  const closing: StoryLine[] = hasE4
-    ? [
-        player('Und was stand in der Nachricht?'),
-        npc(
-          'Du hast die Nachricht doch gelesen. Da steht nichts von der Bedienung der Uhr.',
-        ),
-      ]
-    : [
-        player('Und was stand in der Nachricht?'),
-        npc('Etwas über die Überraschung. Lies sie doch selbst.'),
-      ];
-
-  return sequence(
-    hasE4 ? 'confrontation-schwester-message-e4' : 'confrontation-schwester-message',
-    'schwester',
-    'Schwester',
-    [
-      player('Du hattest doch diese vertrauliche Nachricht für den Glockenturm.'),
-      npc('WILLST DU MICH JETZT ERNSTHAFT BESCHULDIGEN?!'),
-      player('Ich stelle nur Fragen.'),
-      npc(
-        'Du klingst schon genauso wie unser selbsternannter Meisterdetektiv!',
-      ),
-      ...closing,
-    ],
-  );
+  return hasE4
+    ? sequence(
+        'confrontation-schwester-message-e4',
+        'schwester',
+        'Schwester',
+        [
+          player('Du hattest doch diese vertrauliche Nachricht für den Glockenturm.'),
+          npc('Ja?'),
+          player('Schon ein bisschen verdächtig, oder?'),
+          npc('WILLST DU MICH JETZT ERNSTHAFT BESCHULDIGEN?!'),
+          player('Ich stelle nur Fragen!'),
+          npc('Du hast die Nachricht doch gelesen!'),
+          npc('Da steht überhaupt nichts davon, dass ich irgendwas an der Uhr machen sollte!'),
+          player('Ja, aber …'),
+          npc('UND ICH HAB MIR SO VIEL MÜHE MIT DEM HERZ GEGEBEN!'),
+          player('Ja, das ist auch wirklich schön geworden. ❤️'),
+        ],
+      )
+    : sequence(
+        'confrontation-schwester-message',
+        'schwester',
+        'Schwester',
+        [
+          player('Du hattest doch diese vertrauliche Nachricht für den Glockenturm.'),
+          npc('Ja?'),
+          player('Schon ein bisschen verdächtig, oder?'),
+          npc('WILLST DU MICH JETZT ERNSTHAFT BESCHULDIGEN?!'),
+          player('Ich stelle nur Fragen!'),
+          npc('Du klingst schon genauso wie mein Freund!'),
+          player('Das ist jetzt wirklich beleidigend.'),
+          npc('Dann lies dir die Nachricht doch einfach selbst durch!'),
+          player('Wo ist die?'),
+          npc('Die Abschrift ist in meinem Ablageordner!'),
+        ],
+      );
 }
 
+const CONFESSION_PREFIX: StoryLine[] = [
+  player('So, Herr Meisterdetektiv. Ich glaube, ich hab deinen Fall gelöst.'),
+  npc('MEINEN Fall?'),
+  player('Ja, deinen Fall.'),
+  npc('Na, da bin ich ja mal gespannt.'),
+  player('Jemand hat den äußeren Startmechanismus betätigt, während sich das Uhrwerk noch im Wartungsbetrieb befand.'),
+  npc('Eine durchaus plausible Theorie.'),
+  player('Dabei ist ein Stück des Wartungsschlüssels abgebrochen.'),
+  npc('Mhm.'),
+  player('Und genau dieser Schlüssel war zu diesem Zeitpunkt an dich ausgeliehen.'),
+  npc('Langsam, langsam. Jetzt werden hier aber ganz schön viele Behauptungen aufgestellt.'),
+  player('Du hattest die Gelegenheit. Du hattest den Schlüssel. Und nach dem Lichtblitz hast du ihn mit einer abgebrochenen Spitze zurückgegeben.'),
+  npc('Ja gut, aber der Schlüssel war ja offensichtlich auch nicht besonders stabil.'),
+  player('Ernsthaft?!'),
+  npc('Was denn?! Ich hab den schließlich nicht hergestellt!'),
+];
+
+const CONFESSION_ALIBI_INSERT: StoryLine[] = [
+  player('Und dann hast du mir auch noch erzählt, dass du währenddessen an deinem Schreibtisch in der Detektei saßt.'),
+  npc('Ja …'),
+  player('In einer Detektei, die es zu diesem Zeitpunkt noch gar nicht gab!'),
+  npc('Ja gut …'),
+  npc('Im Nachhinein hätte ich mir da vielleicht etwas Besseres überlegen sollen.'),
+];
+
+const CONFESSION_SUFFIX: StoryLine[] = [
+  player('Jetzt mal ganz im Ernst.'),
+  player('Was hast du gemacht?'),
+  narrator('Er schaut dich einen Moment lang an.'),
+  npc('…'),
+  npc('ICH WOLLTE DOCH NUR HELFEN!'),
+  player('Was?!'),
+  npc('Ja, was soll ich denn machen?! Alle waren die ganze Zeit mit irgendwas beschäftigt.'),
+  npc('Deine Schwester hat die Sachen organisiert, dein Papa hat an der Uhr rumgeschraubt und Flo war sowieso die ganze Zeit damit beschäftigt, alles für dich vorzubereiten.'),
+  npc('Und ich dachte mir halt, dann kümmer ich mich wenigstens darum, dass die Uhr läuft.'),
+  player('Und deshalb hast du sie einfach gestartet?'),
+  npc('JA, MIR HAT JA AUCH KEINER GESAGT, DASS ICH DAS NICHT DARF!'),
+  player('Hat dir denn irgendjemand gesagt, dass du das machen sollst?'),
+  npc('…'),
+  npc('Nein.'),
+  player('Aha.'),
+  npc('Ich dachte halt, das wäre ganz einfach.'),
+  npc('Schlüssel rein, einmal drehen, fertig.'),
+  player('Und dann?'),
+  npc('Dann ist dieser bescheuerte Schlüssel abgebrochen und plötzlich war alles hell.'),
+  npc('Und seitdem steht die Uhr still.'),
+  player('Warum hast du denn niemandem was gesagt?'),
+  npc('Weil …'),
+  narrator('Er senkt den Blick.'),
+  npc('Ach, keine Ahnung.'),
+  npc('Du weißt doch gar nicht, wie viel Mühe sich Flo mit dem ganzen Zeug hier gegeben hat.'),
+  npc('Der hat sich so darauf gefreut, dir das alles zu zeigen.'),
+  npc('Und dann komm ich daher und mach innerhalb von zwei Sekunden alles kaputt.'),
+  player('Aber du wusstest doch gar nicht, was passieren würde.'),
+  npc('Ja, trotzdem.'),
+  npc('Als wir dann auch noch gemerkt haben, dass Flo verschwunden ist …'),
+  npc('Ich hatte echt Schiss, dass das auch meine Schuld ist.'),
+  narrator('Für einen Moment ist es still.'),
+  player('Deshalb hast du die Detektei gegründet?'),
+  npc('Ja.'),
+  npc('Ich wollte herausfinden, was ich da überhaupt angestellt hab.'),
+  npc('Und ich dachte, wenn ich das wieder hinbekomme, bevor du hier ankommst, dann merkt vielleicht keiner was.'),
+  player('Und dein Plan war, dich selbst zu suchen?'),
+  npc('Ja gut, wenn du das jetzt so formulierst …'),
+  player('😂'),
+  player('Du bist schon manchmal ein ganz schöner Depp.'),
+  npc('Danke.'),
+  player('Aber ein lieber Depp. ❤️'),
+  npc('Das macht\'s jetzt auch nicht besser.'),
+  player('Du wolltest Flo helfen. Das weiß ich doch.'),
+  player('Und du hast das ja nicht mit Absicht gemacht.'),
+  npc('Bist du mir jetzt arg böse?'),
+  player('Nein.'),
+  player('Aber du hättest uns das einfach sagen können, du Idiot.'),
+  npc('Ja, ich weiß.'),
+  player('Außerdem wissen wir doch noch gar nicht, was mit Flo passiert ist.'),
+  player('Also finden wir das jetzt raus und bringen die ganze Sache wieder in Ordnung.'),
+  npc('Zusammen?'),
+  player('Ja, zusammen.'),
+  npc('Als offizielles Ermittlerteam?'),
+  player('Übertreib\'s nicht.'),
+  npc('Ich könnte dir auch ein Diplom ausstellen.'),
+  player('NEIN!'),
+  npc('Musst ja nicht gleich so schreien.'),
+];
+
 function buildConfession(includeFalseAlibi: boolean): StorySequence {
-  const mid: StoryLine[] = [
-    player('Ich weiß jetzt, was beim Lichtblitz passiert ist.'),
-    npc('Ach ja? Ich bin gespannt.'),
-    player(
-      'Jemand hat den äußeren Startmechanismus betätigt, während sich das Uhrwerk noch im Wartungsbetrieb befand.',
-    ),
-    npc('Eine durchaus plausible Theorie.'),
-    player('Dabei ist ein Stück des Wartungsschlüssels abgebrochen.'),
-    npc('Mhm.'),
-    player(
-      'Und genau dieser Schlüssel war zu diesem Zeitpunkt an dich ausgeliehen.',
-    ),
-    npc('Das ist jetzt aber schon sehr viel Interpretation ...'),
-    player(
-      'Du hattest die Gelegenheit. Du hattest den Schlüssel. Und nach dem Lichtblitz hast du ihn beschädigt zurückgegeben.',
-    ),
-    narrator('Er schweigt einen Moment.'),
+  const lines: StoryLine[] = [
+    ...CONFESSION_PREFIX,
+    ...(includeFalseAlibi ? CONFESSION_ALIBI_INSERT : []),
+    ...CONFESSION_SUFFIX,
   ];
-
-  if (includeFalseAlibi) {
-    mid.push(
-      player('Und deine Detektei gab es damals noch gar nicht.'),
-      npc('Ja gut ... das war vielleicht nicht mein bestes Alibi.'),
-    );
-  }
-
-  mid.push(
-    player('Was hast du gemacht?'),
-    npc('ICH WOLLTE DOCH NUR HELFEN!'),
-    player('Was?!'),
-    npc(
-      'Ich wollte einfach, dass alles rechtzeitig fertig wird. Alle hatten irgendwas zu tun und ich dachte, ich könnte wenigstens die Uhr fertig machen.',
-    ),
-    player('Also hast du den Mechanismus gestartet?'),
-    npc('Ja ... und dann kam dieser Lichtblitz. Ich wusste überhaupt nicht, was passiert ist.'),
-    player('Warum hast du niemandem davon erzählt?'),
-    npc(
-      'Weil ich dachte, ich bekomme das wieder hin. Ich wollte nicht derjenige sein, der alles kaputtgemacht hat.',
-    ),
-    player('Deshalb hast du die Detektei gegründet?'),
-    npc(
-      'Ja. Ich dachte, wenn ich herausfinde, was passiert ist, kann ich es vielleicht rückgängig machen.',
-    ),
-    player('Meeeen ...'),
-    narrator('Er schaut beschämt zu Boden.'),
-    player('Du hättest uns einfach um Hilfe bitten können.'),
-    npc('Ich weiß.'),
-    player('Na komm. Dann bekommen wir das jetzt zusammen wieder hin.'),
-    npc('Als offizielles Ermittlerteam?'),
-    player('Übertreib\'s nicht.'),
-  );
 
   return sequence(
     includeFalseAlibi
@@ -336,7 +466,7 @@ function buildConfession(includeFalseAlibi: boolean): StorySequence {
       : 'confrontation-confession',
     'detective',
     'Meisterdetektiv',
-    mid,
+    lines,
   );
 }
 
@@ -453,41 +583,51 @@ export const CONFRONTATION_REPLAY_SEQUENCES: StorySequence[] = [
   buildConfession(false),
   buildConfession(true),
   sequence('confrontation-papa-tool', 'papa', 'Papa', [
-    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-    npc('Ach, jetzt werde ich hier auch noch verhört?'),
-    player('Dein Werkzeug ist beschädigt.'),
-    npc(
-      'Dann solltest du vielleicht erst einmal überprüfen, ob dein Fund überhaupt zu meinem Werkzeug passt.',
-    ),
-    player('Das werde ich.'),
+    player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+    npc('Richtig.'),
+    player('Und ich hab am Wartungskasten ein abgebrochenes Metallstück gefunden.'),
+    npc('Auch richtig.'),
+    player('Na?!'),
+    npc('Was „Na“?'),
+    player('Das ist doch verdächtig!'),
+    npc('Hast du denn schon überprüft, ob dein Metallstück überhaupt zu meinem Schraubenschlüssel passt?'),
+    player('…'),
+    npc('Dachte ich mir.'),
   ]),
   sequence('confrontation-papa-tool-access', 'papa', 'Papa', [
-    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-    npc('Ach, jetzt werde ich hier auch noch verhört?'),
-    player('Dein Werkzeug ist beschädigt. Und du hattest Zugang zum Uhrwerk.'),
-    npc(
-      'Dann solltest du vielleicht erst einmal überprüfen, ob dein Fund überhaupt zu meinem Werkzeug passt.',
-    ),
-    player('Das werde ich.'),
+    player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+    npc('Richtig.'),
+    player('Und ich hab am Wartungskasten ein abgebrochenes Metallstück gefunden.'),
+    npc('Auch richtig.'),
+    player('Na?!'),
+    npc('Was „Na“?'),
+    player('Das ist doch verdächtig!'),
+    player('Außerdem hattest du Zugang zum Uhrwerk!'),
+    npc('Natürlich hatte ich Zugang zum Uhrwerk. Ich bin der Uhrmacher.'),
+    npc('Hast du denn schon überprüft, ob dein Metallstück überhaupt zu meinem Schraubenschlüssel passt?'),
+    player('Das werde ich jetzt machen.'),
     npc('Sehr gut. Soll ich dir das Ergebnis dann auch noch ausdrucken?'),
+    player('Nein!'),
   ]),
   sequence('confrontation-papa-tool-v5', 'papa', 'Papa', [
-    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-    npc('Ach, jetzt werde ich hier auch noch verhört?'),
-    player('Dein Werkzeug ist beschädigt.'),
-    npc(
-      'Du hast doch selbst festgestellt, dass das Stück nicht von meinem Werkzeug stammt.',
-    ),
-    player('Das werde ich noch einmal prüfen.'),
+    player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+    npc('Ja?'),
+    player('Und ich hab da so einen Verdacht.'),
+    npc('Du hast doch selbst festgestellt, dass das Metallstück nicht zu meinem Schraubenschlüssel passt.'),
+    player('Ja, aber …'),
+    npc('Aber?'),
+    player('Ich wollte nur noch mal deine Reaktion testen.'),
+    npc('Aha.'),
+    player('Hat funktioniert.'),
   ]),
   sequence('confrontation-papa-tool-no-fragment', 'papa', 'Papa', [
-    player('Ich glaube, du hast etwas mit dem Lichtblitz zu tun.'),
-    npc('Ach, jetzt werde ich hier auch noch verhört?'),
-    player('Dein Werkzeug ist beschädigt.'),
-    npc(
-      'Vielleicht findest du ja am Uhrwerk eine Spur, die du mit meinem Werkzeug vergleichen kannst.',
-    ),
-    player('Das werde ich.'),
+    player('Papa, dein Schraubenschlüssel ist beschädigt.'),
+    npc('Das hast du richtig erkannt.'),
+    npc('Und wie genau soll mein Schraubenschlüssel jetzt mit dem Lichtblitz zusammenhängen?'),
+    player('Das finde ich noch heraus.'),
+    npc('Vielleicht findest du ja am Uhrwerk eine Spur, die du mit meinem Werkzeug vergleichen kannst.'),
+    player('Gute Idee.'),
+    npc('Dafür bin ich doch da.'),
   ]),
 ];
 

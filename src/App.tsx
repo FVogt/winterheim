@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { publicUrl } from './assets/publicUrl';
+import { CompletionScreen } from './components/CompletionScreen';
 import { GameScreen } from './components/GameScreen';
 import { IntroScreen } from './components/IntroScreen';
 import { TitleScreen } from './components/TitleScreen';
@@ -9,6 +11,32 @@ type AppPhase = 'title' | 'intro' | 'game';
 
 function App() {
   const [phase, setPhase] = useState<AppPhase>('title');
+  /** Presentation-only cabin fade when leaving intro; never gates gameplay. */
+  const [introExitVisible, setIntroExitVisible] = useState(false);
+
+  useEffect(() => {
+    if (!introExitVisible) {
+      return;
+    }
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    if (reducedMotion) {
+      setIntroExitVisible(false);
+      return;
+    }
+
+    // DOM cleanup only — gameplay already active; never blocks progression.
+    const timeoutId = window.setTimeout(() => {
+      setIntroExitVisible(false);
+    }, 900);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [introExitVisible]);
   const {
     progress,
     currentScene,
@@ -73,9 +101,9 @@ function App() {
     revealNextHint,
     stepChestWheel,
     tryOpenChest,
-    collectCrankFromChest,
     openDocument,
     openDocumentFromLetterTray,
+    openClockTowerNoteFromDesk,
     openInvestigationDocumentFromFolder,
     openInvestigation,
     closeInvestigationToJournal,
@@ -118,6 +146,7 @@ function App() {
     swapContactPlate,
     rotateContactPlate,
     submitContactPlatePuzzle,
+    openContactPlatePuzzleForDevReplay,
     stepClockOffsetValue,
     resetClockOffsets,
     submitClockOffsetPuzzle,
@@ -146,6 +175,25 @@ function App() {
     submitEmergencyReleasePuzzle,
     openEmergencyReleaseInstructions,
     emergencyReleaseFeedback,
+    christmasClockFeedback,
+    activateChristmasClockSocket,
+    openRhythmMechanism,
+    rhythmFeedback,
+    selectedRhythmGeneratorId,
+    selectRhythmGenerator,
+    moveRhythmGenerator,
+    resetRhythmMechanism,
+    submitRhythmMechanism,
+    canMoveRhythmLeft,
+    canMoveRhythmRight,
+    fifthSocketFeedback,
+    setFifthSocketLeverPosition,
+    submitFifthSocketLever,
+    openClockTowerNoteFromFifthSocket,
+    startChristmasClockTime,
+    socketVLabel,
+    socketVCaption,
+    centralClockDisplay,
     openWinterheimMessage,
     continueWinterheimMessage,
     resetProgress,
@@ -185,6 +233,7 @@ function App() {
 
   const handleLookAround = () => {
     completeIntro();
+    setIntroExitVisible(true);
     enterGame();
   };
 
@@ -211,13 +260,37 @@ function App() {
     return <IntroScreen onLookAround={handleLookAround} />;
   }
 
+  if (progress.flags.gameCompleted) {
+    return (
+      <CompletionScreen onReturnToTitle={() => setPhase('title')} />
+    );
+  }
+
   return (
-    <div className="app-shell">
+    <>
+      {introExitVisible ? (
+        <div
+          className="intro-exit-transition"
+          aria-hidden="true"
+          onAnimationEnd={() => setIntroExitVisible(false)}
+        >
+          <img
+            className="intro-exit-transition__art"
+            src={publicUrl('scenes/start-cabin.png')}
+            alt=""
+            draggable={false}
+          />
+        </div>
+      ) : null}
+      <div className="app-shell">
       <GameScreen
         scene={currentScene}
         chapter={progress.chapter}
         showClock={progress.flags.cabinCompleted}
-        mapUnlocked={progress.flags.cabinCompleted}
+        clockTime={centralClockDisplay}
+        mapUnlocked={
+          progress.flags.cabinCompleted && !progress.flags.midnightReached
+        }
         journalUnlocked={progress.flags.cabinCompleted}
         progressFlags={progress.flags}
         discussedDialogueTopics={progress.discussedDialogueTopics}
@@ -225,11 +298,15 @@ function App() {
         discoveredInvestigationDocuments={
           progress.discoveredInvestigationDocuments
         }
+        discoveredClockTowerNotes={progress.discoveredClockTowerNotes}
         inspectionText={inspectionText}
         inspectionAction={inspectionAction}
         inspectionSecondaryAction={inspectionSecondaryAction}
         inventory={progress.inventory}
         selectedItemId={selectedItemId}
+        installedMemories={progress.installedMemories}
+        rhythmStarts={progress.rhythmStarts}
+        fifthSocketLever={progress.fifthSocketLever}
         activeOverlay={activeOverlay}
         chestWheels={chestWheels}
         chestFeedback={chestFeedback}
@@ -278,6 +355,7 @@ function App() {
         emergencyReleaseWheels={progress.emergencyReleaseWheels}
         emergencyReleaseHistoryLength={progress.emergencyReleaseHistory.length}
         emergencyReleaseFeedback={emergencyReleaseFeedback}
+        christmasClockFeedback={christmasClockFeedback}
         onHotspotActivate={activateHotspot}
         onToggleInventoryItem={toggleInventoryItem}
         onOpenInventory={openInventory}
@@ -289,7 +367,6 @@ function App() {
         onCloseOverlay={closeOverlay}
         onStepChestWheel={stepChestWheel}
         onTryOpenChest={tryOpenChest}
-        onTakeCrank={collectCrankFromChest}
         onReadRouteNote={() => openDocument('route-note')}
         onDoorDigit={enterDoorDigit}
         onDoorBackspace={backspaceDoorDigit}
@@ -314,6 +391,7 @@ function App() {
         onCyclePickupScratch={cyclePickupScratch}
         onSubmitPickupList={submitPickupList}
         onOpenDocumentFromLetterTray={openDocumentFromLetterTray}
+        onOpenClockTowerNoteFromDesk={openClockTowerNoteFromDesk}
         onOpenInvestigationDocumentFromFolder={
           openInvestigationDocumentFromFolder
         }
@@ -377,6 +455,23 @@ function App() {
         onResetEmergencyReleasePuzzle={resetEmergencyReleasePuzzle}
         onSubmitEmergencyReleasePuzzle={submitEmergencyReleasePuzzle}
         onOpenEmergencyReleaseInstructions={openEmergencyReleaseInstructions}
+        onActivateChristmasClockSocket={activateChristmasClockSocket}
+        onOpenRhythmMechanism={openRhythmMechanism}
+        rhythmFeedback={rhythmFeedback}
+        selectedRhythmGeneratorId={selectedRhythmGeneratorId}
+        canMoveRhythmLeft={canMoveRhythmLeft}
+        canMoveRhythmRight={canMoveRhythmRight}
+        onSelectRhythmGenerator={selectRhythmGenerator}
+        onMoveRhythmGenerator={moveRhythmGenerator}
+        onResetRhythmMechanism={resetRhythmMechanism}
+        onSubmitRhythmMechanism={submitRhythmMechanism}
+        fifthSocketFeedback={fifthSocketFeedback}
+        socketVLabel={socketVLabel}
+        socketVCaption={socketVCaption}
+        onSetFifthSocketLeverPosition={setFifthSocketLeverPosition}
+        onSubmitFifthSocketLever={submitFifthSocketLever}
+        onOpenClockTowerNoteFromFifthSocket={openClockTowerNoteFromFifthSocket}
+        onStartChristmasClockTime={startChristmasClockTime}
         onCompleteChapterTransition={completeChapterTransition}
         onAdvanceStorySequence={advanceStorySequence}
         onReplayStorySequence={openStorySequenceReplay}
@@ -391,6 +486,9 @@ function App() {
         onSwapContactPlate={swapContactPlate}
         onRotateContactPlate={rotateContactPlate}
         onSubmitContactPlatePuzzle={submitContactPlatePuzzle}
+        onOpenContactPlatePuzzleForDevReplay={
+          openContactPlatePuzzleForDevReplay
+        }
         onReadWinterheimMessage={openWinterheimMessage}
         onContinueWinterheimMessage={continueWinterheimMessage}
         onOpenHelp={openHints}
@@ -398,7 +496,8 @@ function App() {
         onResetProgress={resetProgress}
         onEvaluateTheoryConfrontation={evaluateTheoryConfrontation}
       />
-    </div>
+      </div>
+    </>
   );
 }
 

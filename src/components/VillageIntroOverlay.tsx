@@ -1,12 +1,16 @@
-const VILLAGE_INTRO_TEXT = `Die kalte Winterluft schlägt dir entgegen.
+const VILLAGE_INTRO_TEXT = `Als du die Tür öffnest, schlägt dir die kalte Winterluft entgegen.
 
-Vor dir liegt ein kleines Dorf, dessen Häuser von unzähligen Weihnachtslichtern geschmückt sind. In der Mitte steht ein riesiger Weihnachtsbaum.
+Für einen Moment vergisst du völlig, dass du gerade noch in einer Hütte eingesperrt warst.
 
-Alles wirkt friedlich.
+Vor dir liegt ein wunderschönes, verschneites Weihnachtsdorf. Überall leuchten warme Lichter und mitten auf dem Dorfplatz steht ein riesiger, festlich geschmückter Weihnachtsbaum.
 
-Doch irgendetwas stimmt nicht.
+Es sieht fast aus wie in einem Weihnachtsmärchen.
 
-Die große Uhr am Glockenturm zeigt 23:59 Uhr. Ihre Zeiger bewegen sich nicht.`;
+Doch dann fällt dir die große Uhr am Glockenturm auf.
+
+23:59 Uhr.
+
+Du beobachtest die Uhr eine Weile. Seltsam … die Zeiger bewegen sich überhaupt nicht.`;
 
 type VillageIntroOverlayProps = {
   onLookAround: () => void;

@@ -16,6 +16,12 @@ import type { DialogueTopicId } from '../data/dialogues';
 import { DIALOGUES } from '../data/dialogues';
 import type { DocumentId } from '../data/documents';
 import {
+  applyClockTowerNoteDiscovery,
+  CLOCK_TOWER_NOTES,
+  getClockTowerNoteMetaByDocumentId,
+  type ClockTowerNoteId,
+} from '../data/clockTowerNotes';
+import {
   getActiveHintGroup,
   getActiveHintGroupId,
   type HintGroupId,
@@ -142,6 +148,42 @@ import {
   resetEmergencyRelease,
   undoEmergencyRelease,
 } from '../data/emergencyRelease';
+import {
+  applyChristmasClockSocketTap,
+  isMemorySocketCompletionPending,
+  type MemorySocketId,
+} from '../data/christmasClock';
+import {
+  applyRhythmMove,
+  canMoveRhythmGenerator,
+  isRhythmConfigurationValid,
+  isRhythmDialoguePending,
+  isRhythmPuzzleAvailable,
+  resetRhythmStarts,
+  RHYTHM_CORRECT_FEEDBACK,
+  RHYTHM_INCORRECT_FEEDBACK,
+  type RhythmGeneratorId,
+} from '../data/rhythmPuzzle';
+import {
+  FIFTH_SOCKET_RUECKLAUF_FEEDBACK,
+  getFifthSocketCaption,
+  getFifthSocketLabel,
+  isFifthSocketConfigurationValid,
+  isFifthSocketPuzzleAvailable,
+  isFifthSocketRevelationPending,
+  type FifthSocketLeverPosition,
+} from '../data/fifthSocket';
+import {
+  canLeaveWinterheim,
+  isDepartureSequencePending,
+} from '../data/departure';
+import { isFarewellSequencePending } from '../data/farewell';
+import {
+  canRestoreChristmasClock,
+  getCentralClockDisplay,
+  isMidnightSequencePending,
+  isPostMidnightTravelLocked,
+} from '../data/midnight';
 import {
   CORRECT_PICKUP_FEEDBACK,
   cycleScratchMark,
@@ -378,6 +420,8 @@ export function useGameState() {
   const [pickupFeedback, setPickupFeedback] = useState<string | null>(null);
   const [bellTapCount, setBellTapCount] = useState(0);
   const [letterTrayReturn, setLetterTrayReturn] = useState(false);
+  const [clockTowerNotesReturn, setClockTowerNotesReturn] = useState(false);
+  const [fifthSocketReturn, setFifthSocketReturn] = useState(false);
   const [investigationFolderReturn, setInvestigationFolderReturn] =
     useState<InvestigationFolderId | null>(null);
   const [journalReturn, setJournalReturn] = useState(false);
@@ -416,6 +460,16 @@ export function useGameState() {
     string | null
   >(null);
   const [emergencyReleaseReturn, setEmergencyReleaseReturn] = useState(false);
+  const [christmasClockFeedback, setChristmasClockFeedback] = useState<
+    string | null
+  >(null);
+  const [rhythmFeedback, setRhythmFeedback] = useState<string | null>(null);
+  /** Temporary UI selection for the rhythm mechanism (not persisted). */
+  const [selectedRhythmGeneratorId, setSelectedRhythmGeneratorId] =
+    useState<RhythmGeneratorId>('II');
+  const [fifthSocketFeedback, setFifthSocketFeedback] = useState<string | null>(
+    null,
+  );
   const [maintenanceBoxScrollTop, setMaintenanceBoxScrollTop] = useState(0);
   const [maintenanceBoxReturn, setMaintenanceBoxReturn] = useState(false);
   const [timelineReturn, setTimelineReturn] = useState(false);
@@ -462,6 +516,8 @@ export function useGameState() {
     setPickupFeedback(null);
     setBellTapCount(0);
     setLetterTrayReturn(false);
+    setClockTowerNotesReturn(false);
+    setFifthSocketReturn(false);
     setInvestigationFolderReturn(null);
     setJournalReturn(false);
     setPhotoDetailReturn(false);
@@ -515,6 +571,92 @@ export function useGameState() {
     }
 
     const scene = getScene(progress.sceneId);
+    if (
+      scene.id === 'clock-tower' &&
+      progress.chapter >= 5 &&
+      progress.flags.chapter4TransitionSeen &&
+      !progress.flags.clockTowerReunionCompleted
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'clock-tower-reunion',
+      });
+      return;
+    }
+
+    if (
+      scene.id === 'clock-tower' &&
+      isMemorySocketCompletionPending(progress)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'memory-socket-completion',
+      });
+      return;
+    }
+
+    if (
+      scene.id === 'clock-tower' &&
+      isRhythmDialoguePending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'rhythm-mechanism-completion',
+      });
+      return;
+    }
+
+    if (
+      scene.id === 'clock-tower' &&
+      isFifthSocketRevelationPending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'fifth-socket-revelation',
+      });
+      return;
+    }
+
+    if (
+      scene.id === 'clock-tower' &&
+      isMidnightSequencePending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'midnight-restoration',
+      });
+      return;
+    }
+
+    if (
+      scene.id === 'clock-tower' &&
+      isFarewellSequencePending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'clock-tower-farewell',
+      });
+      return;
+    }
+
+    if (
+      scene.id === 'clock-tower' &&
+      isDepartureSequencePending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'winterheim-departure',
+      });
+      return;
+    }
+
     if (
       scene.id === 'village-square' &&
       progress.flags.cabinCompleted &&
@@ -646,6 +788,72 @@ export function useGameState() {
       );
       setMaintenanceBoxReturn(false);
       setActiveOverlay({ type: 'maintenance-box' });
+    } else if (result.openOverlay === 'christmas-clock') {
+      setChristmasClockFeedback(null);
+      if (isMemorySocketCompletionPending(result.progress)) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'memory-socket-completion',
+        });
+      } else if (
+        isRhythmDialoguePending(
+          result.progress.chapter,
+          result.progress.flags,
+        )
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'rhythm-mechanism-completion',
+        });
+      } else if (
+        isFifthSocketRevelationPending(
+          result.progress.chapter,
+          result.progress.flags,
+        )
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'fifth-socket-revelation',
+        });
+      } else if (
+        isMidnightSequencePending(
+          result.progress.chapter,
+          result.progress.flags,
+        )
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'midnight-restoration',
+        });
+      } else if (
+        isFarewellSequencePending(
+          result.progress.chapter,
+          result.progress.flags,
+        )
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'clock-tower-farewell',
+        });
+      } else if (
+        isDepartureSequencePending(
+          result.progress.chapter,
+          result.progress.flags,
+        )
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'winterheim-departure',
+        });
+      } else {
+        setActiveOverlay({ type: 'christmas-clock' });
+      }
     }
 
     if (result.openStorySequence) {
@@ -727,12 +935,15 @@ export function useGameState() {
   };
 
   const toggleInventoryItem = (itemId: ItemId) => {
-    if (activeOverlay) {
+    if (activeOverlay && activeOverlay.type !== 'christmas-clock') {
       return;
     }
 
     setSelectedItemId((current) => (current === itemId ? null : itemId));
     setInspectionAction(null);
+    if (activeOverlay?.type === 'christmas-clock') {
+      setChristmasClockFeedback(null);
+    }
   };
 
   const openInventory = () => {
@@ -740,7 +951,10 @@ export function useGameState() {
       activeOverlay?.type === 'village-intro' ||
       activeOverlay?.type === 'chapter-transition' ||
       activeOverlay?.type === 'dialogue' ||
-      activeOverlay?.type === 'story-sequence'
+      activeOverlay?.type === 'story-sequence' ||
+      activeOverlay?.type === 'christmas-clock' ||
+      activeOverlay?.type === 'rhythm-mechanism' ||
+      activeOverlay?.type === 'fifth-socket'
     ) {
       return;
     }
@@ -1424,6 +1638,8 @@ export function useGameState() {
     documentId: DocumentId,
     options: {
       fromLetterTray?: boolean;
+      fromClockTowerNotes?: boolean;
+      fromFifthSocket?: boolean;
       fromInvestigationFolder?: InvestigationFolderId | null;
       fromJournal?: boolean;
       fromClockOffset?: boolean;
@@ -1434,6 +1650,8 @@ export function useGameState() {
     } = {},
   ) => {
     setLetterTrayReturn(options.fromLetterTray === true);
+    setClockTowerNotesReturn(options.fromClockTowerNotes === true);
+    setFifthSocketReturn(options.fromFifthSocket === true);
     setInvestigationFolderReturn(options.fromInvestigationFolder ?? null);
     setJournalReturn(options.fromJournal === true);
     setClockOffsetReturn(options.fromClockOffset === true);
@@ -1449,7 +1667,42 @@ export function useGameState() {
       );
     }
 
+    const clockTowerNoteMeta = getClockTowerNoteMetaByDocumentId(documentId);
+    if (clockTowerNoteMeta) {
+      setProgress((current) => {
+        const nextDiscovered = applyClockTowerNoteDiscovery(
+          current.discoveredClockTowerNotes,
+          clockTowerNoteMeta.id,
+        );
+        if (nextDiscovered === current.discoveredClockTowerNotes) {
+          return current;
+        }
+        return {
+          ...current,
+          discoveredClockTowerNotes: [...nextDiscovered],
+        };
+      });
+    }
+
     setActiveOverlay({ type: 'document', documentId });
+  };
+
+  const openClockTowerNotes = () => {
+    setLetterTrayReturn(false);
+    setClockTowerNotesReturn(false);
+    setFifthSocketReturn(false);
+    setInvestigationFolderReturn(null);
+    setJournalReturn(false);
+    setClockOffsetReturn(false);
+    setMaintenanceBoxReturn(false);
+    setTimelineReturn(false);
+    setTechnicalReturn(false);
+    setActiveOverlay({ type: 'clock-tower-notes' });
+  };
+
+  const openClockTowerNoteFromDesk = (noteId: ClockTowerNoteId) => {
+    const meta = CLOCK_TOWER_NOTES[noteId];
+    openDocument(meta.documentId, { fromClockTowerNotes: true });
   };
 
   const openInvestigationFolder = (folderId: InvestigationFolderId) => {
@@ -1654,6 +1907,10 @@ export function useGameState() {
       return;
     }
 
+    if (isPostMidnightTravelLocked(progress.flags)) {
+      return;
+    }
+
     if (
       activeOverlay?.type === 'village-intro' ||
       activeOverlay?.type === 'chapter-transition' ||
@@ -1830,7 +2087,104 @@ export function useGameState() {
 
   const travelToMapLocation = (sceneId: SceneId) => {
     if (progress.sceneId === sceneId) {
+      if (
+        sceneId === 'clock-tower' &&
+        progress.chapter >= 5 &&
+        progress.flags.chapter4TransitionSeen &&
+        !progress.flags.clockTowerReunionCompleted
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'clock-tower-reunion',
+        });
+        return;
+      }
+
+      if (
+        sceneId === 'clock-tower' &&
+        isMemorySocketCompletionPending(progress)
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'memory-socket-completion',
+        });
+        return;
+      }
+
+      if (
+        sceneId === 'clock-tower' &&
+        isRhythmDialoguePending(progress.chapter, progress.flags)
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'rhythm-mechanism-completion',
+        });
+        return;
+      }
+
+      if (
+        sceneId === 'clock-tower' &&
+        isFifthSocketRevelationPending(progress.chapter, progress.flags)
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'fifth-socket-revelation',
+        });
+        return;
+      }
+
+      if (
+        sceneId === 'clock-tower' &&
+        isMidnightSequencePending(progress.chapter, progress.flags)
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'midnight-restoration',
+        });
+        return;
+      }
+
+      if (
+        sceneId === 'clock-tower' &&
+        isFarewellSequencePending(progress.chapter, progress.flags)
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'clock-tower-farewell',
+        });
+        return;
+      }
+
+      if (
+        sceneId === 'clock-tower' &&
+        isDepartureSequencePending(progress.chapter, progress.flags)
+      ) {
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'winterheim-departure',
+        });
+        return;
+      }
+
       setActiveOverlay(null);
+      return;
+    }
+
+    if (isPostMidnightTravelLocked(progress.flags)) {
+      return;
+    }
+
+    if (
+      sceneId === 'clock-tower' &&
+      !(progress.chapter >= 5 && progress.flags.chapter4TransitionSeen)
+    ) {
       return;
     }
 
@@ -1839,14 +2193,113 @@ export function useGameState() {
     setInspectionText(getScene(sceneId).description ?? DEFAULT_INSPECTION_TEXT);
     setInspectionAction(null);
     setInspectionSecondaryAction(null);
-    setActiveOverlay(null);
     setActiveDialogueTopicId(null);
     setDialogueShowFirstExchange(false);
+
+    if (
+      sceneId === 'clock-tower' &&
+      progress.chapter >= 5 &&
+      progress.flags.chapter4TransitionSeen &&
+      !progress.flags.clockTowerReunionCompleted
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'clock-tower-reunion',
+      });
+      return;
+    }
+
+    if (
+      sceneId === 'clock-tower' &&
+      isMemorySocketCompletionPending(progress)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'memory-socket-completion',
+      });
+      return;
+    }
+
+    if (
+      sceneId === 'clock-tower' &&
+      isRhythmDialoguePending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'rhythm-mechanism-completion',
+      });
+      return;
+    }
+
+    if (
+      sceneId === 'clock-tower' &&
+      isFifthSocketRevelationPending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'fifth-socket-revelation',
+      });
+      return;
+    }
+
+    if (
+      sceneId === 'clock-tower' &&
+      isMidnightSequencePending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'midnight-restoration',
+      });
+      return;
+    }
+
+    if (
+      sceneId === 'clock-tower' &&
+      isFarewellSequencePending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'clock-tower-farewell',
+      });
+      return;
+    }
+
+    if (
+      sceneId === 'clock-tower' &&
+      isDepartureSequencePending(progress.chapter, progress.flags)
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'winterheim-departure',
+      });
+      return;
+    }
+
+    setActiveOverlay(null);
   };
 
   const openDialogue = (npcId: string) => {
     setActiveDialogueTopicId(null);
     setDialogueShowFirstExchange(false);
+
+    if (
+      npcId === 'freund' &&
+      !progress.flags.clockTowerReunionCompleted
+    ) {
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'clock-tower-reunion',
+      });
+      return;
+    }
 
     const introSequenceId = getNpcIntroSequenceId(npcId);
     if (
@@ -1875,7 +2328,7 @@ export function useGameState() {
       activeOverlay?.type === 'dialogue' ? activeOverlay.npcId : null;
     const dialogue = npcId ? DIALOGUES[npcId] : undefined;
     const topic = dialogue?.topics.find((entry) => entry.id === topicId);
-    if (!topic || topic.closesDialogue) {
+    if (!topic) {
       return;
     }
 
@@ -2167,6 +2620,7 @@ export function useGameState() {
 
     if (activeOverlay?.type === 'document' && letterTrayReturn) {
       setLetterTrayReturn(false);
+      setClockTowerNotesReturn(false);
       setInvestigationFolderReturn(null);
       setJournalReturn(false);
       setClockOffsetReturn(false);
@@ -2177,9 +2631,38 @@ export function useGameState() {
       return;
     }
 
+    if (activeOverlay?.type === 'document' && clockTowerNotesReturn) {
+      setLetterTrayReturn(false);
+      setClockTowerNotesReturn(false);
+      setFifthSocketReturn(false);
+      setInvestigationFolderReturn(null);
+      setJournalReturn(false);
+      setClockOffsetReturn(false);
+      setMaintenanceBoxReturn(false);
+      setTimelineReturn(false);
+      setTechnicalReturn(false);
+      setActiveOverlay({ type: 'clock-tower-notes' });
+      return;
+    }
+
+    if (activeOverlay?.type === 'document' && fifthSocketReturn) {
+      setLetterTrayReturn(false);
+      setClockTowerNotesReturn(false);
+      setFifthSocketReturn(false);
+      setInvestigationFolderReturn(null);
+      setJournalReturn(false);
+      setClockOffsetReturn(false);
+      setMaintenanceBoxReturn(false);
+      setTimelineReturn(false);
+      setTechnicalReturn(false);
+      setActiveOverlay({ type: 'fifth-socket' });
+      return;
+    }
+
     if (activeOverlay?.type === 'document' && investigationFolderReturn) {
       const folderId = investigationFolderReturn;
       setLetterTrayReturn(false);
+      setClockTowerNotesReturn(false);
       setInvestigationFolderReturn(null);
       setJournalReturn(false);
       setClockOffsetReturn(false);
@@ -2322,6 +2805,33 @@ export function useGameState() {
       setEmergencyReleaseFeedback(null);
       setEmergencyReleaseReturn(false);
       setActiveOverlay({ type: 'maintenance-box' });
+      return;
+    }
+
+    if (activeOverlay?.type === 'rhythm-mechanism') {
+      setRhythmFeedback(null);
+      setChristmasClockFeedback(null);
+      setActiveOverlay({ type: 'christmas-clock' });
+      return;
+    }
+
+    if (activeOverlay?.type === 'fifth-socket') {
+      setFifthSocketFeedback(null);
+      setFifthSocketReturn(false);
+      setChristmasClockFeedback(null);
+      setActiveOverlay({ type: 'christmas-clock' });
+      return;
+    }
+
+    if (activeOverlay?.type === 'christmas-clock') {
+      setChristmasClockFeedback(null);
+      setActiveOverlay(null);
+      return;
+    }
+
+    if (activeOverlay?.type === 'clock-tower-notes') {
+      setClockTowerNotesReturn(false);
+      setActiveOverlay(null);
       return;
     }
 
@@ -2472,6 +2982,8 @@ export function useGameState() {
         },
       }));
     } else {
+      // Chapter 2 starts with the workshop only. Post / detective / gym unlock
+      // after Papa explains the clock problem and missing gear.
       setProgress((current) => ({
         ...current,
         chapter: Math.max(current.chapter, 2),
@@ -2479,9 +2991,6 @@ export function useGameState() {
           ...current.flags,
           chapter1TransitionSeen: true,
           workshopUnlocked: true,
-          postOfficeUnlocked: true,
-          detectiveOfficeUnlocked: true,
-          gymUnlocked: true,
         },
       }));
     }
@@ -2514,6 +3023,33 @@ export function useGameState() {
       sequenceId,
       replay: true,
     });
+  };
+
+  /**
+   * DEV presentation only: open the solved contact-plate overlay without
+   * validation, flag changes, inventory, notes, or chapter transitions.
+   */
+  const openContactPlatePuzzleForDevReplay = () => {
+    if (!import.meta.env.DEV) {
+      return;
+    }
+
+    if (
+      !progress.flags.opticalViewerSlideInserted ||
+      !progress.flags.contactPlatePuzzleSolved
+    ) {
+      return;
+    }
+
+    if (
+      activeOverlay?.type === 'village-intro' ||
+      activeOverlay?.type === 'chapter-transition'
+    ) {
+      return;
+    }
+
+    setContactPlateFeedback(CONTACT_PLATE_SUCCESS_FEEDBACK);
+    setActiveOverlay({ type: 'contact-plate-puzzle' });
   };
 
   const advanceStorySequence = () => {
@@ -2580,6 +3116,181 @@ export function useGameState() {
               },
             },
       );
+    }
+
+    if (sequenceId === 'clock-tower-reunion') {
+      setProgress((current) => {
+        if (current.flags.clockTowerReunionCompleted) {
+          return current;
+        }
+
+        return {
+          ...current,
+          flags: {
+            ...current.flags,
+            clockTowerReunionCompleted: true,
+          },
+        };
+      });
+      setStorySequenceLineIndex(0);
+      setInspectionText(
+        getScene('clock-tower').description ?? DEFAULT_INSPECTION_TEXT,
+      );
+      setInspectionAction(null);
+      setInspectionSecondaryAction(null);
+      setActiveOverlay(null);
+      return;
+    }
+
+    if (sequenceId === 'memory-socket-completion') {
+      setProgress((current) => {
+        if (current.flags.memorySocketDialogueCompleted) {
+          return current;
+        }
+
+        return {
+          ...current,
+          flags: {
+            ...current.flags,
+            memorySocketDialogueCompleted: true,
+          },
+        };
+      });
+      setStorySequenceLineIndex(0);
+      setInspectionText(
+        getScene('clock-tower').description ?? DEFAULT_INSPECTION_TEXT,
+      );
+      setInspectionAction(null);
+      setInspectionSecondaryAction(null);
+      setActiveOverlay(null);
+      return;
+    }
+
+    if (sequenceId === 'rhythm-mechanism-completion') {
+      setProgress((current) => {
+        if (current.flags.rhythmDialogueCompleted) {
+          return current;
+        }
+
+        return {
+          ...current,
+          flags: {
+            ...current.flags,
+            rhythmDialogueCompleted: true,
+          },
+        };
+      });
+      setStorySequenceLineIndex(0);
+      setInspectionText(
+        getScene('clock-tower').description ?? DEFAULT_INSPECTION_TEXT,
+      );
+      setInspectionAction(null);
+      setInspectionSecondaryAction(null);
+      setActiveOverlay(null);
+      return;
+    }
+
+    if (sequenceId === 'fifth-socket-revelation') {
+      setProgress((current) => {
+        if (current.flags.fifthSocketRevelationCompleted) {
+          return current;
+        }
+
+        return {
+          ...current,
+          flags: {
+            ...current.flags,
+            fifthSocketRevelationCompleted: true,
+          },
+        };
+      });
+      setStorySequenceLineIndex(0);
+      setInspectionText(
+        getScene('clock-tower').description ?? DEFAULT_INSPECTION_TEXT,
+      );
+      setInspectionAction(null);
+      setInspectionSecondaryAction(null);
+      setActiveOverlay(null);
+      return;
+    }
+
+    if (sequenceId === 'midnight-restoration') {
+      setProgress((current) => {
+        if (current.flags.midnightSequenceCompleted) {
+          return current;
+        }
+
+        return {
+          ...current,
+          flags: {
+            ...current.flags,
+            midnightReached: true,
+            midnightSequenceCompleted: true,
+          },
+        };
+      });
+      setStorySequenceLineIndex(0);
+      setInspectionText(
+        getScene('clock-tower').description ?? DEFAULT_INSPECTION_TEXT,
+      );
+      setInspectionAction(null);
+      setInspectionSecondaryAction(null);
+      if (!progress.flags.farewellCompleted) {
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'clock-tower-farewell',
+        });
+      } else {
+        setActiveOverlay(null);
+      }
+      return;
+    }
+
+    if (sequenceId === 'clock-tower-farewell') {
+      setProgress((current) => {
+        if (current.flags.farewellCompleted) {
+          return current;
+        }
+
+        return {
+          ...current,
+          flags: {
+            ...current.flags,
+            farewellCompleted: true,
+          },
+        };
+      });
+      setStorySequenceLineIndex(0);
+      setInspectionText(
+        getScene('clock-tower').description ?? DEFAULT_INSPECTION_TEXT,
+      );
+      setInspectionAction(null);
+      setInspectionSecondaryAction(null);
+      setActiveOverlay(null);
+      return;
+    }
+
+    if (sequenceId === 'winterheim-departure') {
+      setProgress((current) => {
+        if (current.flags.gameCompleted) {
+          return current;
+        }
+
+        return {
+          ...current,
+          flags: {
+            ...current.flags,
+            departureStarted: true,
+            gameCompleted: true,
+          },
+        };
+      });
+      setStorySequenceLineIndex(0);
+      setInspectionText(DEFAULT_INSPECTION_TEXT);
+      setInspectionAction(null);
+      setInspectionSecondaryAction(null);
+      setActiveOverlay(null);
+      return;
     }
 
     if (
@@ -2831,6 +3542,110 @@ export function useGameState() {
       case 'enter-bakery':
         travelToMapLocation('bakery');
         break;
+      case 'enter-clock-tower':
+        if (
+          progress.chapter >= 5 &&
+          progress.flags.chapter4TransitionSeen
+        ) {
+          travelToMapLocation('clock-tower');
+        }
+        break;
+      case 'examine-maintenance-box':
+        if (progress.flags.investigationStarted) {
+          setMaintenanceBoxFeedback(null);
+          setMaintenanceBoxReturn(false);
+          setActiveOverlay({ type: 'maintenance-box' });
+        }
+        break;
+      case 'examine-christmas-clock':
+        if (progress.flags.clockTowerReunionCompleted) {
+          setChristmasClockFeedback(null);
+          if (isMemorySocketCompletionPending(progress)) {
+            setStorySequenceLineIndex(0);
+            setActiveOverlay({
+              type: 'story-sequence',
+              sequenceId: 'memory-socket-completion',
+            });
+          } else if (
+            isRhythmDialoguePending(progress.chapter, progress.flags)
+          ) {
+            setStorySequenceLineIndex(0);
+            setActiveOverlay({
+              type: 'story-sequence',
+              sequenceId: 'rhythm-mechanism-completion',
+            });
+          } else if (
+            isFifthSocketRevelationPending(progress.chapter, progress.flags)
+          ) {
+            setStorySequenceLineIndex(0);
+            setActiveOverlay({
+              type: 'story-sequence',
+              sequenceId: 'fifth-socket-revelation',
+            });
+          } else if (
+            isMidnightSequencePending(progress.chapter, progress.flags)
+          ) {
+            setStorySequenceLineIndex(0);
+            setActiveOverlay({
+              type: 'story-sequence',
+              sequenceId: 'midnight-restoration',
+            });
+          } else if (
+            isFarewellSequencePending(progress.chapter, progress.flags)
+          ) {
+            setStorySequenceLineIndex(0);
+            setActiveOverlay({
+              type: 'story-sequence',
+              sequenceId: 'clock-tower-farewell',
+            });
+          } else if (
+            isDepartureSequencePending(progress.chapter, progress.flags)
+          ) {
+            setStorySequenceLineIndex(0);
+            setActiveOverlay({
+              type: 'story-sequence',
+              sequenceId: 'winterheim-departure',
+            });
+          } else {
+            setActiveOverlay({ type: 'christmas-clock' });
+          }
+        }
+        break;
+      case 'return-to-village-square':
+        if (!isPostMidnightTravelLocked(progress.flags)) {
+          travelToMapLocation('village-square');
+        }
+        break;
+      case 'leave-winterheim': {
+        if (
+          !canLeaveWinterheim(progress.chapter, progress.flags) ||
+          progress.flags.gameCompleted
+        ) {
+          break;
+        }
+
+        setProgress((current) => {
+          if (current.flags.departureStarted || current.flags.gameCompleted) {
+            return current;
+          }
+
+          return {
+            ...current,
+            flags: {
+              ...current.flags,
+              departureStarted: true,
+            },
+          };
+        });
+        setInspectionAction(null);
+        setInspectionSecondaryAction(null);
+        setStorySequenceLineIndex(0);
+        setActiveOverlay({
+          type: 'story-sequence',
+          sequenceId: 'winterheim-departure',
+        });
+        break;
+      }
       case 'talk-to-mama':
         openDialogue('mama');
         break;
@@ -2854,6 +3669,9 @@ export function useGameState() {
         break;
       case 'talk-to-beste-freundin':
         openDialogue('beste-freundin');
+        break;
+      case 'talk-to-freund':
+        openDialogue('freund');
         break;
       case 'view-blueprint':
         setActiveOverlay({ type: 'blueprint' });
@@ -2980,6 +3798,11 @@ export function useGameState() {
       case 'view-letter-tray':
         setLetterTrayReturn(false);
         setActiveOverlay({ type: 'letter-tray' });
+        break;
+      case 'view-clock-tower-notes':
+        if (progress.flags.clockTowerReunionCompleted) {
+          openClockTowerNotes();
+        }
         break;
       case 'read-leftover-note':
         openDocument('leftover-note');
@@ -3168,6 +3991,9 @@ export function useGameState() {
         setActiveOverlay({ type: 'shoe-sole-detail' });
         break;
       case 'view-paw-trail-detail':
+        if (!progress.flags.chapter1TransitionSeen) {
+          break;
+        }
         setProgress((current) =>
           current.flags.discoveredTrailPawPrints
             ? current
@@ -3182,6 +4008,9 @@ export function useGameState() {
         setActiveOverlay({ type: 'paw-trail-detail' });
         break;
       case 'view-paw-reference-detail':
+        if (!progress.flags.chapter1TransitionSeen) {
+          break;
+        }
         setProgress((current) =>
           current.flags.observedBakeryPawPrints
             ? current
@@ -3488,11 +4317,13 @@ export function useGameState() {
     const nextProgress = markChestSolved(progress);
     setProgress(nextProgress);
     setChestFeedback(null);
-    setInspectionText('Klick! Die Truhe öffnet sich.');
-    setInspectionAction({
-      id: 'view-open-chest',
-      label: 'Truhe ansehen',
-    });
+    // Close the lock UI so the open-chest / crank patches are visible first.
+    // Take-crank is offered only on a later explicit chest hotspot click.
+    setActiveOverlay(null);
+    setInspectionText(
+      'Mit einem leisen Klicken springt das Schloss auf. Der Deckel lässt sich nun öffnen.',
+    );
+    setInspectionAction(null);
     setInspectionSecondaryAction(null);
   };
 
@@ -3551,11 +4382,13 @@ export function useGameState() {
     progress.sceneId,
     {
       investigationEvidence: progress.investigationEvidence,
+      installedMemories: progress.installedMemories,
     },
   );
   const activeHintGroup = getActiveHintGroup(progress.flags, progress.sceneId, {
     discoveredRawTimeRecords: progress.discoveredRawTimeRecords,
     investigationEvidence: progress.investigationEvidence,
+    installedMemories: progress.installedMemories,
   });
   const revealedHintCount = activeHintGroupId
     ? (hintRevealedCounts[activeHintGroupId] ?? 0)
@@ -4641,6 +5474,309 @@ export function useGameState() {
     });
   };
 
+  const activateChristmasClockSocket = (socketId: MemorySocketId) => {
+    if (activeOverlay?.type !== 'christmas-clock') {
+      return;
+    }
+
+    if (!progress.flags.clockTowerReunionCompleted) {
+      return;
+    }
+
+    if (
+      socketId === 'V' &&
+      !selectedItemId &&
+      isFifthSocketRevelationPending(progress.chapter, progress.flags)
+    ) {
+      setChristmasClockFeedback(null);
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'fifth-socket-revelation',
+      });
+      return;
+    }
+
+    if (
+      socketId === 'V' &&
+      !selectedItemId &&
+      isFifthSocketPuzzleAvailable(
+        progress.chapter,
+        progress.flags,
+        progress.installedMemories,
+      )
+    ) {
+      setChristmasClockFeedback(null);
+      setFifthSocketFeedback(null);
+      setFifthSocketReturn(false);
+      setActiveOverlay({ type: 'fifth-socket' });
+      return;
+    }
+
+    const result = applyChristmasClockSocketTap(
+      progress,
+      socketId,
+      selectedItemId,
+    );
+    setProgress(result.progress);
+    if (result.clearSelection) {
+      setSelectedItemId(null);
+    }
+
+    if (isMemorySocketCompletionPending(result.progress)) {
+      setChristmasClockFeedback(null);
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'memory-socket-completion',
+      });
+      return;
+    }
+
+    setChristmasClockFeedback(result.feedback);
+  };
+
+  const openRhythmMechanism = () => {
+    if (activeOverlay?.type !== 'christmas-clock') {
+      return;
+    }
+
+    if (
+      !isRhythmPuzzleAvailable(
+        progress.chapter,
+        progress.flags,
+        progress.installedMemories,
+      )
+    ) {
+      return;
+    }
+
+    if (isRhythmDialoguePending(progress.chapter, progress.flags)) {
+      setChristmasClockFeedback(null);
+      setStorySequenceLineIndex(0);
+      setActiveOverlay({
+        type: 'story-sequence',
+        sequenceId: 'rhythm-mechanism-completion',
+      });
+      return;
+    }
+
+    setChristmasClockFeedback(null);
+    setRhythmFeedback(
+      progress.flags.rhythmPuzzleSolved ? RHYTHM_CORRECT_FEEDBACK : null,
+    );
+    setSelectedRhythmGeneratorId('II');
+    setActiveOverlay({ type: 'rhythm-mechanism' });
+  };
+
+  const selectRhythmGenerator = (generatorId: RhythmGeneratorId) => {
+    if (activeOverlay?.type !== 'rhythm-mechanism') {
+      return;
+    }
+    if (progress.flags.rhythmPuzzleSolved) {
+      return;
+    }
+    setSelectedRhythmGeneratorId(generatorId);
+    setRhythmFeedback(null);
+  };
+
+  const moveRhythmGenerator = (direction: -1 | 1) => {
+    if (activeOverlay?.type !== 'rhythm-mechanism') {
+      return;
+    }
+    if (progress.flags.rhythmPuzzleSolved) {
+      return;
+    }
+    if (
+      !canMoveRhythmGenerator(
+        progress.rhythmStarts,
+        selectedRhythmGeneratorId,
+        direction,
+        false,
+      )
+    ) {
+      return;
+    }
+
+    setProgress((current) => {
+      if (current.flags.rhythmPuzzleSolved) {
+        return current;
+      }
+      return {
+        ...current,
+        rhythmStarts: applyRhythmMove(
+          current.rhythmStarts,
+          selectedRhythmGeneratorId,
+          direction,
+        ),
+      };
+    });
+    setRhythmFeedback(null);
+  };
+
+  const resetRhythmMechanism = () => {
+    if (activeOverlay?.type !== 'rhythm-mechanism') {
+      return;
+    }
+    if (progress.flags.rhythmPuzzleSolved) {
+      return;
+    }
+
+    setProgress((current) => {
+      if (current.flags.rhythmPuzzleSolved) {
+        return current;
+      }
+      return {
+        ...current,
+        rhythmStarts: resetRhythmStarts(),
+      };
+    });
+    setRhythmFeedback(null);
+  };
+
+  const submitRhythmMechanism = () => {
+    if (activeOverlay?.type !== 'rhythm-mechanism') {
+      return;
+    }
+    if (progress.flags.rhythmPuzzleSolved) {
+      return;
+    }
+
+    if (!isRhythmConfigurationValid(progress.rhythmStarts)) {
+      setRhythmFeedback(RHYTHM_INCORRECT_FEEDBACK);
+      return;
+    }
+
+    setProgress((current) => {
+      if (current.flags.rhythmPuzzleSolved) {
+        return current;
+      }
+      return {
+        ...current,
+        flags: {
+          ...current.flags,
+          rhythmPuzzleSolved: true,
+        },
+      };
+    });
+    setRhythmFeedback(RHYTHM_CORRECT_FEEDBACK);
+    setStorySequenceLineIndex(0);
+    setActiveOverlay({
+      type: 'story-sequence',
+      sequenceId: 'rhythm-mechanism-completion',
+    });
+  };
+
+  const setFifthSocketLeverPosition = (position: FifthSocketLeverPosition) => {
+    if (activeOverlay?.type !== 'fifth-socket') {
+      return;
+    }
+    if (progress.flags.fifthSocketFreilaufConfirmed) {
+      return;
+    }
+
+    setProgress((current) => {
+      if (current.flags.fifthSocketFreilaufConfirmed) {
+        return current;
+      }
+      if (current.fifthSocketLever === position) {
+        return current;
+      }
+      return {
+        ...current,
+        fifthSocketLever: position,
+      };
+    });
+    setFifthSocketFeedback(null);
+  };
+
+  const submitFifthSocketLever = () => {
+    if (activeOverlay?.type !== 'fifth-socket') {
+      return;
+    }
+    if (progress.flags.fifthSocketFreilaufConfirmed) {
+      return;
+    }
+
+    if (
+      !isFifthSocketConfigurationValid(
+        progress.chapter,
+        progress.flags,
+        progress.installedMemories,
+        progress.fifthSocketLever,
+      )
+    ) {
+      setFifthSocketFeedback(FIFTH_SOCKET_RUECKLAUF_FEEDBACK);
+      return;
+    }
+
+    setProgress((current) => {
+      if (current.flags.fifthSocketFreilaufConfirmed) {
+        return current;
+      }
+      return {
+        ...current,
+        fifthSocketLever: 'freilauf',
+        flags: {
+          ...current.flags,
+          fifthSocketFreilaufConfirmed: true,
+        },
+      };
+    });
+    setFifthSocketFeedback(null);
+    setStorySequenceLineIndex(0);
+    setActiveOverlay({
+      type: 'story-sequence',
+      sequenceId: 'fifth-socket-revelation',
+    });
+  };
+
+  const openClockTowerNoteFromFifthSocket = (noteId: ClockTowerNoteId) => {
+    if (activeOverlay?.type !== 'fifth-socket') {
+      return;
+    }
+    const meta = CLOCK_TOWER_NOTES[noteId];
+    if (!progress.discoveredClockTowerNotes.includes(noteId)) {
+      return;
+    }
+    openDocument(meta.documentId, { fromFifthSocket: true });
+  };
+
+  const startChristmasClockTime = () => {
+    if (activeOverlay?.type !== 'christmas-clock') {
+      return;
+    }
+
+    if (
+      !canRestoreChristmasClock(
+        progress.chapter,
+        progress.flags,
+        progress.installedMemories,
+      )
+    ) {
+      return;
+    }
+
+    setProgress((current) => {
+      if (current.flags.midnightReached) {
+        return current;
+      }
+      return {
+        ...current,
+        flags: {
+          ...current.flags,
+          midnightReached: true,
+        },
+      };
+    });
+    setChristmasClockFeedback(null);
+    setStorySequenceLineIndex(0);
+    setActiveOverlay({
+      type: 'story-sequence',
+      sequenceId: 'midnight-restoration',
+    });
+  };
+
   const openWinterheimMessage = () => {
     if (!progress.flags.contactPlatePuzzleSolved) {
       return;
@@ -4778,6 +5914,7 @@ export function useGameState() {
     collectCrankFromChest,
     openDocument,
     openDocumentFromLetterTray,
+    openClockTowerNoteFromDesk,
     openInvestigationDocumentFromFolder,
     openInvestigationDocumentFromJournal,
     openClockOffsetReconstruction,
@@ -4809,6 +5946,7 @@ export function useGameState() {
     completeChapterTransition,
     advanceStorySequence,
     openStorySequenceReplay,
+    openContactPlatePuzzleForDevReplay,
     collectSecondLetterHalfFromCabinet,
     collectBrassStencilFromCabinet,
     rotateFloorPlanStencil,
@@ -4846,6 +5984,35 @@ export function useGameState() {
     submitEmergencyReleasePuzzle,
     openEmergencyReleaseInstructions,
     emergencyReleaseFeedback,
+    christmasClockFeedback,
+    activateChristmasClockSocket,
+    openRhythmMechanism,
+    rhythmFeedback,
+    selectedRhythmGeneratorId,
+    selectRhythmGenerator,
+    moveRhythmGenerator,
+    resetRhythmMechanism,
+    submitRhythmMechanism,
+    canMoveRhythmLeft: canMoveRhythmGenerator(
+      progress.rhythmStarts,
+      selectedRhythmGeneratorId,
+      -1,
+      progress.flags.rhythmPuzzleSolved,
+    ),
+    canMoveRhythmRight: canMoveRhythmGenerator(
+      progress.rhythmStarts,
+      selectedRhythmGeneratorId,
+      1,
+      progress.flags.rhythmPuzzleSolved,
+    ),
+    fifthSocketFeedback,
+    setFifthSocketLeverPosition,
+    submitFifthSocketLever,
+    openClockTowerNoteFromFifthSocket,
+    startChristmasClockTime,
+    socketVLabel: getFifthSocketLabel(progress.flags),
+    socketVCaption: getFifthSocketCaption(progress.flags),
+    centralClockDisplay: getCentralClockDisplay(progress.flags),
     openWinterheimMessage,
     continueWinterheimMessage,
     resetProgress,

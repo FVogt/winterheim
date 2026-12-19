@@ -55,11 +55,17 @@ import {
 import { PhotoFrameDetailOverlay } from './PhotoFrameDetailOverlay';
 import { ChestLockOverlay } from './ChestLockOverlay';
 import {
+  getStoryLinePortraitNpcId,
   getStorySequence,
   type StorySequenceId,
 } from '../data/storySequences';
 import { DevPanel } from './DevPanel';
 import { DialoguePanel } from './DialoguePanel';
+import { WinterheimRevelationPresentation } from './WinterheimRevelationPresentation';
+import {
+  preloadWinterheimRevelationImage,
+  WINTERHEIM_REVELATION_PRESENTATION_EXPERIMENT,
+} from '../data/winterheimRevelationPresentation';
 import { DocumentOverlay } from './DocumentOverlay';
 import type {
   DeductionCaseId,
@@ -98,6 +104,18 @@ import {
 } from '../data/technicalReconstruction';
 import { MaintenanceBoxOverlay } from './MaintenanceBoxOverlay';
 import { EmergencyReleaseOverlay } from './EmergencyReleaseOverlay';
+import { ChristmasClockOverlay } from './ChristmasClockOverlay';
+import { RhythmMechanismOverlay } from './RhythmMechanismOverlay';
+import { FifthSocketOverlay } from './FifthSocketOverlay';
+import type {
+  InstalledMemories,
+  MemorySocketId,
+} from '../data/christmasClock';
+import type { FifthSocketLeverPosition } from '../data/fifthSocket';
+import type {
+  RhythmGeneratorId,
+  RhythmStarts,
+} from '../data/rhythmPuzzle';
 import type { EmergencyReleaseWheels } from '../data/emergencyRelease';
 import { FractureComparisonOverlay } from './FractureComparisonOverlay';
 import { TavernDeliveryListDetailOverlay } from './TavernDeliveryListDetailOverlay';
@@ -106,6 +124,8 @@ import type { MaintenanceIndicatorId } from '../data/maintenanceBox';
 import { TavernFloorPlanDetailOverlay } from './TavernFloorPlanDetailOverlay';
 import { FilingCabinetDetailOverlay } from './FilingCabinetDetailOverlay';
 import { LetterTrayOverlay } from './LetterTrayOverlay';
+import { ClockTowerNotesOverlay } from './ClockTowerNotesOverlay';
+import type { ClockTowerNoteId } from '../data/clockTowerNotes';
 import { MapOverlay } from './MapOverlay';
 import { OrderArchiveOverlay } from './OrderArchiveOverlay';
 import { PickupLedgerOverlay } from './PickupLedgerOverlay';
@@ -117,17 +137,22 @@ type GameScreenProps = {
   scene: Scene;
   chapter: number;
   showClock: boolean;
+  clockTime: string;
   mapUnlocked: boolean;
   journalUnlocked: boolean;
   progressFlags: ProgressFlags;
   discussedDialogueTopics: DialogueTopicId[];
   investigationEvidence: DiscoveredInvestigationEvidence[];
   discoveredInvestigationDocuments: InvestigationDocumentId[];
+  discoveredClockTowerNotes: ClockTowerNoteId[];
   inspectionText: string;
   inspectionAction: InspectionAction | null;
   inspectionSecondaryAction?: InspectionAction | null;
   inventory: ItemId[];
   selectedItemId: ItemId | null;
+  installedMemories: InstalledMemories;
+  rhythmStarts: RhythmStarts;
+  fifthSocketLever: FifthSocketLeverPosition;
   activeOverlay: ActiveOverlay | null;
   chestWheels: ChestSymbolId[];
   chestFeedback: string | null;
@@ -184,7 +209,6 @@ type GameScreenProps = {
   onCloseOverlay: () => void;
   onStepChestWheel: (index: number, direction: -1 | 1) => void;
   onTryOpenChest: () => void;
-  onTakeCrank: () => void;
   onReadRouteNote: () => void;
   onDoorDigit: (digit: string) => void;
   onDoorBackspace: () => void;
@@ -212,6 +236,7 @@ type GameScreenProps = {
   onCyclePickupScratch: (personIndex: number, slotIndex: number) => void;
   onSubmitPickupList: () => void;
   onOpenDocumentFromLetterTray: (documentId: DocumentId) => void;
+  onOpenClockTowerNoteFromDesk: (noteId: ClockTowerNoteId) => void;
   onOpenInvestigationDocumentFromFolder: (
     documentId: InvestigationDocumentId,
   ) => void;
@@ -284,6 +309,24 @@ type GameScreenProps = {
   onResetEmergencyReleasePuzzle: () => void;
   onSubmitEmergencyReleasePuzzle: () => void;
   onOpenEmergencyReleaseInstructions: () => void;
+  christmasClockFeedback: string | null;
+  onActivateChristmasClockSocket: (socketId: MemorySocketId) => void;
+  onOpenRhythmMechanism: () => void;
+  rhythmFeedback: string | null;
+  selectedRhythmGeneratorId: RhythmGeneratorId;
+  canMoveRhythmLeft: boolean;
+  canMoveRhythmRight: boolean;
+  onSelectRhythmGenerator: (generatorId: RhythmGeneratorId) => void;
+  onMoveRhythmGenerator: (direction: -1 | 1) => void;
+  onResetRhythmMechanism: () => void;
+  onSubmitRhythmMechanism: () => void;
+  fifthSocketFeedback: string | null;
+  socketVLabel: string;
+  socketVCaption: string;
+  onSetFifthSocketLeverPosition: (position: FifthSocketLeverPosition) => void;
+  onSubmitFifthSocketLever: () => void;
+  onOpenClockTowerNoteFromFifthSocket: (noteId: ClockTowerNoteId) => void;
+  onStartChristmasClockTime: () => void;
   onCompleteChapterTransition: () => void;
   onAdvanceStorySequence: () => void;
   onReplayStorySequence: (sequenceId: StorySequenceId) => void;
@@ -298,6 +341,8 @@ type GameScreenProps = {
   onSwapContactPlate: (indexA: number, indexB: number) => void;
   onRotateContactPlate: (index: number, direction: -1 | 1) => void;
   onSubmitContactPlatePuzzle: () => void;
+  /** DEV: open solved contact-plate overlay without mutating progress. */
+  onOpenContactPlatePuzzleForDevReplay: () => void;
   onReadWinterheimMessage: () => void;
   onContinueWinterheimMessage: () => void;
   onOpenHelp: () => void;
@@ -318,17 +363,22 @@ export function GameScreen({
   scene,
   chapter,
   showClock,
+  clockTime,
   mapUnlocked,
   journalUnlocked,
   progressFlags,
   discussedDialogueTopics,
   investigationEvidence,
   discoveredInvestigationDocuments,
+  discoveredClockTowerNotes,
   inspectionText,
   inspectionAction,
   inspectionSecondaryAction = null,
   inventory,
   selectedItemId,
+  installedMemories,
+  rhythmStarts,
+  fifthSocketLever,
   activeOverlay,
   chestWheels,
   chestFeedback,
@@ -385,7 +435,6 @@ export function GameScreen({
   onCloseOverlay,
   onStepChestWheel,
   onTryOpenChest,
-  onTakeCrank,
   onReadRouteNote,
   onDoorDigit,
   onDoorBackspace,
@@ -410,6 +459,7 @@ export function GameScreen({
   onCyclePickupScratch,
   onSubmitPickupList,
   onOpenDocumentFromLetterTray,
+  onOpenClockTowerNoteFromDesk,
   onOpenInvestigationDocumentFromFolder,
   onOpenInvestigation,
   onCloseInvestigationToJournal,
@@ -454,6 +504,24 @@ export function GameScreen({
   onResetEmergencyReleasePuzzle,
   onSubmitEmergencyReleasePuzzle,
   onOpenEmergencyReleaseInstructions,
+  christmasClockFeedback,
+  onActivateChristmasClockSocket,
+  onOpenRhythmMechanism,
+  rhythmFeedback,
+  selectedRhythmGeneratorId,
+  canMoveRhythmLeft,
+  canMoveRhythmRight,
+  onSelectRhythmGenerator,
+  onMoveRhythmGenerator,
+  onResetRhythmMechanism,
+  onSubmitRhythmMechanism,
+  fifthSocketFeedback,
+  socketVLabel,
+  socketVCaption,
+  onSetFifthSocketLeverPosition,
+  onSubmitFifthSocketLever,
+  onOpenClockTowerNoteFromFifthSocket,
+  onStartChristmasClockTime,
   onCompleteChapterTransition,
   onAdvanceStorySequence,
   onReplayStorySequence,
@@ -468,6 +536,7 @@ export function GameScreen({
   onSwapContactPlate,
   onRotateContactPlate,
   onSubmitContactPlatePuzzle,
+  onOpenContactPlatePuzzleForDevReplay,
   onReadWinterheimMessage,
   onContinueWinterheimMessage,
   onOpenHelp,
@@ -479,6 +548,43 @@ export function GameScreen({
 }: GameScreenProps) {
   const [devPanelOpen, setDevPanelOpen] = useState(false);
   const [debugHotspots, setDebugHotspots] = useState(false);
+  /** DEV presentation replay counter for contact-plate success FX. */
+  const [contactPlateCelebrationReplayKey, setContactPlateCelebrationReplayKey] =
+    useState(0);
+  /** GP3.10a: fall back to DialoguePanel if the panorama fails to load. */
+  const [winterheimRevelationImageFailed, setWinterheimRevelationImageFailed] =
+    useState(false);
+
+  useEffect(() => {
+    if (
+      !WINTERHEIM_REVELATION_PRESENTATION_EXPERIMENT ||
+      activeOverlay?.type !== 'document' ||
+      activeOverlay.documentId !== 'winterheim-draft-message'
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    preloadWinterheimRevelationImage().then((ok) => {
+      if (!cancelled && !ok) {
+        setWinterheimRevelationImageFailed(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeOverlay]);
+
+  useEffect(() => {
+    if (
+      activeOverlay?.type === 'story-sequence' &&
+      activeOverlay.sequenceId === 'winterheim-revelation'
+    ) {
+      return;
+    }
+    setWinterheimRevelationImageFailed(false);
+  }, [activeOverlay]);
 
   useEffect(() => {
     if (!import.meta.env.DEV) {
@@ -529,18 +635,35 @@ export function GameScreen({
     activeOverlay?.type === 'story-sequence';
   const investigationActive = activeOverlay?.type === 'investigation';
   const hideExploreChrome = conversationActive || investigationActive;
+  const recognizedInventoryItemIds = [
+    ...(progressFlags.discoveredFriendshipEngraving
+      ? (['friendship-memory'] as const)
+      : []),
+    ...(progressFlags.discoveredExperienceEngraving
+      ? (['experience-memory'] as const)
+      : []),
+  ];
   const mapLocations = getVisibleMapLocations(progressFlags);
   const journalContent = getJournalContent(
     chapter,
     progressFlags,
     investigationEvidence,
     discoveredInvestigationDocuments,
+    discoveredClockTowerNotes,
   );
   const activeStorySequence =
     activeOverlay?.type === 'story-sequence'
       ? (activeOverlay.runtimeSequence ??
         getStorySequence(activeOverlay.sequenceId))
       : null;
+  const scriptedLine =
+    activeStorySequence != null
+      ? (activeStorySequence.lines[storySequenceLineIndex] ??
+        activeStorySequence.lines[0])
+      : null;
+  const storyPortraitNpcId = activeStorySequence
+    ? getStoryLinePortraitNpcId(scriptedLine, activeStorySequence.npcId)
+    : undefined;
   const activeDialogue =
     activeOverlay?.type === 'dialogue'
       ? DIALOGUES[activeOverlay.npcId]
@@ -549,15 +672,26 @@ export function GameScreen({
         : undefined;
   const playerOnlyStorySequence =
     activeStorySequence != null && !activeStorySequence.npcId;
-  const dialogueCharacter =
-    conversationActive && activeDialogue && !playerOnlyStorySequence
-      ? (CHARACTERS[activeDialogue.npcId] ?? null)
-      : null;
-  const scriptedLine =
-    activeStorySequence != null
-      ? (activeStorySequence.lines[storySequenceLineIndex] ??
-        activeStorySequence.lines[0])
-      : null;
+  const useWinterheimRevelationPresentation =
+    WINTERHEIM_REVELATION_PRESENTATION_EXPERIMENT &&
+    activeStorySequence?.id === 'winterheim-revelation' &&
+    scriptedLine != null &&
+    !winterheimRevelationImageFailed;
+  const dialogueCharacter = (() => {
+    if (!conversationActive || playerOnlyStorySequence) {
+      return null;
+    }
+
+    if (activeStorySequence && storyPortraitNpcId) {
+      return CHARACTERS[storyPortraitNpcId] ?? null;
+    }
+
+    if (activeDialogue) {
+      return CHARACTERS[activeDialogue.npcId] ?? null;
+    }
+
+    return null;
+  })();
   const playerReflectionDialogue: (typeof DIALOGUES)[keyof typeof DIALOGUES] = {
     npcId: 'player-reflection',
     displayName: 'Du',
@@ -571,7 +705,6 @@ export function GameScreen({
   const explorationPlacements = conversationActive
     ? []
     : getVisibleCharacterPlacements(scene.id, progressFlags);
-
   return (
     <div
       className={[
@@ -583,7 +716,11 @@ export function GameScreen({
         .join(' ')}
     >
       {!investigationActive ? (
-        <GameHeader sceneName={scene.name} showClock={showClock} />
+        <GameHeader
+          sceneName={scene.name}
+          showClock={showClock}
+          clockTime={clockTime}
+        />
       ) : null}
       <main className="game-main">
         {!investigationActive ? (
@@ -591,6 +728,8 @@ export function GameScreen({
             scene={scene}
             dialogueCharacter={dialogueCharacter}
             explorationPlacements={explorationPlacements}
+            progressFlags={progressFlags}
+            villageActivated={progressFlags.villageActivated}
             debugHotspots={import.meta.env.DEV ? debugHotspots : false}
             interactionDisabled={overlayOpen || devPanelOpen}
             onHotspotActivate={onHotspotActivate}
@@ -611,6 +750,7 @@ export function GameScreen({
             <InventoryBar
               itemIds={inventory}
               selectedItemId={selectedItemId}
+              recognizedItemIds={recognizedInventoryItemIds}
               onToggleItem={onToggleInventoryItem}
             />
           </div>
@@ -638,7 +778,15 @@ export function GameScreen({
         />
       </div>
 
-      {conversationActive && (activeDialogue || playerOnlyStorySequence) ? (
+      {useWinterheimRevelationPresentation && scriptedLine ? (
+        <WinterheimRevelationPresentation
+          line={scriptedLine}
+          lineIndex={storySequenceLineIndex}
+          onAdvance={onAdvanceStorySequence}
+          onImageError={() => setWinterheimRevelationImageFailed(true)}
+        />
+      ) : conversationActive &&
+        (activeDialogue || playerOnlyStorySequence) ? (
         <DialoguePanel
           dialogue={activeDialogue ?? playerReflectionDialogue}
           progressFlags={progressFlags}
@@ -693,7 +841,6 @@ export function GameScreen({
           onClose={onCloseOverlay}
           onStepWheel={onStepChestWheel}
           onTryOpen={onTryOpenChest}
-          onTakeCrank={onTakeCrank}
           onReadRouteNote={onReadRouteNote}
         />
       ) : null}
@@ -792,6 +939,7 @@ export function GameScreen({
           itemIds={inventory}
           selectedItemId={selectedItemId}
           combinationFeedback={combinationFeedback}
+          recognizedItemIds={recognizedInventoryItemIds}
           onClose={onCloseOverlay}
           onUseItem={onUseInventoryItem}
           onCombineItems={onCombineInventoryItems}
@@ -833,6 +981,14 @@ export function GameScreen({
         />
       ) : null}
 
+      {activeOverlay?.type === 'clock-tower-notes' ? (
+        <ClockTowerNotesOverlay
+          discoveredNoteIds={discoveredClockTowerNotes}
+          onClose={onCloseOverlay}
+          onOpenNote={onOpenClockTowerNoteFromDesk}
+        />
+      ) : null}
+
       {activeOverlay?.type === 'footprint-detail' ? (
         <EvidenceDetailOverlay kind="footprint" onClose={onCloseOverlay} />
       ) : null}
@@ -842,7 +998,11 @@ export function GameScreen({
       ) : null}
 
       {activeOverlay?.type === 'paw-trail-detail' ? (
-        <EvidenceDetailOverlay kind="paw-trail" onClose={onCloseOverlay} />
+        <EvidenceDetailOverlay
+          kind="paw-trail"
+          packageStoryKnown={progressFlags.learnedMissingPackageStory}
+          onClose={onCloseOverlay}
+        />
       ) : null}
 
       {activeOverlay?.type === 'paw-reference-detail' ? (
@@ -972,6 +1132,7 @@ export function GameScreen({
           onSwap={onSwapContactPlate}
           onRotate={onRotateContactPlate}
           onSubmit={onSubmitContactPlatePuzzle}
+          celebrationReplayKey={contactPlateCelebrationReplayKey}
           onReadMessage={
             progressFlags.contactPlatePuzzleSolved
               ? onReadWinterheimMessage
@@ -1113,6 +1274,59 @@ export function GameScreen({
         />
       ) : null}
 
+      {activeOverlay?.type === 'christmas-clock' ? (
+        <ChristmasClockOverlay
+          installedMemories={installedMemories}
+          inventory={inventory}
+          selectedItemId={selectedItemId}
+          feedback={christmasClockFeedback}
+          rhythmMechanismAvailable={
+            progressFlags.memorySocketDialogueCompleted
+          }
+          startTimeAvailable={
+            progressFlags.fifthSocketRevelationCompleted &&
+            !progressFlags.midnightReached
+          }
+          clockTime={clockTime}
+          socketVLabel={socketVLabel}
+          socketVCaption={socketVCaption}
+          onClose={onCloseOverlay}
+          onToggleInventoryItem={onToggleInventoryItem}
+          onSocketActivate={onActivateChristmasClockSocket}
+          onInspectRhythmMechanism={onOpenRhythmMechanism}
+          onStartTime={onStartChristmasClockTime}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'rhythm-mechanism' ? (
+        <RhythmMechanismOverlay
+          starts={rhythmStarts}
+          solved={progressFlags.rhythmPuzzleSolved}
+          selectedGeneratorId={selectedRhythmGeneratorId}
+          feedback={rhythmFeedback}
+          canMoveLeft={canMoveRhythmLeft}
+          canMoveRight={canMoveRhythmRight}
+          onClose={onCloseOverlay}
+          onSelectGenerator={onSelectRhythmGenerator}
+          onMove={onMoveRhythmGenerator}
+          onReset={onResetRhythmMechanism}
+          onSubmit={onSubmitRhythmMechanism}
+        />
+      ) : null}
+
+      {activeOverlay?.type === 'fifth-socket' ? (
+        <FifthSocketOverlay
+          leverPosition={fifthSocketLever}
+          confirmed={progressFlags.fifthSocketFreilaufConfirmed}
+          feedback={fifthSocketFeedback}
+          discoveredNoteIds={discoveredClockTowerNotes}
+          onClose={onCloseOverlay}
+          onSetLever={onSetFifthSocketLeverPosition}
+          onSubmit={onSubmitFifthSocketLever}
+          onOpenNote={onOpenClockTowerNoteFromFifthSocket}
+        />
+      ) : null}
+
       {activeOverlay?.type === 'fracture-comparison' ? (
         <FractureComparisonOverlay
           variant={activeOverlay.variant}
@@ -1144,6 +1358,11 @@ export function GameScreen({
         onResetProgress={onResetProgress}
         onReplayStorySequence={onReplayStorySequence}
         onEvaluateTheoryConfrontation={onEvaluateTheoryConfrontation}
+        contactPlatePuzzleSolved={progressFlags.contactPlatePuzzleSolved}
+        onReplayContactPlateSuccess={() => {
+          onOpenContactPlatePuzzleForDevReplay();
+          setContactPlateCelebrationReplayKey((current) => current + 1);
+        }}
       />
     </div>
   );

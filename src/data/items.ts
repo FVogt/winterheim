@@ -52,6 +52,25 @@ export type ItemDefinition = {
   iconSrc: string;
 };
 
+/** Approved personalized family illustration (4:3). Shared by detail, inventory, scene. */
+export const FAMILY_PHOTO_IMAGE_SRC = publicUrl('scenes/family-photo.png');
+
+/** Transparent 512×512 memory sprites — inventory, quick slots, Chapter 5 sockets. */
+export const FRIENDSHIP_MEMORY_IMAGE_SRC = publicUrl(
+  'items/friendship-memory.png',
+);
+export const EXPERIENCE_MEMORY_IMAGE_SRC = publicUrl(
+  'items/experience-memory.png',
+);
+
+/** Magnified engraving plates (1080×720). Presentation only after discovery. */
+export const FRIENDSHIP_ENGRAVING_IMAGE_SRC = publicUrl(
+  'items/friendship-engraving.webp',
+);
+export const EXPERIENCE_ENGRAVING_IMAGE_SRC = publicUrl(
+  'items/experience-engraving.webp',
+);
+
 const PRODUCTION_ITEMS: Record<ProductionItemId, ItemDefinition> = {
   'brass-key': {
     id: 'brass-key',
@@ -123,7 +142,7 @@ const PRODUCTION_ITEMS: Record<ProductionItemId, ItemDefinition> = {
     id: 'dog-treat',
     name: 'Hundeleckerli',
     description:
-      'Ein knuspriges Leckerli aus der Bäckerei. Für Hunde unwiderstehlich, für Menschen eher… mutig.',
+      'Damit lässt sich Sammy zu so ziemlich allem überreden.',
     iconSrc: publicUrl('items/dog-treat.svg'),
   },
   'dog-toy': {
@@ -144,8 +163,8 @@ const PRODUCTION_ITEMS: Record<ProductionItemId, ItemDefinition> = {
     id: 'family-photo',
     name: 'Familienfoto',
     description:
-      'Ein gerahmtes Bild. Auf der Rückseite scheint eine winzige Gravur zu sein.',
-    iconSrc: publicUrl('items/family-photo.svg'),
+      'Ein wunderschönes Foto deiner Familie. Aber wie ist das denn bitte hier gelandet? Auf der Rückseite des Rahmens entdeckst du eine winzige Gravur.',
+    iconSrc: FAMILY_PHOTO_IMAGE_SRC,
   },
   'old-key': {
     id: 'old-key',
@@ -187,14 +206,14 @@ const PRODUCTION_ITEMS: Record<ProductionItemId, ItemDefinition> = {
     name: 'Zwei kleine Weizengläser',
     description:
       'Zwei kleine Weizengläser auf einem gemeinsamen Holzsockel. Am Sockel befindet sich eine winzige Gravur, die mit bloßem Auge kaum zu erkennen ist.',
-    iconSrc: publicUrl('items/friendship-memory.svg'),
+    iconSrc: FRIENDSHIP_MEMORY_IMAGE_SRC,
   },
   'experience-memory': {
     id: 'experience-memory',
     name: 'Kleines Abenteuerbuch',
     description:
       'Ein kleines ledergebundenes Buch mit Illustrationen verschiedener gemeinsamer Erlebnisse. Auf dem Einband befindet sich eine winzige Gravur.',
-    iconSrc: publicUrl('items/experience-memory.svg'),
+    iconSrc: EXPERIENCE_MEMORY_IMAGE_SRC,
   },
   'tavern-delivery-list': {
     id: 'tavern-delivery-list',

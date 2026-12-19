@@ -31,6 +31,10 @@ import type {
   StorySequenceId,
 } from '../data/storySequences';
 import type { EmergencyReleaseWheels } from '../data/emergencyRelease';
+import type { InstalledMemories } from '../data/christmasClock';
+import type { ClockTowerNoteId } from '../data/clockTowerNotes';
+import type { FifthSocketLeverPosition } from '../data/fifthSocket';
+import type { RhythmStarts } from '../data/rhythmPuzzle';
 
 export type ProgressFlags = {
   gameStarted: boolean;
@@ -252,6 +256,30 @@ export type ProgressFlags = {
   chapter4TransitionPending: boolean;
   /** Chapter 4 → 5 transition confirmed. */
   chapter4TransitionSeen: boolean;
+  /** Player has entered the clock tower interior at least once (E1.1). */
+  clockTowerEntered: boolean;
+  /** Clock tower reunion story sequence completed (E1.2). */
+  clockTowerReunionCompleted: boolean;
+  /** Four-memory socket completion dialogue finished (E2.2). */
+  memorySocketDialogueCompleted: boolean;
+  /** Rhythm mechanism puzzle solved (E3). */
+  rhythmPuzzleSolved: boolean;
+  /** Rhythm success dialogue finished (E3). */
+  rhythmDialogueCompleted: boolean;
+  /** Fifth-socket Freilauf confirmed (E4.2). */
+  fifthSocketFreilaufConfirmed: boolean;
+  /** Fifth-socket revelation dialogue finished (E4.2). */
+  fifthSocketRevelationCompleted: boolean;
+  /** Permanent midnight / 00:00 clock state (E5). */
+  midnightReached: boolean;
+  /** Midnight restoration story sequence completed (E5). */
+  midnightSequenceCompleted: boolean;
+  /** Shared clock-tower farewell sequence completed (E6). */
+  farewellCompleted: boolean;
+  /** Departure dialogue started via snow globe (E7); resume if incomplete. */
+  departureStarted: boolean;
+  /** Permanent game completion after final departure confirmation (E7). */
+  gameCompleted: boolean;
 };
 
 /** Persistent progression only — no temporary UI fields. */
@@ -295,6 +323,17 @@ export type GameProgress = {
   emergencyReleaseWheels: EmergencyReleaseWheels;
   /** Undo snapshots of wheel states before each rotation (D7.1). */
   emergencyReleaseHistory: EmergencyReleaseWheels[];
+  /** Memories installed in Christmas clock sockets I–IV (E2.1). */
+  installedMemories: InstalledMemories;
+  /** Rhythm mechanism generator start positions (E3). */
+  rhythmStarts: RhythmStarts;
+  /**
+   * Chapter 5 workbench notes opened at least once (E4.1).
+   * Independent of the Chapter 4 investigation case file.
+   */
+  discoveredClockTowerNotes: ClockTowerNoteId[];
+  /** Fifth-socket lever position before/after confirmation (E4.2). */
+  fifthSocketLever: FifthSocketLeverPosition;
 };
 
 export type ActiveOverlay =
@@ -367,4 +406,8 @@ export type ActiveOverlay =
       variant?: 'chapter1' | 'chapter2' | 'chapter3' | 'chapter4';
     }
   | { type: 'experience-memory-detail' }
-  | { type: 'love-memory-detail' };
+  | { type: 'love-memory-detail' }
+  | { type: 'christmas-clock' }
+  | { type: 'rhythm-mechanism' }
+  | { type: 'clock-tower-notes' }
+  | { type: 'fifth-socket' };

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { ConfrontationEvaluation } from '../data/confrontationValidation';
 import type { StorySequenceId } from '../data/storySequences';
 import type { InvestigationSuspectId } from '../data/suspectTheories';
@@ -17,7 +18,24 @@ type DevPanelProps = {
   onEvaluateTheoryConfrontation: (
     suspectId: InvestigationSuspectId,
   ) => ConfrontationEvaluation;
+  /** True when contactPlatePuzzleSolved — enables presentation-only replay. */
+  contactPlatePuzzleSolved?: boolean;
+  onReplayContactPlateSuccess?: () => void;
 };
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  return reduced;
+}
 
 export function DevPanel({
   open,
@@ -28,7 +46,11 @@ export function DevPanel({
   onResetProgress,
   onReplayStorySequence,
   onEvaluateTheoryConfrontation,
+  contactPlatePuzzleSolved = false,
+  onReplayContactPlateSuccess,
 }: DevPanelProps) {
+  const reducedMotion = usePrefersReducedMotion();
+
   if (!import.meta.env.DEV || !open) {
     return null;
   }
@@ -74,6 +96,44 @@ export function DevPanel({
                 ? 'Hotspots ausblenden'
                 : 'Hotspots einblenden'}
             </button>
+          </section>
+
+          <section
+            className="dev-panel__section"
+            aria-label="Bildbetrachter"
+          >
+            <button
+              type="button"
+              className="dev-reset"
+              disabled={
+                !contactPlatePuzzleSolved || !onReplayContactPlateSuccess
+              }
+              onClick={() => {
+                if (!contactPlatePuzzleSolved || !onReplayContactPlateSuccess) {
+                  return;
+                }
+                onClose();
+                onReplayContactPlateSuccess();
+              }}
+              title={
+                contactPlatePuzzleSolved
+                  ? 'Nur Präsentation – kein Speichern, keine Flags'
+                  : 'Kontaktplattenrätsel noch nicht gelöst'
+              }
+            >
+              Bildbetrachter – Erfolgsanimation wiederholen
+            </button>
+            {reducedMotion ? (
+              <p className="dev-panel__hint" role="status">
+                prefers-reduced-motion aktiv – Erfolgsanimation wird
+                übersprungen (nur dauerhafter Leuchteffekt).
+              </p>
+            ) : null}
+            {!contactPlatePuzzleSolved ? (
+              <p className="dev-panel__hint">
+                Verfügbar, sobald contactPlatePuzzleSolved gesetzt ist.
+              </p>
+            ) : null}
           </section>
 
           <DevConfrontationControl

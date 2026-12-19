@@ -6,6 +6,8 @@ type EvidenceDetailKind =
 
 type EvidenceDetailOverlayProps = {
   kind: EvidenceDetailKind;
+  /** When false, paw-trail caption avoids package/crime-scene spoilers. */
+  packageStoryKnown?: boolean;
   onClose: () => void;
 };
 
@@ -271,6 +273,7 @@ function PawIllustration({ kind }: { kind: 'paw-trail' | 'paw-reference' }) {
 
 export function EvidenceDetailOverlay({
   kind,
+  packageStoryKnown = false,
   onClose,
 }: EvidenceDetailOverlayProps) {
   const title =
@@ -282,13 +285,17 @@ export function EvidenceDetailOverlay({
           ? 'Pfotenspuren'
           : 'Pfotenabdrücke';
 
+  const pawTrailCaption = packageStoryKnown
+    ? 'Eine Reihe kleiner Pfotenabdrücke führt vom vermutlichen Ablageort des Pakets weg. Das zentrale Ballenmuster mit vier Zehen ist gut erkennbar.'
+    : 'Eine Reihe kleiner Pfotenabdrücke führt vom Zaun am Dorfplatz weg. Das zentrale Ballenmuster mit vier Zehen ist gut erkennbar.';
+
   const caption =
     kind === 'footprint'
       ? 'Auf dem Foto ist ein deutliches Sohlenprofil zu erkennen: runder Absatz, drei schräge Querrillen und wellige Zehenstollen.'
       : kind === 'shoe-sole'
         ? 'Die schmutzige Sohle zeigt dasselbe Profil: runder Absatz, drei schräge Querrillen und wellige Zehenstollen.'
         : kind === 'paw-trail'
-          ? 'Eine Reihe kleiner Pfotenabdrücke führt vom vermutlichen Ablageort des Pakets weg. Das zentrale Ballenmuster mit vier Zehen ist gut erkennbar.'
+          ? pawTrailCaption
           : 'Mehlige Abdrücke mit demselben Ballen- und Zehenmuster wie die Spur am Dorfplatz. Noch fehlt, wem genau sie gehören.';
 
   return (

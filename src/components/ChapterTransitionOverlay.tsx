@@ -18,8 +18,9 @@ export const CHAPTER_1_TO_2_CONTENT: ChapterTransitionContent = {
   completedTitle: 'Der Fall der verschwundenen Teile',
   nextLabel: '',
   nextTitle:
-    'Was als kleine Überraschung begann, scheint ein echtes Geheimnis zu sein.',
-  nextPrompt: 'Was ist hier passiert? Und wo steckt er?',
+    'Eigentlich sollte das hier doch nur eine Weihnachtsüberraschung von Flo sein. Aber eine stehen gebliebene Uhr, ein mysteriöser Lichtblitz und ein verschwundener Flo?',
+  nextPrompt:
+    'Irgendetwas ist hier gewaltig schiefgelaufen. Vielleicht kann dir Papa weiterhelfen.',
 };
 
 /** Chapter 2 → 3 transition content. */
@@ -27,10 +28,11 @@ export const CHAPTER_2_TO_3_CONTENT: ChapterTransitionContent = {
   completedLabel: 'KAPITEL II ABGESCHLOSSEN',
   completedTitle: 'Der Fall der verschwundenen Teile',
   memoryLabel: 'Erinnerungsstück gefunden',
-  memoryName: 'Familie',
+  memoryName: 'I · Familie',
   nextLabel: 'KAPITEL III',
   nextTitle: 'Jeder hat ein Geheimnis',
-  nextPrompt: 'Warum wissen alle mehr, als sie dir erzählen?',
+  nextPrompt:
+    'Das Zahnrad ist gefunden, doch die Uhr steht weiterhin still. Und dann ist da noch dieses merkwürdige Familienfoto.\n\nWas haben Flo und deine Familie hier eigentlich vorbereitet? Und warum will dir niemand die ganze Wahrheit erzählen?',
 };
 
 /** Chapter 3 → 4 transition content. */

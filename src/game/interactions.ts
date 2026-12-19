@@ -9,6 +9,15 @@ import {
   SPANNER_INSPECTION_TEXT,
   W03_INSPECTION_TEXT,
 } from '../data/fractureGeometry';
+import { getChristmasClockMechanismInspection } from '../data/christmasClock';
+import {
+  canLeaveWinterheim,
+  SNOW_GLOBE_INSPECTION,
+} from '../data/departure';
+import {
+  CLOCK_TOWER_AFTER_MIDNIGHT,
+  isPostMidnightTravelLocked,
+} from '../data/midnight';
 import type { GameProgress } from './types';
 import type { SceneId } from '../data/scenes';
 
@@ -59,6 +68,7 @@ export type InspectionActionId =
   | 'talk-to-wirt'
   | 'talk-to-koechin'
   | 'talk-to-beste-freundin'
+  | 'talk-to-freund'
   | 'take-magnifying-glass'
   | 'take-pocket-mirror'
   | 'take-dog-leash'
@@ -93,7 +103,13 @@ export type InspectionActionId =
   | 'view-gym-records'
   | 'examine-diploma-inscription'
   | 'take-maintenance-key-w03'
-  | 'take-wooden-heart-right';
+  | 'take-wooden-heart-right'
+  | 'enter-clock-tower'
+  | 'examine-maintenance-box'
+  | 'examine-christmas-clock'
+  | 'view-clock-tower-notes'
+  | 'leave-winterheim'
+  | 'return-to-village-square';
 
 export type InspectionAction = {
   id: InspectionActionId;
@@ -115,6 +131,7 @@ export type HotspotOverlayId =
   | 'filing-cabinet-detail'
   | 'bookshelf-side-detail'
   | 'maintenance-box'
+  | 'christmas-clock'
   | 'investigation-folder-workshop'
   | 'investigation-folder-post'
   | 'investigation-folder-cafe'
@@ -507,8 +524,9 @@ function resolvePostOfficeHotspot(options: {
       };
     }
 
+    // Narrator handoff plays once inside photo-to-schwester; avoid duplicating it here.
     return {
-      message: 'Du zeigst deiner Schwester das Familienfoto.',
+      message: '',
       action: null,
       selectedItemId: 'family-photo',
       openStorySequence: 'photo-to-schwester',
@@ -765,6 +783,10 @@ export function resolveHotspotActivation(options: {
     return resolvePreparationRoomHotspot(options);
   }
 
+  if (scene.id === 'clock-tower') {
+    return resolveClockTowerHotspot(options);
+  }
+
   if (scene.id === 'cafe') {
     return resolveCafeHotspot(options);
   }
@@ -778,7 +800,7 @@ export function resolveHotspotActivation(options: {
       if (hideoutKnown && !progress.flags.dogToyTaken) {
         return {
           message:
-            'Neben dem Brett, halb unter der Bank im Schnee, liegt ein abgenutztes Hundespielzeug. Es quietscht noch, wenn man es nur ansieht.',
+            'Das ist doch Sammys Lieblingsspielzeug! Komisch, dass er das freiwillig irgendwo liegen lässt.',
           action: {
             id: 'take-dog-toy',
             label: 'Spielzeug nehmen',
@@ -799,10 +821,14 @@ export function resolveHotspotActivation(options: {
       }
     }
 
-    if (hotspotId === 'clock-tower' && progress.flags.investigationStarted) {
+    if (hotspotId === 'clock-tower') {
+      const chapter5Active =
+        progress.chapter >= 5 && progress.flags.chapter4TransitionSeen;
+
       if (
         selectedItemId === 'screwdriver' &&
         progress.inventory.includes('screwdriver') &&
+        progress.flags.investigationStarted &&
         !progress.flags.maintenanceBoxOpened
       ) {
         return {
@@ -845,13 +871,43 @@ export function resolveHotspotActivation(options: {
         };
       }
 
+      // Chapter 5: enter interior; keep exterior maintenance box via secondary action.
+      if (chapter5Active) {
+        return {
+          message: progress.flags.clockTowerEntered
+            ? 'Die Turmtür steht offen. Du kannst den Glockenturm betreten.'
+            : 'Die Verriegelung der schweren Holztür hat sich gelöst. Du kannst den Glockenturm betreten.',
+          action: {
+            id: 'enter-clock-tower',
+            label: 'Glockenturm betreten',
+          },
+          secondaryAction: progress.flags.investigationStarted
+            ? {
+                id: 'examine-maintenance-box',
+                label: 'Wartungskasten untersuchen',
+              }
+            : null,
+          selectedItemId: null,
+          progress,
+        };
+      }
+
+      if (progress.flags.investigationStarted) {
+        return {
+          message: progress.flags.maintenanceBoxOpened
+            ? 'Der äußere Wartungskasten am Glockenturm steht offen.'
+            : 'Am Fuß des Glockenturms sitzt ein äußerer Wartungskasten. Die Metallabdeckung ist fest verschraubt.',
+          action: null,
+          selectedItemId: null,
+          openOverlay: 'maintenance-box',
+          progress,
+        };
+      }
+
       return {
-        message: progress.flags.maintenanceBoxOpened
-          ? 'Der äußere Wartungskasten am Glockenturm steht offen.'
-          : 'Am Fuß des Glockenturms sitzt ein äußerer Wartungskasten. Die Metallabdeckung ist fest verschraubt.',
+        message: getFallbackText(scene, hotspotId),
         action: null,
         selectedItemId: null,
-        openOverlay: 'maintenance-box',
         progress,
       };
     }
@@ -878,8 +934,23 @@ export function resolveHotspotActivation(options: {
     }
 
     if (hotspotId === 'theft-snow-tracks') {
+      // Defense in depth: hotspot is also gated via isVisible (Ch1 hidden).
+      if (!progress.flags.chapter1TransitionSeen) {
+        return {
+          message: DEFAULT_INSPECTION_TEXT,
+          action: null,
+          selectedItemId: null,
+          progress,
+        };
+      }
+
+      const packageKnown = progress.flags.learnedMissingPackageStory;
+      const message = packageKnown
+        ? 'Im Schnee vor dem Zaun erkennst du eine Spur. Kleine Pfotenabdrücke führen von der Stelle weg, an der das Paket gelegen haben soll.'
+        : getFallbackText(scene, hotspotId);
+
       return {
-        message: getFallbackText(scene, hotspotId),
+        message,
         action: {
           id: 'view-paw-trail-detail',
           label: 'Spuren genauer ansehen',
@@ -928,6 +999,16 @@ export function resolveHotspotActivation(options: {
     }
 
     if (hotspotId === 'bakery-paw-prints') {
+      // Defense in depth: hotspot is also gated via isVisible (Ch1 hidden).
+      if (!progress.flags.chapter1TransitionSeen) {
+        return {
+          message: DEFAULT_INSPECTION_TEXT,
+          action: null,
+          selectedItemId: null,
+          progress,
+        };
+      }
+
       return {
         message: getFallbackText(scene, hotspotId),
         action: {
@@ -1096,10 +1177,10 @@ export function resolveHotspotActivation(options: {
     if (!progress.flags.crankTaken) {
       return {
         message:
-          'Die Truhe steht offen. Darin liegen eine metallene Kurbel und ein Zettel.',
+          'In der Truhe liegt eine kleine Metallkurbel mit einem Holzgriff. Ob die wohl irgendwo hineinpasst?',
         action: {
-          id: 'view-open-chest',
-          label: 'Truhe ansehen',
+          id: 'take-crank',
+          label: 'Kurbel nehmen',
         },
         selectedItemId: null,
         progress,
@@ -1294,6 +1375,17 @@ export function goToScene(
       flags: {
         ...progress.flags,
         preparationRoomEntered: true,
+      },
+    };
+  }
+
+  if (sceneId === 'clock-tower' && !progress.flags.clockTowerEntered) {
+    return {
+      ...progress,
+      sceneId,
+      flags: {
+        ...progress.flags,
+        clockTowerEntered: true,
       },
     };
   }
@@ -1502,11 +1594,11 @@ export function takeBrassStencil(progress: GameProgress): GameProgress {
 
 const DOG_DISTRACTION_MESSAGES = {
   'dog-treat':
-    'Kaum hältst du ihm das Leckerli hin, sind seine gesammelten Schätze plötzlich vollkommen uninteressant.',
+    'Sobald Sammy das Leckerli entdeckt, existiert für ihn nichts anderes mehr auf dieser Welt.\n\nWar ja klar. Für Essen würde dieser Hund wahrscheinlich seine eigene Familie verkaufen.',
   'dog-toy':
-    'Sein Blick wandert sofort zum Spielzeug. Das Paket ist vergessen.',
+    'Sammy sieht sein Lieblingsspielzeug und rastet komplett aus. Er hüpft aufgeregt herum und vergisst dabei seine gesamte Beute.',
   'dog-leash':
-    'Sobald er die Leine sieht, springt er begeistert auf. Offenbar ist ein Spaziergang wichtiger als seine Beute.',
+    'Gassi?!\n\nSammy springt begeistert auf und kann sich vor lauter Aufregung kaum noch einkriegen. Seine gesammelten Schätze sind ihm plötzlich völlig egal.',
 } as const;
 
 type DogDistractionItemId = keyof typeof DOG_DISTRACTION_MESSAGES;
@@ -2049,7 +2141,7 @@ function resolveWoodStorageHotspot(options: {
     if (progress.flags.dogDistracted) {
       return {
         message:
-          'Der Hund ist bereits abgelenkt. Mehr braucht er gerade nicht.',
+          'Lieber schnell die Sachen einsammeln, solange Sammy noch beschäftigt ist.',
         action: null,
         selectedItemId,
         progress,
@@ -2591,7 +2683,7 @@ function resolvePreparationRoomHotspot(options: {
 
     return {
       message:
-        'Ein alter Schrank mit vielen kleinen, beschrifteten Schubladen. Eine davon steht ein kleines Stück offen.',
+        'Ein alter Schrank mit vielen kleinen, beschrifteten Schubladen. Eine der Schubladen scheint nicht ganz richtig zu schließen.',
       action: {
         id: 'open-preparation-drawer',
         label: 'Schublade öffnen',
@@ -2607,6 +2699,169 @@ function resolvePreparationRoomHotspot(options: {
       action: {
         id: 'return-to-tavern',
         label: 'Zurück ins Gasthaus',
+      },
+      selectedItemId: null,
+      progress,
+    };
+  }
+
+  return {
+    message: getFallbackText(scene, hotspotId),
+    action: null,
+    selectedItemId: null,
+    progress,
+  };
+}
+
+function resolveClockTowerHotspot(options: {
+  hotspotId: string;
+  scene: Scene;
+  progress: GameProgress;
+  selectedItemId: string | null;
+}): HotspotResult {
+  const { hotspotId, scene, progress, selectedItemId } = options;
+
+  if (selectedItemId) {
+    return {
+      message: INCORRECT_ITEM_TEXT,
+      action: null,
+      selectedItemId,
+      progress,
+    };
+  }
+
+  if (hotspotId === 'freund') {
+    return {
+      message: getFallbackText(scene, hotspotId),
+      action: {
+        id: 'talk-to-freund',
+        label: 'Mit Freund sprechen',
+      },
+      selectedItemId: null,
+      progress,
+    };
+  }
+
+  if (hotspotId === 'clock-tower-window') {
+    return {
+      message: progress.flags.midnightReached
+        ? CLOCK_TOWER_AFTER_MIDNIGHT.window
+        : getFallbackText(scene, hotspotId),
+      action: null,
+      selectedItemId: null,
+      progress,
+    };
+  }
+
+  if (hotspotId === 'clock-tower-bell') {
+    return {
+      message: progress.flags.midnightReached
+        ? CLOCK_TOWER_AFTER_MIDNIGHT.bell
+        : getFallbackText(scene, hotspotId),
+      action: null,
+      selectedItemId: null,
+      progress,
+    };
+  }
+
+  if (hotspotId === 'clock-tower-pendulum') {
+    return {
+      message: progress.flags.midnightReached
+        ? CLOCK_TOWER_AFTER_MIDNIGHT.pendulum
+        : getFallbackText(scene, hotspotId),
+      action: null,
+      selectedItemId: null,
+      progress,
+    };
+  }
+
+  if (hotspotId === 'clock-tower-mechanism') {
+    if (!progress.flags.clockTowerReunionCompleted) {
+      return {
+        message: getFallbackText(scene, hotspotId),
+        action: null,
+        selectedItemId: null,
+        progress,
+      };
+    }
+
+    return {
+      message: getChristmasClockMechanismInspection(
+        progress.installedMemories,
+      ),
+      action: null,
+      selectedItemId: null,
+      openOverlay: 'christmas-clock',
+      progress,
+    };
+  }
+
+  if (hotspotId === 'clock-tower-desk') {
+    if (!progress.flags.clockTowerReunionCompleted) {
+      return {
+        message: getFallbackText(scene, hotspotId),
+        action: null,
+        selectedItemId: null,
+        progress,
+      };
+    }
+
+    return {
+      message: getFallbackText(scene, hotspotId),
+      action: {
+        id: 'view-clock-tower-notes',
+        label: 'Aufzeichnungen ansehen',
+      },
+      selectedItemId: null,
+      progress,
+    };
+  }
+
+  if (hotspotId === 'clock-tower-snow-globe') {
+    if (!progress.flags.clockTowerReunionCompleted) {
+      return {
+        message: getFallbackText(scene, hotspotId),
+        action: null,
+        selectedItemId: null,
+        progress,
+      };
+    }
+
+    if (canLeaveWinterheim(progress.chapter, progress.flags)) {
+      return {
+        message: SNOW_GLOBE_INSPECTION,
+        action: {
+          id: 'leave-winterheim',
+          label: 'Winterheim verlassen',
+        },
+        selectedItemId: null,
+        progress,
+      };
+    }
+
+    return {
+      message: SNOW_GLOBE_INSPECTION,
+      action: null,
+      selectedItemId: null,
+      progress,
+    };
+  }
+
+  if (hotspotId === 'clock-tower-exit') {
+    if (isPostMidnightTravelLocked(progress.flags)) {
+      return {
+        message: CLOCK_TOWER_AFTER_MIDNIGHT.exitBlocked,
+        action: null,
+        selectedItemId: null,
+        progress,
+      };
+    }
+
+    return {
+      message: getFallbackText(scene, hotspotId),
+      action: {
+        id: 'return-to-village-square',
+        label: 'Zurück zum Dorfplatz',
       },
       selectedItemId: null,
       progress,

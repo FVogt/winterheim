@@ -25,9 +25,19 @@ export function isTavernUnlocked(flags: ProgressFlags): boolean {
 export type MapLocationDefinition = {
   id: MapLocationId;
   label: string;
+  /**
+   * Optional compact lines for the map plaque. When omitted, `label` is shown
+   * as a single wrapping string.
+   */
+  labelLines?: [string, string] | [string, string, string];
   /** Percentage position on the map illustration (0–100). */
   x: number;
   y: number;
+  /**
+   * Where the name plaque sits relative to the marker icon.
+   * Bottom-edge markers use `above` so labels stay inside the canvas.
+   */
+  plaquePosition?: 'above' | 'below';
   /** Linked playable scene, if any. */
   sceneId: SceneId | null;
   lockedMessage: string;
@@ -38,15 +48,17 @@ export type MapLocationDefinition = {
 };
 
 /**
- * Extensible map location catalog.
- * Add new entries here when more places become available.
+ * Public navigation map catalog.
+ * Positions are tuned for the full late-game set without overlapping plaques.
+ * Route art in MapOverlay follows cabin → square → bakery and square → tower.
  */
 export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'start-cabin',
     label: 'Starthütte',
-    x: 22,
-    y: 72,
+    x: 16,
+    y: 78,
+    plaquePosition: 'above',
     sceneId: 'start-cabin',
     lockedMessage: 'Die Starthütte ist noch nicht freigeschaltet.',
     isAccessible: (flags) => flags.cabinCompleted,
@@ -55,8 +67,8 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'village-square',
     label: 'Dorfplatz',
-    x: 50,
-    y: 48,
+    x: 48,
+    y: 40,
     sceneId: 'village-square',
     lockedMessage: 'Der Dorfplatz ist noch nicht freigeschaltet.',
     isAccessible: (flags) => flags.cabinCompleted,
@@ -65,8 +77,9 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'bakery',
     label: 'Weihnachtsbäckerei',
-    x: 28,
-    y: 28,
+    labelLines: ['Weihnachts-', 'bäckerei'],
+    x: 16,
+    y: 20,
     sceneId: 'bakery',
     lockedMessage: 'Die Weihnachtsbäckerei ist noch verschlossen.',
     isAccessible: (flags) => flags.bakeryUnlocked,
@@ -75,8 +88,9 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'clockmaker-workshop',
     label: 'Uhrmacherwerkstatt',
-    x: 68,
-    y: 42,
+    labelLines: ['Uhrmacher-', 'werkstatt'],
+    x: 82,
+    y: 36,
     sceneId: 'clockmaker-workshop',
     lockedMessage: 'Die Uhrmacherwerkstatt ist noch nicht freigeschaltet.',
     isAccessible: (flags) => flags.workshopUnlocked,
@@ -85,8 +99,8 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'post-office',
     label: 'Postamt',
-    x: 52,
-    y: 30,
+    x: 48,
+    y: 18,
     sceneId: 'post-office',
     lockedMessage: 'Das Postamt ist noch nicht freigeschaltet.',
     isAccessible: (flags) => flags.postOfficeUnlocked,
@@ -95,8 +109,9 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'detective-office',
     label: 'Meisterdetektei',
-    x: 78,
-    y: 58,
+    labelLines: ['Meister-', 'detektei'],
+    x: 84,
+    y: 56,
     sceneId: 'detective-office',
     lockedMessage: 'Die Meisterdetektei ist noch nicht freigeschaltet.',
     isAccessible: (flags) => flags.detectiveOfficeUnlocked,
@@ -106,8 +121,9 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'gym',
     label: 'Fitnessstudio',
-    x: 36,
-    y: 58,
+    labelLines: ['Fitness-', 'studio'],
+    x: 18,
+    y: 56,
     sceneId: 'gym',
     lockedMessage: 'Das Fitnessstudio ist noch nicht freigeschaltet.',
     isAccessible: (flags) => flags.gymUnlocked,
@@ -116,8 +132,8 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'wood-storage',
     label: 'Holzlager',
-    x: 18,
-    y: 48,
+    x: 12,
+    y: 38,
     sceneId: 'wood-storage',
     lockedMessage: 'Das Holzlager ist noch nicht freigeschaltet.',
     isAccessible: (flags) =>
@@ -128,8 +144,10 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'tavern',
     label: 'Gasthaus zum letzten Schluck',
-    x: 58,
-    y: 68,
+    labelLines: ['Gasthaus zum', 'letzten Schluck'],
+    x: 46,
+    y: 70,
+    plaquePosition: 'above',
     sceneId: 'tavern',
     lockedMessage: 'Das Gasthaus ist noch nicht freigeschaltet.',
     isAccessible: (flags) => isTavernUnlocked(flags),
@@ -138,8 +156,10 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'cafe',
     label: 'Weihnachtscafé',
-    x: 42,
-    y: 75,
+    labelLines: ['Weihnachts-', 'café'],
+    x: 80,
+    y: 80,
+    plaquePosition: 'above',
     sceneId: 'cafe',
     lockedMessage: 'Das Weihnachtscafé ist noch nicht freigeschaltet.',
     isAccessible: (flags) => isTavernUnlocked(flags),
@@ -148,11 +168,11 @@ export const MAP_LOCATIONS: MapLocationDefinition[] = [
   {
     id: 'clock-tower',
     label: 'Glockenturm',
-    x: 74,
-    y: 24,
-    sceneId: null,
+    x: 80,
+    y: 16,
+    sceneId: 'clock-tower',
     lockedMessage: 'Der Glockenturm lässt sich noch nicht betreten.',
-    isAccessible: () => false,
+    isAccessible: (flags) => flags.clockTowerEntered,
     isVisible: () => true,
   },
 ];

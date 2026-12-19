@@ -5,6 +5,11 @@ export type StoryLine = {
   /** Display name for npc lines; ignored for player/narrator. */
   speakerName?: string;
   text: string;
+  /**
+   * Optional per-line portrait override (character id from CHARACTERS).
+   * Used when a sequence switches speakers; falls back to sequence.npcId.
+   */
+  portraitNpcId?: string;
 };
 
 export type StorySequenceId =
@@ -102,18 +107,38 @@ export type StorySequenceId =
   | 'confrontation-confession'
   | 'confrontation-confession-with-alibi'
   | 'chapter4-closing'
-  | 'chapter4-closing-return';
+  | 'chapter4-closing-return'
+  | 'clock-tower-reunion'
+  | 'memory-socket-completion'
+  | 'rhythm-mechanism-completion'
+  | 'fifth-socket-revelation'
+  | 'midnight-restoration'
+  | 'clock-tower-farewell'
+  | 'winterheim-departure'
+  | 'topic-freund-winterheim-creation'
+  | 'topic-freund-tower-accident'
+  | 'topic-freund-who-is-responsible'
+  | 'topic-freund-how-clock-works';
 
 export type StorySequence = {
   id: StorySequenceId;
   /**
    * NPC whose standard dialogue presentation (sprite + panel) is reused.
    * Omit for player-only reflection sequences without a portrait.
+   * Per-line portraitNpcId may override the visible sprite.
    */
   npcId?: string;
   title: string;
   lines: StoryLine[];
 };
+
+/** Portrait for the current story line; supports multi-speaker sequences (E6). */
+export function getStoryLinePortraitNpcId(
+  line: StoryLine | null | undefined,
+  sequenceNpcId?: string,
+): string | undefined {
+  return line?.portraitNpcId ?? sequenceNpcId;
+}
 
 /** Static sequences; confrontation variants are registered via confrontationDialogues. */
 export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = {
@@ -124,45 +149,52 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ich hab dein Zahnrad gefunden. Der Hund hatte es in seinem Versteck.',
+        text: "Papaaaa! Ich hab dein Zahnrad gefunden!",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Na endlich! Ich hab die Bestellung schon dreimal ausgedruckt, weil ich dachte, ich hätte irgendwo einen Fehler gemacht.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Moment, ich überprüfe das kurz.',
-      },
-      {
-        speaker: 'narrator',
-        text: 'Papa setzt das Zahnrad in seinen Prüfmechanismus ein und dreht vorsichtig an der Kurbel.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Vierundzwanzig Zähne, Vierkantaufnahme, Messing. Passt perfekt.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Aber das ist merkwürdig …',
+        speakerName: "Papa",
+        text: "Sehr gut! Wo war's denn?",
       },
       {
         speaker: 'player',
-        text: 'Was ist?',
+        text: "Sammy hat das Paket geklaut und in seinem Versteck gesammelt. Frag lieber nicht.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Der Mechanismus funktioniert. Eigentlich müsste das Uhrwerk damit wieder laufen können.',
+        speakerName: "Papa",
+        text: "Sachen gibt's. Hauptsache, das Zahnrad ist noch in Ordnung.",
+      },
+      {
+        speaker: 'narrator',
+        text: "Papa setzt das Zahnrad in seinen Prüfmechanismus ein und dreht vorsichtig an der Kurbel.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Wenn die Weihnachtsuhr trotzdem stillsteht, haben wir wohl ein ganz anderes Problem.',
+        speakerName: "Papa",
+        text: "24 Zähne, Vierkantaufnahme, Messing. Passt perfekt!",
+      },
+      {
+        speaker: 'narrator',
+        text: "Papa betrachtet den Mechanismus eine Weile. Plötzlich wird er nachdenklich.",
+      },
+      {
+        speaker: 'player',
+        text: "Was ist? Funktioniert's nicht?",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Papa",
+        text: "Doch, der Mechanismus funktioniert einwandfrei. Eigentlich müsste die Weihnachtsuhr wieder laufen können.",
+      },
+      {
+        speaker: 'player',
+        text: "Aber die Uhr steht immer noch?",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Papa",
+        text: "Ja. Dann muss das Problem wohl irgendwo anders liegen. So einfach wird das Ganze doch nicht.",
       },
     ],
   },
@@ -173,53 +205,56 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Schau mal, das habe ich auch beim Hund gefunden. Weißt du, was das bedeutet?',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Wo hast du denn das her …?',
-      },
-      {
-        speaker: 'player',
-        text: 'Aus dem Holzlager. Was ist daran so besonders?',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Eigentlich sollte das gar nicht dort sein.',
-      },
-      {
-        speaker: 'player',
-        text: 'Sondern?',
+        text: "Du Papa, schau mal. Das hab ich auch bei Sammy gefunden.",
       },
       {
         speaker: 'narrator',
-        text: 'Papa zögert einen Moment.',
+        text: "Du zeigst Papa das Familienfoto. Für einen Moment wirkt er überrascht.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Sagen wir mal so: Dieses Foto ist nicht einfach irgendein Foto.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Heb es gut auf. Du wirst es noch brauchen.',
+        speakerName: "Papa",
+        text: "Das hatte Sammy auch?!",
       },
       {
         speaker: 'player',
-        text: 'Was verheimlicht ihr mir eigentlich alle?',
+        text: "Ja. Und schau mal, was da hinten draufsteht. Weißt du, was das bedeutet?",
+      },
+      {
+        speaker: 'narrator',
+        text: "Papa betrachtet das Foto und zögert einen Moment.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Du solltest vielleicht noch einmal mit deiner Schwester sprechen.',
+        speakerName: "Papa",
+        text: "Eigentlich hättest du das jetzt noch gar nicht finden sollen.",
+      },
+      {
+        speaker: 'player',
+        text: "Hä? Was verheimlicht ihr mir denn alle?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Und frag sie diesmal nicht nach Paketen.',
+        speakerName: "Papa",
+        text: "Heb das Foto auf jeden Fall gut auf. Das ist sehr wichtig.",
+      },
+      {
+        speaker: 'player',
+        text: "Und warum?",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Papa",
+        text: "Sprich am besten noch mal mit deiner Schwester. Die kann dir vielleicht ein bisschen mehr darüber erzählen.",
+      },
+      {
+        speaker: 'player',
+        text: "Na toll. Dann darf ich wieder zu Patrinkia.",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Papa",
+        text: "Und diesmal geht's nicht um Pakete.",
       },
     ],
   },
@@ -230,71 +265,121 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Papa meinte, ich soll dir das hier zeigen.',
+        text: 'Patrinkia, ich muss dir mal was zeigen.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Woher hast du das denn?!',
+        text: 'Was denn?',
       },
       {
         speaker: 'player',
-        text: 'Das lag beim Hund im Holzlager. Warum?',
+        text: 'Papa meinte, ich soll dich mal deswegen fragen.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Du zeigst deiner Schwester das Familienfoto.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Ähm ... ach, gar nichts.',
+        text: 'Oh mein Gott, wo hast du das denn her?!',
       },
       {
         speaker: 'player',
-        text: 'Du bist wirklich unglaublich schlecht darin, unauffällig zu sein.',
+        text: 'Das lag bei Sammy im Holzlager.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Ich weiß überhaupt nicht, was du meinst.',
+        text: 'Wie zur Hölle ist das denn da hingekommen?!',
       },
       {
         speaker: 'player',
-        text: 'Mhm.',
+        text: 'Das ist eine ausgezeichnete Frage. Die wollte ich eigentlich dir stellen.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Okay, hör zu. Wir hatten etwas geplant. Aber ich kann dir noch nicht alles erzählen.',
+        text: 'Ähm …',
       },
       {
         speaker: 'player',
-        text: 'Er ist verschwunden und hier steht die Zeit still. Findest du nicht, dass jetzt ein guter Zeitpunkt wäre?',
+        text: 'Patrinkia.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Ja ... wahrscheinlich hast du recht.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Wir haben uns in letzter Zeit öfter heimlich im Gasthaus getroffen.',
+        text: 'Was denn?! 😂',
       },
       {
         speaker: 'player',
-        text: 'Wer ist wir?',
+        text: 'Du weißt doch irgendwas.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Das ist kompliziert. Es gab jedenfalls eine Nachricht wegen unserer Treffen. Mein Meisterdetektiv hat einen Teil davon mitgenommen.',
+        text: 'Ich weiß ganz viele Sachen.',
       },
       {
         speaker: 'player',
-        text: 'Natürlich hat er das.',
+        text: 'Jetzt mal im Ernst. Flo ist verschwunden, die Zeit steht still und irgendwie scheinen hier alle mehr zu wissen als ich.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Vielleicht findest du damit heraus, was hier los ist. Ich will ja auch wissen, was schiefgelaufen ist.',
+        text: 'Ja, okay … Du hast ja recht.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Wir hatten da tatsächlich was geplant. Aber eigentlich darf ich dir davon noch gar nichts erzählen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Wer ist denn bitte „wir“?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Also … wir haben uns in letzter Zeit öfter heimlich im Gasthaus getroffen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ihr habt euch heimlich getroffen? Ohne mich?!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ja, aber das hatte schon seinen Grund!',
+      },
+      {
+        speaker: 'player',
+        text: 'Aha. Und was war das für ein Grund?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Das kann ich dir doch jetzt nicht einfach verraten!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Aber es gab eine Nachricht zu unseren Treffen. Die ist irgendwie in zwei Teile gerissen worden.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Mein Meisterdetektiv hat einen davon mitgenommen.',
+      },
+      {
+        speaker: 'player',
+        text: 'War ja klar. 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Vielleicht hilft dir die Nachricht weiter. Ich würde nämlich auch ganz gerne wissen, was hier schiefgelaufen ist.',
       },
     ],
   },
@@ -305,7 +390,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Meine Schwester hat gesagt, dass du einen Teil einer Nachricht mitgenommen hast.',
+        text: 'Ich hab gehört, dass du einen Teil einer zerrissenen Nachricht mitgenommen hast.',
       },
       {
         speaker: 'npc',
@@ -313,35 +398,86 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
         text: 'Konfisziert. Das ist ein wichtiger Unterschied.',
       },
       {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Moment mal. Woher weißt du das überhaupt?',
+      },
+      {
         speaker: 'player',
-        text: 'Und wo ist sie jetzt?',
+        text: 'Das darf ich dir nicht sagen.',
       },
       {
         speaker: 'npc',
         speakerName: 'Meisterdetektiv',
-        text: 'Sicher verwahrt. In meinem Aktenschrank.',
+        text: 'Meine Freundin?',
       },
       {
         speaker: 'player',
-        text: 'Dann mach ihn doch auf.',
+        text: 'Ich hab ihr versprochen, dass ich dir nicht sage, dass sie es war.',
       },
       {
         speaker: 'npc',
         speakerName: 'Meisterdetektiv',
-        text: 'Das ist momentan leider nicht möglich. Offenbar hat jemand den Schlüssel entwendet.',
-      },
-      {
-        speaker: 'player',
-        text: 'Hast du ihn vielleicht einfach verloren?',
+        text: '…',
       },
       {
         speaker: 'npc',
         speakerName: 'Meisterdetektiv',
-        text: 'Ein Meisterdetektiv verliert keine Schlüssel.',
+        text: 'Unfassbar.',
       },
       {
         speaker: 'player',
-        text: 'Natürlich nicht.',
+        text: '😂',
+      },
+      {
+        speaker: 'player',
+        text: 'Also, wo ist die Nachricht?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Selbstverständlich sicher verwahrt. In meinem Aktenschrank.',
+      },
+      {
+        speaker: 'player',
+        text: 'Dann mach ihn doch mal auf.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Ja, also … das gestaltet sich momentan etwas schwierig.',
+      },
+      {
+        speaker: 'player',
+        text: 'Warum?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Offenbar wurde mir der Schlüssel entwendet.',
+      },
+      {
+        speaker: 'player',
+        text: 'Du hast ihn verloren, oder?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Entschuldigung?!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Ein Meisterdetektiv verliert keine Schlüssel!',
+      },
+      {
+        speaker: 'player',
+        text: 'Ja, stimmt. Nur Pakete.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Ich möchte dieses Gespräch jetzt beenden.',
       },
     ],
   },
@@ -352,7 +488,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Meine Schwester hat gesagt, dass du einen Teil einer Nachricht mitgenommen hast.',
+        text: 'Meine Schwester hat mir erzählt, dass du einen Teil einer zerrissenen Nachricht mitgenommen hast.',
       },
       {
         speaker: 'npc',
@@ -361,12 +497,53 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'player',
-        text: 'Die Nachricht aus deinem Aktenschrank?',
+        text: 'Die aus deinem Aktenschrank?',
       },
       {
         speaker: 'npc',
         speakerName: 'Meisterdetektiv',
-        text: 'Genau. Ein wichtiger Bestandteil meiner Ermittlungen.',
+        text: 'Ganz genau. Ein wichtiger Bestandteil meiner Ermittlungen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Moment mal. Woher weißt du, dass die in meinem Aktenschrank war?',
+      },
+      {
+        speaker: 'player',
+        text: 'Ich hab ihn aufgemacht.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'WIE?!',
+      },
+      {
+        speaker: 'player',
+        text: 'Mit dem Schlüssel?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Wo hast du denn den gefunden?!',
+      },
+      {
+        speaker: 'player',
+        text: 'Bei Sammy.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'HA! Ich wusste es!',
+      },
+      {
+        speaker: 'player',
+        text: 'Was denn?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Dass ich ihn nicht verloren hab!',
       },
     ],
   },
@@ -377,21 +554,48 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Übrigens, ich habe den Paketdieb gefunden.',
+        text: 'Übrigens, ich hab den Paketdieb gefunden.',
       },
       {
         speaker: 'npc',
         speakerName: 'Bruder',
-        text: 'Und? Wie viele waren es?',
+        text: 'Und? Wie viele waren\'s?',
       },
       {
         speaker: 'player',
-        text: 'Einer. Es war der Hund.',
+        text: 'Einer.',
       },
       {
         speaker: 'npc',
         speakerName: 'Bruder',
-        text: 'Wusste ich. Der hat schon immer so einen kriminellen Blick gehabt.',
+        text: 'Wer?',
+      },
+      {
+        speaker: 'player',
+        text: 'Sammy.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Wusste ich\'s doch!',
+      },
+      {
+        speaker: 'player',
+        text: 'Ach ja? 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Der hat schon immer so einen kriminellen Blick gehabt.',
+      },
+      {
+        speaker: 'player',
+        text: 'Früher hat er wenigstens nur meine Schuhe geklaut.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Ja gut, man entwickelt sich halt weiter.',
       },
     ],
   },
@@ -407,7 +611,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Bruder',
-        text: 'Abgesehen davon, dass hier seit Ewigkeiten dieselbe Uhrzeit ist?',
+        text: 'Abgesehen davon, dass es seit ungefähr drei Jahren 23:59 Uhr ist?',
       },
       {
         speaker: 'player',
@@ -416,7 +620,16 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Bruder',
-        text: 'Die sind ständig alle ins Gasthaus gegangen. Ich dachte, die treffen sich zum Trinken.',
+        text: 'Die sind ständig alle zusammen ins Gasthaus gegangen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und du weißt nicht, was die da gemacht haben?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Ich dachte halt, die gehen saufen.',
       },
       {
         speaker: 'player',
@@ -425,7 +638,20 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Bruder',
-        text: 'Ich musste trainieren. Prioritäten.',
+        text: 'Nein, ich musste trainieren. Prioritäten.',
+      },
+      {
+        speaker: 'player',
+        text: 'Wie lange trainierst du eigentlich schon?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Keine Ahnung. Ich wollte um zwölf aufhören.',
+      },
+      {
+        speaker: 'player',
+        text: '😂😂',
       },
     ],
   },
@@ -436,12 +662,34 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Mama?! Was machst du denn hier?',
+        text: 'Maaaaamaaaaaa! Was machst du denn hier?!',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Na, was wohl? Ich backe. Möchtest du erst mal ein Plätzchen?',
+        text: 'Hallo Tochti! ❤️ Schön, dass du da bist!',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Ihr fallt euch zur Begrüßung in die Arme.',
+      },
+      {
+        speaker: 'player',
+        text: 'Hä? Ich versteh grad gar nichts mehr.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Jetzt komm erst mal richtig an. Möchtest du ein Plätzchen?',
+      },
+      {
+        speaker: 'player',
+        text: 'Ja, natürlich!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Hab ich mir doch gedacht.',
       },
     ],
   },
@@ -452,17 +700,29 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Papa? Du bist also auch hier?',
+        text: "Papaaaa! Du bist ja auch hier!",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Natürlich. Jemand muss die Uhr im Blick behalten.',
+        speakerName: "Papa",
+        text: "Na, hallo! Schön, dich zu sehen!",
+      },
+      {
+        speaker: 'narrator',
+        text: "Ihr umarmt euch zur Begrüßung.",
+      },
+      {
+        speaker: 'player',
+        text: "Mama hat gesagt, dass du versuchst, die Uhr zu reparieren.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Und die Unterlagen. Vor allem die Unterlagen.',
+        speakerName: "Papa",
+        text: "Ja, aber so langsam könnte ich ein bisschen Unterstützung gebrauchen.",
+      },
+      {
+        speaker: 'player',
+        text: "Na, dann bin ich ja genau richtig hier.",
       },
     ],
   },
@@ -472,13 +732,44 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     title: 'Schwester',
     lines: [
       {
+        speaker: 'narrator',
+        text: "Deine Schwester entdeckt dich und winkt dir zu.",
+      },
+      {
         speaker: 'player',
-        text: 'Du arbeitest hier im Postamt?',
+        text: "Patrinkiaaaa! Du bist auch hier?!",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Klar. Jemand muss die Pakete im Blick behalten – und die Klingel ertragen.',
+        speakerName: "Schwester",
+        text: "Halloooo!",
+      },
+      {
+        speaker: 'player',
+        text: "Mama backt Plätzchen, Papa repariert Uhren und du arbeitest jetzt bei der Post?",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Schwester",
+        text: "Ja, irgendjemand muss hier ja arbeiten.",
+      },
+      {
+        speaker: 'player',
+        text: "DU bei der Post? Da kommen die Pakete doch alle zu spät an!",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Schwester",
+        text: "Gar nicht wahr!",
+      },
+      {
+        speaker: 'player',
+        text: "Stimmt, die Uhr steht ja still. Da kannst sogar du mal pünktlich sein.",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Schwester",
+        text: "Boah, halt die Klappe! 😂",
       },
     ],
   },
@@ -489,17 +780,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Du bist der Meisterdetektiv?',
+        text: "Oh nein … du bist also der Meisterdetektiv?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Der Einzige. Selbst ernannt, selbst geprüft, selbst befördert.',
+        speakerName: "Meisterdetektiv",
+        text: "Was heißt hier „oh nein“?!",
+      },
+      {
+        speaker: 'player',
+        text: "Wer hat dich denn zum Meisterdetektiv ernannt?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Willkommen in der Meisterdetektei.',
+        speakerName: "Meisterdetektiv",
+        text: "Ich mich selber.",
+      },
+      {
+        speaker: 'player',
+        text: "Das erklärt einiges.",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Meisterdetektiv",
+        text: "Also wenn du mich nur beleidigen willst, kannst du auch gleich wieder gehen!",
       },
     ],
   },
@@ -510,17 +814,25 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Du trainierst hier mitten in Winterheim?',
+        text: "War ja klar, dass ich dich im Fitnessstudio finde.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Klar. Wenn die Zeit stehen bleibt, kann man wenigstens die Beine nicht stehen lassen.',
+        speakerName: "Bruder",
+        text: "Die Uhr steht still. Meine Gains aber nicht.",
+      },
+      {
+        speaker: 'player',
+        text: "Wie lange trainierst du denn schon?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Theoretisch.',
+        speakerName: "Bruder",
+        text: "Seit 23:59 Uhr.",
+      },
+      {
+        speaker: 'player',
+        text: "Sehr hilfreich.",
       },
     ],
   },
@@ -531,12 +843,34 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Du hast hier ein eigenes Gasthaus?',
+        text: 'Ach, das hätte ich mir ja eigentlich denken können.',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Natürlich. Irgendjemand muss ja dafür sorgen, dass hier niemand verdurstet.',
+        text: 'Was denn?',
+      },
+      {
+        speaker: 'player',
+        text: 'Dass ausgerechnet du hier das Gasthaus betreibst.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Ja, irgendjemand muss ja dafür sorgen, dass hier niemand verdurstet.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und? Hast du auch Kristallweizen da?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Was ist denn das für eine Frage?!',
+      },
+      {
+        speaker: 'player',
+        text: '😂',
       },
       {
         speaker: 'player',
@@ -561,12 +895,16 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Du bist ja auch hier!',
+        text: 'Ach, du bist ja auch hier!',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Natürlich, irgendjemand muss doch schauen, dass ihr alle etwas Vernünftiges esst.',
+        text: 'Hallo, mein Schatz!',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Sie nimmt dich herzlich in den Arm.',
       },
       {
         speaker: 'npc',
@@ -575,12 +913,16 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'player',
-        text: 'Ich versuche gerade herauszufinden, warum hier die Zeit stillsteht.',
+        text: 'Ich versuche gerade herauszufinden, warum hier die Zeit stillsteht und wo Flo abgeblieben ist.',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Das kannst du auch mit vollem Magen machen.',
+        text: 'Ja, aber das kannst du doch auch mit vollem Magen machen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Da hast du natürlich auch wieder recht.',
       },
     ],
   },
@@ -592,29 +934,33 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'QUEEN! Endlich!',
+        text: 'QUEEEEEEN!',
       },
       {
         speaker: 'player',
-        text: 'Du bist auch hier?!',
+        text: 'Oh mein Gott, du bist auch hier?!',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Ihr fallt euch in die Arme.',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Ja! Und ich dachte schon, ich muss mich hier alleine über alle aufregen.',
+        text: 'Endlich! Ich dachte schon, ich muss mich hier alleine über alle aufregen.',
       },
       {
         speaker: 'player',
-        text: 'Was ist denn los?',
+        text: 'Was ist denn los? 😂',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Hast du fünf Minuten?',
+        text: 'Wo soll ich anfangen? Hast du fünf Minuten?',
       },
       {
         speaker: 'player',
-        text: 'Die Uhr steht still. Ich glaube, ich habe sogar ein bisschen mehr Zeit.',
+        text: 'Die Uhr steht still. Ich glaube, ich hab sogar ein bisschen mehr Zeit.',
       },
       {
         speaker: 'npc',
@@ -630,25 +976,25 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Mama, wo bin ich hier eigentlich gelandet?',
+        text: 'Mama, wo bin ich hier eigentlich? Und warum bist du hier?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'In Winterheim natürlich!',
+        text: 'Na, in Winterheim!',
       },
       {
         speaker: 'player',
-        text: 'Und wie bin ich hierhergekommen?',
+        text: 'Ja, das sagt mir jetzt richtig viel.',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Ach, das soll dir lieber jemand anderes erklären.',
+        text: 'Das muss dir jemand anderes erklären. Ich will dir doch die Überraschung nicht verderben.',
       },
       {
         speaker: 'player',
-        text: 'Das fängt ja gut an.',
+        text: 'Ihr seid doch alle verrückt.',
       },
     ],
   },
@@ -659,31 +1005,31 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Sag mal, warum steht die Uhr eigentlich still?',
+        text: 'Sag mal, warum steht die Uhr draußen eigentlich die ganze Zeit auf 23:59 Uhr?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Das ist eine ganz merkwürdige Geschichte.',
+        text: 'Ach Kind, das ist vielleicht eine Geschichte.',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Es gab plötzlich einen seltsamen Lichtblitz. Seitdem steht die Weihnachtsuhr still.',
+        text: 'Auf einmal gab es einen riesigen Lichtblitz und seitdem steht die Uhr still.',
       },
       {
         speaker: 'player',
-        text: 'Und niemand weiß, was passiert ist?',
+        text: 'Und keiner weiß, warum?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Dein Papa versucht schon, das herauszufinden.',
+        text: 'Dein Papa ist schon die ganze Zeit damit beschäftigt, das herauszufinden.',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Du kennst ihn ja. Der gibt keine Ruhe, bis er weiß, woran es liegt.',
+        text: 'Du kennst ihn ja. Der gibt keine Ruhe, bis er das Problem gefunden hat.',
       },
     ],
   },
@@ -694,31 +1040,35 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du eigentlich meinen Freund gesehen?',
+        text: 'Wo ist eigentlich Flo? Der hat mir geschrieben, dass wir uns gleich sehen.',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Er wollte noch etwas am Glockenturm erledigen.',
+        text: 'Der wollte noch irgendwas am Glockenturm erledigen.',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Aber seit diesem Lichtblitz habe ich ihn nicht mehr gesehen.',
+        text: 'Aber seit dem Lichtblitz hab ich ihn nicht mehr gesehen.',
       },
       {
         speaker: 'player',
-        text: 'Maaaaamaaaaaa! Warum sagst du mir das denn erst jetzt?',
+        text: 'Maaaaamaaaaaa! Und das sagst du mir erst jetzt?!',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Ach Schatz, ich wollte dich nicht gleich beunruhigen.',
+        text: 'Ich wollte dir doch nicht gleich Angst machen, Kind.',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Aber langsam mache ich mir wirklich Sorgen.',
+        text: 'Aber so langsam mach ich mir auch Sorgen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Na toll. Was hat er denn jetzt schon wieder angestellt?',
       },
     ],
   },
@@ -729,21 +1079,25 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du eigentlich ein Kristallweizen hier?',
+        text: 'Mama, steht da ernsthaft ein Kristallweizen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Ein Kristallweizen um diese Uhrzeit?',
+        text: 'Ja natürlich!',
       },
       {
         speaker: 'player',
-        text: 'Welche Uhrzeit denn? Es ist doch sowieso immer 23:59 Uhr.',
+        text: 'Es ist 23:59 Uhr!',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Ach, was soll\'s. Da hast du auch wieder recht.',
+        text: 'Es ist schon den ganzen Tag 23:59 Uhr.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ja gut, das ist auch wieder ein Argument.',
       },
     ],
   },
@@ -754,26 +1108,26 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Weißt du, von wem die Pfotenabdrücke am Eingang sind?',
+        text: "Mama, weißt du, von wem die ganzen Pfotenabdrücke da vorne sind?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Mama',
-        text: 'Ach, die? Das ist der Hund von seinen Eltern.',
+        speakerName: "Mama",
+        text: "Ach Kind, die sind von Sammy.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Mama',
-        text: 'Der kommt ständig vorbei, schüttelt den ganzen Schnee ab und stapft durchs Mehl, als gehöre die Bäckerei ihm.',
+        speakerName: "Mama",
+        text: "Der kommt hier ständig reingerannt und verteilt mir das ganze Mehl in der Bäckerei.",
       },
       {
         speaker: 'player',
-        text: 'Bist du dir sicher, dass er das war?',
+        text: "Bist du dir ganz sicher, dass er das war?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Mama',
-        text: 'Ganz sicher. Diese Pfoten würde ich überall wiedererkennen.',
+        speakerName: "Mama",
+        text: "Ja, natürlich! Den kleinen Chaoten kenn ich doch.",
       },
     ],
   },
@@ -784,21 +1138,21 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Kann man von hier aus direkt zum Holzweg gelangen?',
+        text: "Mama, kommt man von hier aus direkt zum Holzweg?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Mama',
-        text: 'Normalerweise schon. Aber seit dem starken Schneefall ist der Durchgang komplett versperrt.',
+        speakerName: "Mama",
+        text: "Normalerweise schon. Aber da liegt mittlerweile so viel Schnee, dass überhaupt keiner mehr durchkommt.",
       },
       {
         speaker: 'player',
-        text: 'Also kommt da wirklich niemand mehr durch?',
+        text: "Und wo laufen die Leute jetzt lang?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Mama',
-        text: 'Nein. Die Leute laufen inzwischen über die Postkreuzung – oder eben gar nicht.',
+        speakerName: "Mama",
+        text: "Die meisten laufen jetzt über die Postkreuzung. Ist zwar ein bisschen weiter, aber geht ja nicht anders.",
       },
     ],
   },
@@ -809,26 +1163,34 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Mama, hast du vielleicht ein Leckerli für den Hund?',
+        text: "Mamaaaa, hast du zufällig ein Leckerli für Sammy?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Mama',
-        text: 'Natürlich. Der kleine Dieb kennt den Weg zur Bäckerei besser als mancher Briefträger.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Mama',
-        text: 'Hier, nimm das.',
+        speakerName: "Mama",
+        text: "Ja, klar. Ich hab extra welche für ihn da.",
       },
       {
         speaker: 'player',
-        text: 'Danke, Mama!',
+        text: "Der hat sich wieder irgendwelche Sachen geklaut. Normalerweise klaut er ja nur meine Schuhe.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Mama',
-        text: 'Und sag ihm, er soll meine Socken in Ruhe lassen.',
+        speakerName: "Mama",
+        text: "Ach Kind, halt ihm einfach was zu essen hin. Du kennst ihn doch.",
+      },
+      {
+        speaker: 'narrator',
+        text: "Mama gibt dir ein Hundeleckerli.",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Mama",
+        text: "Hier, Tochti.",
+      },
+      {
+        speaker: 'player',
+        text: "Dankeschööön! ❤️",
       },
     ],
   },
@@ -839,39 +1201,62 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du eigentlich auch besondere Lieferungen für das Gasthaus vorbereitet?',
+        text: 'Mama, hast du eigentlich auch irgendwas für diese geheimen Treffen im Gasthaus vorbereitet?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Ach ja, die vielen Bestellungen. Irgendwann wusste ich gar nicht mehr, was wohin gehört.',
+        text: 'Ach Gott, ja! Wenn du wüsstest, was ich da alles gebacken hab.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Irgendwann wusste ich selber nicht mehr, was wohin gehört.',
       },
       {
         speaker: 'player',
-        text: 'Wie hast du da den Überblick behalten?',
+        text: 'Wie hast du denn da den Überblick behalten?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Wir haben jedem Ablageort ein eigenes Zeichen gegeben. So musste ich nur die entsprechenden Zeichen auf die Päckchen malen.',
+        text: 'Wir haben jedem Ablageort ein eigenes Zeichen gegeben. Dann musste ich nur noch die entsprechenden Zeichen auf die Päckchen malen.',
       },
       {
         speaker: 'player',
-        text: 'Hast du diese Zuordnung noch irgendwo?',
+        text: 'Hast du den Zettel mit den ganzen Zeichen zufällig noch?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Natürlich. Hier ist mein alter Lieferzettel. Den kannst du haben.',
+        text: 'Natürlich, mein Kind. Warte mal kurz.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Mama kramt zwischen ihren Rezepten herum.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Da ist er ja! Hier, den kannst du haben.',
       },
       {
         speaker: 'player',
-        text: 'Danke, Mama!',
+        text: 'Danke, Mama! ❤️',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Aber wenn du schon im Gasthaus bist, bring mir ein Stück Kuchen mit.',
+        text: 'Und wenn du schon unterwegs bist, kannst du mir aus dem Café ein Stück Kuchen mitbringen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Mama, du hast eine eigene Bäckerei.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Ja, aber dann muss ich ihn doch wieder selber backen!',
       },
     ],
   },
@@ -882,39 +1267,62 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ich habe gehört, dass du immer wieder besondere Lieferungen für das Gasthaus vorbereitet hast.',
+        text: 'Flos Mama hat mir erzählt, dass du immer wieder besondere Sachen ins Gasthaus geliefert hast.',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Ach ja, die vielen Bestellungen. Irgendwann wusste ich gar nicht mehr, was wohin gehört.',
+        text: 'Ach Gott, ja! Wenn du wüsstest, was ich da alles gebacken hab.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Irgendwann wusste ich selber nicht mehr, was wohin gehört.',
       },
       {
         speaker: 'player',
-        text: 'Wie hast du da den Überblick behalten?',
+        text: 'Wie hast du denn da den Überblick behalten?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Wir haben jedem Ablageort ein eigenes Zeichen gegeben. So musste ich nur die entsprechenden Zeichen auf die Päckchen malen.',
+        text: 'Wir haben jedem Ablageort ein eigenes Zeichen gegeben. Dann musste ich nur noch die entsprechenden Zeichen auf die Päckchen malen.',
       },
       {
         speaker: 'player',
-        text: 'Hast du diese Zuordnung noch irgendwo?',
+        text: 'Hast du den Zettel mit den ganzen Zeichen zufällig noch?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Natürlich. Hier ist mein alter Lieferzettel. Den kannst du haben.',
+        text: 'Natürlich, mein Kind. Warte mal kurz.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Mama kramt zwischen ihren Rezepten herum.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Da ist er ja! Hier, den kannst du haben.',
       },
       {
         speaker: 'player',
-        text: 'Danke, Mama!',
+        text: 'Danke, Mama! ❤️',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Aber wenn du schon im Gasthaus bist, bring mir ein Stück Kuchen mit.',
+        text: 'Und wenn du schon unterwegs bist, kannst du mir aus dem Café ein Stück Kuchen mitbringen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Mama, du hast eine eigene Bäckerei.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Ja, aber dann muss ich ihn doch wieder selber backen!',
       },
     ],
   },
@@ -925,26 +1333,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du schon herausgefunden, warum die Uhr stillsteht?',
+        text: "Hast du schon rausgefunden, warum die Uhr stehen geblieben ist?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Die Weihnachtsuhr steht fest bei 23:59 Uhr.',
+        speakerName: "Papa",
+        text: "Leider noch nicht. Die Uhr steht nach wie vor auf 23:59 Uhr.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Ich prüfe gerade den Diagnosemechanismus. Allerdings fehlt mir dafür genau ein Zahnrad.',
+        speakerName: "Papa",
+        text: "Ich hab hier einen Prüfmechanismus aufgebaut, mit dem ich das Uhrwerk überprüfen kann. Mir fehlt allerdings noch ein Zahnrad dafür.",
       },
       {
         speaker: 'player',
-        text: 'Und ohne das kannst du nichts machen?',
+        text: "Und ohne das kommst du nicht weiter?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Nichts, was ich vernünftig messen könnte. Und raten fangen wir hier gar nicht erst an.',
+        speakerName: "Papa",
+        text: "Nicht wirklich. Bevor ich da irgendwas auf Verdacht auseinanderbaue, will ich erst mal wissen, wo das Problem liegt.",
+      },
+      {
+        speaker: 'player',
+        text: "Okay, dann schauen wir mal, wo wir dein Zahnrad herbekommen.",
       },
     ],
   },
@@ -955,31 +1367,40 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was für ein Zahnrad brauchst du denn?',
+        text: "Was für ein Zahnrad brauchst du denn?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Ich habe mehrere bestellt, weil ich das Übersetzungsverhältnis erst ausrechnen musste.',
+        speakerName: "Papa",
+        text: "Ich hab mehrere bestellt, weil ich das Übersetzungsverhältnis noch ausrechnen musste.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Die richtige Bestellung müsste irgendwo im Archiv sein.',
+        speakerName: "Papa",
+        text: "Die richtige Bestellung müsste in dem Ordner dort sein.",
       },
       {
         speaker: 'player',
-        text: 'Du weißt nicht, welche von deinen Bestellungen die richtige ist?',
+        text: "Du hast die Bestellungen natürlich alle ausgedruckt, oder?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Deshalb habe ich ja alles dokumentiert. Bauplan, Notizbuch und Materialproben liegen bereit.',
+        speakerName: "Papa",
+        text: "Ja, selbstverständlich!",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Schau doch mal, ob du die passende Bestellung findest.',
+        speakerName: "Papa",
+        text: "Den Bauplan, mein Notizbuch und die Materialproben hab ich dir auch schon hingelegt.",
+      },
+      {
+        speaker: 'player',
+        text: "Dann hab ich ja wieder was zu tun.",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Papa",
+        text: "Schau mal, ob du die richtige Bestellung findest.",
       },
     ],
   },
@@ -990,26 +1411,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Wo finden wir jetzt das Zahnrad?',
+        text: "So, jetzt wissen wir, welches Zahnrad du brauchst. Wo kriegen wir das her?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Das Paket zu W-17 sollte im Postamt angekommen sein.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Falls in der Abholliste etwas fehlt, frag deine Schwester.',
+        speakerName: "Papa",
+        text: "Das Paket mit der Nummer W-17 müsste schon längst im Postamt angekommen sein.",
       },
       {
         speaker: 'player',
-        text: 'Meinst du, die weiß das noch?',
+        text: "Und wer arbeitet da? Bestimmt auch jemand, den ich kenne, oder?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Die merkt sich doch sonst auch alles. Außer Empfängernamen offenbar.',
+        speakerName: "Papa",
+        text: "Deine Schwester. Die kann dir bestimmt weiterhelfen.",
+      },
+      {
+        speaker: 'player',
+        text: "Langsam wundert mich hier gar nichts mehr.",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Papa",
+        text: "Frag sie einfach nach der Bestellung W-17.",
       },
     ],
   },
@@ -1020,26 +1445,25 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Der Meisterdetektiv hat dein Paket abgeholt.',
+        text: "Du, dein Paket wurde schon abgeholt. Vom selbsternannten Meisterdetektiv.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Dann solltest du als Nächstes mit ihm sprechen.',
+        speakerName: "Papa",
+        text: "Ach, der Meisterdetektiv wieder.",
       },
       {
         speaker: 'player',
-        text: 'Na, das kann ja was werden.',
+        text: "Ich glaub, ich weiß schon, wer das ist.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Bring ein bisschen Ordnung in den Fall.',
+        speakerName: "Papa",
+        text: "Dann schau mal bei ihm vorbei. Vielleicht hat er das Paket ja noch.",
       },
       {
-        speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Und bitte keine Fingerabdrücke auf meinen Plänen.',
+        speaker: 'player',
+        text: "Na, da bin ich mal gespannt.",
       },
     ],
   },
@@ -1050,30 +1474,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du sonst irgendetwas Ungewöhnliches bemerkt?',
+        text: "Ist dir sonst noch irgendwas Komisches aufgefallen?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Abgesehen davon, dass die Zeit draußen stehen bleibt und ich trotzdem alles dreifach ausdrucke?',
+        speakerName: "Papa",
+        text: "Außer, dass die Uhr stehen geblieben ist? Eigentlich nicht.",
       },
       {
         speaker: 'player',
-        text: 'Warum druckst du eigentlich immer alles dreimal aus?',
+        text: "Sag mal, warum liegen hier eigentlich alle Unterlagen dreimal?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Falls mit den anderen beiden Exemplaren etwas passiert.',
+        speakerName: "Papa",
+        text: "Na, falls mal was verloren geht.",
       },
       {
         speaker: 'player',
-        text: 'Natürlich.',
+        text: "Und dafür brauchst du drei Exemplare?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Papa',
-        text: 'Aber sonst? Nein. Chaos gehört nicht in meine Werkstatt.',
+        speakerName: "Papa",
+        text: "Sicher ist sicher!",
       },
     ],
   },
@@ -1084,30 +1508,43 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du für die geheimen Treffen etwas im Gasthaus umgebaut?',
+        text: 'Papa, hast du zufällig irgendwas im Gasthaus umgebaut?',
       },
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Ein paar Kleinigkeiten. Nichts Besonderes.',
+        text: 'Ach, nur ein paar Kleinigkeiten.',
       },
       {
         speaker: 'player',
-        text: 'Was heißt denn ein paar Kleinigkeiten?',
+        text: 'Was heißt denn bei dir ein paar Kleinigkeiten?',
       },
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Ach, du kennst mich doch. Wenn ich schon etwas mache, dann mache ich es richtig.',
+        text: 'Naja, schon ein bisschen was.',
       },
       {
         speaker: 'player',
-        text: 'Hast du noch einen Bauplan davon?',
+        text: 'Also wahrscheinlich das halbe Gasthaus. 😂',
       },
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Natürlich. Ohne vernünftigen Plan fange ich doch gar nicht erst an.',
+        text: 'Ach, du kennst mich doch. Wenn ich schon was mach, dann mach ich\'s richtig.',
+      },
+      {
+        speaker: 'player',
+        text: 'Hast du davon noch irgendwo einen Bauplan?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Natürlich. Ohne vernünftigen Plan fang ich doch gar nicht erst an.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Papa holt einen sorgfältig zusammengefalteten Bauplan hervor.',
       },
       {
         speaker: 'npc',
@@ -1121,7 +1558,11 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Aber wehe, der kommt nicht wieder ordentlich zurück.',
+        text: 'Aber bring mir den wieder ordentlich zurück, gell?',
+      },
+      {
+        speaker: 'player',
+        text: 'Jaaa, Papa.',
       },
     ],
   },
@@ -1132,30 +1573,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Und wie läuft\'s so im Postamt?',
+        text: "Und, wie läuft's so bei dir?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Katastrophe.',
+        speakerName: "Schwester",
+        text: "Katastrophe. Ich hab hier so viel zu tun.",
       },
       {
         speaker: 'player',
-        text: 'Was ist passiert?',
+        text: "Deswegen kommst du wahrscheinlich auch nicht mehr mit ins Fitness.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Ach, eigentlich nichts. Hier kommt an, was Winterheim bestellt, und manchmal auch, was niemand erwartet.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Abholen, sortieren, lächeln. In dieser Reihenfolge.',
+        speakerName: "Schwester",
+        text: "Ich geh bald wieder regelmäßig!",
       },
       {
         speaker: 'player',
-        text: 'Das Lächeln klappt ja schon mal hervorragend.',
+        text: "Ja, das kenn ich schon.",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Schwester",
+        text: "Jetzt lass mich doch!",
       },
     ],
   },
@@ -1166,26 +1607,34 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ich suche ein Paket mit der Nummer W-17.',
+        text: "Ich brauch ein Paket für Papa. Das hat die Nummer W-17.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'W-17 … das klingelt.',
+        speakerName: "Schwester",
+        text: "Warte mal, ich schau kurz nach.",
+      },
+      {
+        speaker: 'narrator',
+        text: "Deine Schwester blättert durch die Abholliste.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Die Nummer steht in der Abholliste, aber der Name fehlt.',
+        speakerName: "Schwester",
+        text: "Also abgeholt wurde es schon. Aber hier steht nicht, von wem.",
       },
       {
         speaker: 'player',
-        text: 'Wie kann der denn fehlen?',
+        text: "Ja super, da läuft's ja richtig bei dir.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Die Leute unterschreiben und verschwinden einfach. Als hätte ich hier nichts Besseres zu tun.',
+        speakerName: "Schwester",
+        text: "Du kannst dich gerne selber hier hinstellen und den ganzen Tag Pakete verteilen.",
+      },
+      {
+        speaker: 'player',
+        text: "Nee, lass mal lieber.",
       },
     ],
   },
@@ -1196,36 +1645,40 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Weißt du noch, wer die Pakete abgeholt hat?',
+        text: "Kannst du dich noch erinnern, wer alles Pakete abgeholt hat?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Nicht mehr alle. Aber an einen Teil der Reihenfolge erinnere ich mich.',
+        speakerName: "Schwester",
+        text: "Nicht mehr an alle, aber ein paar Sachen weiß ich noch.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Mama war unmittelbar vor unserem Bruder da.',
+        speakerName: "Schwester",
+        text: "Mama war direkt vor unserem Bruder da. Das weiß ich noch ganz sicher.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Und zwischen dem Wirt und meinem Meisterdetektiv waren genau zwei andere Personen dran. Der Wirt war vor ihm da.',
+        speakerName: "Schwester",
+        text: "Und zwischen dem Wirt und meinem Meisterdetektiv waren genau zwei andere Personen dran. Der Wirt war zuerst da.",
       },
       {
         speaker: 'player',
-        text: 'Haben denn alle ihre eigenen Pakete abgeholt?',
+        text: "Haben alle ihre eigenen Pakete abgeholt?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Nein. Manche haben auch Pakete für andere mitgenommen.',
+        speakerName: "Schwester",
+        text: "Nee, manche haben auch Pakete für andere mitgenommen. Du musst also schauen, wer tatsächlich hier war und nicht, an wen das Paket adressiert war.",
+      },
+      {
+        speaker: 'player',
+        text: "Na toll, Patrinkia. Dann darf ich jetzt deine Arbeit machen.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Du musst herausfinden, wer tatsächlich hier war. Nicht, für wen die Pakete bestimmt waren.',
+        speakerName: "Schwester",
+        text: "Danke! Hab dich lieb! ❤️",
       },
     ],
   },
@@ -1236,21 +1689,21 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ist dir in letzter Zeit irgendetwas Merkwürdiges aufgefallen?',
+        text: "Ist dir hier irgendwas Komisches aufgefallen?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'Die Uhr steht still, die Leute holen Pakete ab, als wäre nichts, und irgendwer reißt Briefe mitten durch.',
+        speakerName: "Schwester",
+        text: "Außer, dass die Uhr nicht mehr weiterläuft? Irgendjemand hat hier einen Brief zerrissen. Ansonsten eigentlich nichts.",
       },
       {
         speaker: 'player',
-        text: 'Also ein ganz normaler Arbeitstag?',
+        text: "Und Flo hast du auch nicht gesehen?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Schwester',
-        text: 'In Winterheim offensichtlich schon.',
+        speakerName: "Schwester",
+        text: "Nee, leider nicht.",
       },
     ],
   },
@@ -1261,26 +1714,44 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was weißt du noch über eure geheimen Treffen?',
+        text: 'Also ihr habt euch wirklich alle heimlich im Gasthaus getroffen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Wir haben uns heimlich im Gasthaus getroffen.',
+        text: 'Jaaa.',
       },
       {
         speaker: 'player',
-        text: 'Und worum ging es dabei?',
+        text: 'Und du warst auch dabei?',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Mehr kann ich dir noch nicht erzählen.',
+        text: 'Ja, natürlich!',
+      },
+      {
+        speaker: 'player',
+        text: 'Von Anfang an?',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Aber mein Meisterdetektiv hat einen Teil der zerrissenen Nachricht mitgenommen. Vielleicht hilft sie dir weiter.',
+        text: '…',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Das tut jetzt überhaupt nichts zur Sache!',
+      },
+      {
+        speaker: 'player',
+        text: 'Dachte ich mir. 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Frag lieber meinen Meisterdetektiv nach der Nachricht, bevor ich hier noch mehr ausplaudere.',
       },
     ],
   },
@@ -1291,35 +1762,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Wie läuft\'s denn mit deiner Detektei?',
+        text: "Und, wie läuft's so mit deiner Detektei?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Meisterdetektei, bitte.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Frisch gegründet, bereits legendär.',
+        speakerName: "Meisterdetektiv",
+        text: "MEISTERdetektei. Und hervorragend!",
       },
       {
         speaker: 'player',
-        text: 'Hast du überhaupt schon einen Fall gelöst?',
+        text: "Wie viele Fälle hast du denn schon gelöst?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Hier entstehen Theorien, Fäden und gelegentlich echte Hinweise. In dieser Reihenfolge.',
+        speakerName: "Meisterdetektiv",
+        text: "Darf ich dir aus Datenschutzgründen leider nicht sagen.",
       },
       {
         speaker: 'player',
-        text: 'Das war keine Antwort.',
+        text: "Also keinen?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Das war eine ausgezeichnete Antwort.',
+        speakerName: "Meisterdetektiv",
+        text: "Das hab ich nicht gesagt!",
       },
     ],
   },
@@ -1330,26 +1796,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Woran arbeitest du gerade?',
+        text: "Woran arbeitest du denn gerade?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'An mehreren Fällen gleichzeitig.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Manche sind geheim, manche dramatisch, manche … noch nicht ganz erfunden.',
+        speakerName: "Meisterdetektiv",
+        text: "Ich hab gerade mehrere sehr wichtige Fälle gleichzeitig.",
       },
       {
         speaker: 'player',
-        text: 'Also hast du gerade nichts zu tun?',
+        text: "Deswegen gehst du wahrscheinlich auch nicht ins Fitness, oder?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Ich habe alles unter Kontrolle.',
+        speakerName: "Meisterdetektiv",
+        text: "Ich geh doch ins Fitness!",
+      },
+      {
+        speaker: 'player',
+        text: "Wann warst du denn das letzte Mal?",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Meisterdetektiv",
+        text: "Darum geht's hier doch überhaupt nicht!",
       },
     ],
   },
@@ -1360,45 +1830,53 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Du hast doch das Paket W-17 abgeholt, oder?',
+        text: "Du hast doch das Paket W-17 für Papa abgeholt, oder?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Ja! Ich habe es für Papa abgeholt.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Ich habe es kurz auf einer Bank am Dorfplatz abgestellt. Als ich zurückkam, war es weg!',
+        speakerName: "Meisterdetektiv",
+        text: "Ja, aber wir haben da ein kleines Problem.",
       },
       {
         speaker: 'player',
-        text: 'Warum lässt du ein Paket einfach auf einer Bank stehen?',
+        text: "Was hast du gemacht?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Das ist jetzt nicht der entscheidende Punkt.',
+        speakerName: "Meisterdetektiv",
+        text: "ICH hab gar nichts gemacht!",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Das muss eine organisierte Bande gewesen sein.',
+        speakerName: "Meisterdetektiv",
+        text: "Ich hab das Paket kurz auf einer Bank am Dorfplatz abgestellt. Als ich wiederkam, war es weg.",
       },
       {
         speaker: 'player',
-        text: 'Hast du denn irgendjemanden gesehen?',
+        text: "Du bist echt ein hervorragender Meisterdetektiv.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Dein Bruder war irgendwo in der Nähe.',
+        speakerName: "Meisterdetektiv",
+        text: "Ich bin mir ziemlich sicher, dass da eine organisierte Diebesbande dahintersteckt.",
+      },
+      {
+        speaker: 'player',
+        text: "Eine ganze Diebesbande? Wegen einem Paket?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Meisterdetektiv',
-        text: 'Verdächtig? Möglicherweise. Zufall? Niemals.',
+        speakerName: "Meisterdetektiv",
+        text: "Unterschätz die nicht! Deinen Bruder hab ich übrigens auch in der Nähe gesehen.",
+      },
+      {
+        speaker: 'player',
+        text: "Na gut. Dann muss ich wohl mal selber ermitteln.",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Meisterdetektiv",
+        text: "Aber unter meiner Aufsicht!",
       },
     ],
   },
@@ -1439,26 +1917,38 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Wie läuft das Training?',
+        text: "Was trainierst du heute?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Hier riecht es nach Eisen, Handtüchern und guten Absichten.',
+        speakerName: "Bruder",
+        text: "Eigentlich Beine.",
       },
       {
         speaker: 'player',
-        text: 'Hältst du dich auch an deinen Trainingsplan?',
+        text: "Und uneigentlich?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Natürlich. Der Trainingsplan lügt nie.',
+        speakerName: "Bruder",
+        text: "Brust und Bizeps.",
+      },
+      {
+        speaker: 'narrator',
+        text: "Plötzlich hörst du ein verdächtiges Geräusch.",
+      },
+      {
+        speaker: 'player',
+        text: "Hast du gerade gefurzt?!",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Außer beim Punkt Cardio.',
+        speakerName: "Bruder",
+        text: "Das war die Hantelbank.",
+      },
+      {
+        speaker: 'player',
+        text: "Ja, natürlich.",
       },
     ],
   },
@@ -1469,26 +1959,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ist dir hier irgendetwas Ungewöhnliches aufgefallen?',
+        text: "Ist dir hier irgendwas Komisches aufgefallen?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Ungewöhnlich ist hier relativ.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Die Uhr steht, draußen schneit es seit gefühlt immer und irgendwer lässt schmutzige Schuhe auf der Bank liegen.',
+        speakerName: "Bruder",
+        text: "Ja. Ich hab heute noch gar nichts gegessen.",
       },
       {
         speaker: 'player',
-        text: 'Wessen Schuhe?',
+        text: "Ich mein das ernst!",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Könnten meine sein.',
+        speakerName: "Bruder",
+        text: "Ich auch.",
+      },
+      {
+        speaker: 'player',
+        text: "Und wessen dreckige Schuhe liegen da auf der Bank?",
+      },
+      {
+        speaker: 'npc',
+        speakerName: "Bruder",
+        text: "Oh, die sind von mir.",
       },
     ],
   },
@@ -1499,35 +1993,26 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du am Dorfplatz etwas Interessantes gesehen?',
+        text: "Hast du vorhin am Dorfplatz irgendwas Interessantes gesehen?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Da war ein Hund. Der hatte ein auffälliges rot-weiß gestreiftes Band im Maul.',
+        speakerName: "Bruder",
+        text: "Ja, da ist ein Hund rumgerannt. Der hatte so ein rot-weiß gestreiftes Band im Maul.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Vorher war der Meisterdetektiv mit einem Paket unterwegs.',
+        speakerName: "Bruder",
+        text: "Und vorher hab ich den Meisterdetektiv mit einem Paket gesehen.",
       },
       {
         speaker: 'player',
-        text: 'Hast du sonst noch etwas gesehen?',
+        text: "Hast du sonst noch was gesehen?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Nein. Ich war beschäftigt.',
-      },
-      {
-        speaker: 'player',
-        text: 'Womit?',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Mit Atmung.',
+        speakerName: "Bruder",
+        text: "Nee, ich musste weiter. Hatte heute schon viel zu lange Satzpause.",
       },
     ],
   },
@@ -1538,26 +2023,26 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ist der Hund auch hier am Fitnessstudio vorbeigekommen?',
+        text: "Ist der Hund auch hier am Fitnessstudio vorbeigekommen?",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Ja. Da hatte er das lange rot-weiße Band noch im Maul.',
+        speakerName: "Bruder",
+        text: "Ja, der hatte das lange rot-weiß gestreifte Band immer noch im Maul.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Sah aus wie eine Siegespose.',
+        speakerName: "Bruder",
+        text: "Der macht auf jeden Fall mehr Cardio als ich.",
       },
       {
         speaker: 'player',
-        text: 'Eine Siegespose?',
+        text: "Das ist wahrscheinlich auch nicht besonders schwierig.",
       },
       {
         speaker: 'npc',
-        speakerName: 'Bruder',
-        text: 'Sehr sportlich. Sehr chaotisch.',
+        speakerName: "Bruder",
+        text: "Cardio ist schlecht für den Muskelaufbau.",
       },
     ],
   },
@@ -1568,26 +2053,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Wie bist du denn auf den Namen gekommen?',
+        text: 'Wie bist du eigentlich auf den Namen gekommen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Gasthaus zum letzten Schluck.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Wirt',
-        text: 'Klingt doch gemütlich, oder?',
+        text: 'Gasthaus zum letzten Schluck. Klingt doch gut, oder?',
       },
       {
         speaker: 'player',
-        text: 'Bei dir bleibt es doch sowieso nie beim letzten Schluck.',
+        text: 'Bei euch bleibt es doch sowieso nie beim letzten Schluck.',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Deshalb funktioniert das Geschäftsmodell ja so gut.',
+        text: 'Was heißt denn hier bei uns? Dein Papa ist da auch nicht besser.',
+      },
+      {
+        speaker: 'player',
+        text: 'Das hab ich ja auch nie behauptet. 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Siehst du. Und genau deshalb läuft der Laden so gut.',
       },
     ],
   },
@@ -1598,26 +2087,44 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was kochst du denn Schönes?',
+        text: 'Was kochst du denn heute Schönes?',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Ach, ein bisschen von allem. Hauptsache, niemand geht hier hungrig raus.',
+        text: 'Weiß ich noch gar nicht. Auf was hättest du denn Lust?',
       },
       {
         speaker: 'player',
-        text: 'Du weißt schon, dass du nicht das ganze Dorf bekochen musst?',
+        text: 'Ach, mir ist das eigentlich egal. Mir schmeckt doch sowieso alles, was du kochst.',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Natürlich weiß ich das.',
+        text: 'Ach, das ist aber lieb von dir.',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Aber jetzt habe ich schon angefangen.',
+        text: 'Wobei ich heute ehrlich gesagt gar keine Lust hab zu kochen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Dann bestellen wir halt was. 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Genau das hab ich mir auch schon überlegt!',
+      },
+      {
+        speaker: 'player',
+        text: 'Fast wie sonntags daheim.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Ja, jetzt fehlt nur noch der Flo.',
       },
     ],
   },
@@ -1628,44 +2135,57 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Stimmt es, dass ihr euch hier heimlich getroffen habt?',
+        text: 'Sag mal, stimmt es, dass ihr euch hier heimlich getroffen habt?',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Heimlich? Wir haben uns ganz normal getroffen.',
+        text: 'Heimlich? Wir haben halt ab und zu zusammen ein Bierchen getrunken.',
       },
       {
         speaker: 'player',
-        text: 'Und warum weiß ich dann nichts davon?',
+        text: 'Das macht ihr daheim auch. Dafür müsst ihr euch doch nicht heimlich treffen.',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Gut, vielleicht war es ein kleines bisschen heimlich.',
+        text: 'Hm. Da ist was dran.',
       },
       {
         speaker: 'player',
-        text: 'Was habt ihr denn gemacht?',
+        text: 'Also?',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Wir haben hier einiges vorbereitet. Dein Papa hat sogar extra etwas umgebaut.',
+        text: 'Ja gut, wir haben hier ein bisschen was vorbereitet. Dein Papa hat sogar extra was umgebaut.',
       },
       {
         speaker: 'player',
-        text: 'Was hat er denn umgebaut?',
+        text: 'Mein Papa hat hier was umgebaut?!',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Frag ihn am besten selbst. Der hat bestimmt noch irgendwo einen Bauplan.',
+        text: 'Ja, frag ihn doch mal. Der hat bestimmt noch irgendwo einen Bauplan rumliegen.',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
         text: 'Oder drei.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und du willst mir nicht verraten, was ihr da vorbereitet habt?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Ich könnte dir noch ein Bier anbieten.',
+      },
+      {
+        speaker: 'player',
+        text: 'War ja klar. 😂',
       },
     ],
   },
@@ -1676,31 +2196,45 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du von hier aus etwas von dem Lichtblitz mitbekommen?',
+        text: 'Hast du eigentlich irgendwas von dem Lichtblitz mitbekommen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Und wie! Plötzlich war draußen alles hell.',
+        text: 'Und wie! Auf einmal war draußen alles taghell.',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Danach habe ich auf die Uhr geschaut. 23:59 Uhr.',
+        text: 'Ich hab dann auf die Uhr geschaut. 23:59 Uhr.',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Und irgendwann habe ich mich gewundert, warum es immer noch nicht Mitternacht war.',
+        text: 'Hab mir gedacht, komm, eins geht noch vor Mitternacht.',
       },
       {
         speaker: 'player',
-        text: 'Weißt du, was passiert ist?',
+        text: 'Lass mich raten. Es ist immer noch nicht Mitternacht geworden?',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Leider nein. Ich war hier im Gasthaus.',
+        text: 'Genau. Langsam wird mir die Sache auch ein bisschen unheimlich.',
+      },
+      {
+        speaker: 'player',
+        text: 'Weißt du, was da passiert ist? Oder wo Flo sein könnte?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Leider nicht. Ich war die ganze Zeit hier im Gasthaus.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Aber wir finden ihn schon wieder.',
       },
     ],
   },
@@ -1711,26 +2245,52 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ist dir seit dem Lichtblitz noch irgendetwas Merkwürdiges aufgefallen?',
+        text: 'Ist dir seit dem Lichtblitz sonst noch irgendwas Merkwürdiges aufgefallen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Ach, gut, dass du fragst. Da lag nach dem Lichtblitz plötzlich etwas auf dem Boden.',
+        text: 'Ach, gut, dass du fragst. Schau mal, was ich hier gefunden hab.',
       },
       {
-        speaker: 'npc',
-        speakerName: 'Wirt',
-        text: 'Ich dachte erst, da hat jemand wieder sein Glas stehen lassen. Aber dafür ist das hier ein bisschen klein.',
+        speaker: 'narrator',
+        text: 'Er holt zwei kleine Weizengläser hervor, die auf einem gemeinsamen Holzsockel befestigt sind.',
       },
       {
         speaker: 'player',
-        text: 'Zeig mal her.',
+        text: 'Oh Gott, sind die süß!',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Hier, kannst du behalten. Für einen vernünftigen Schluck sind die sowieso zu klein.',
+        text: 'Die lagen nach dem ganzen Theater plötzlich hier auf dem Boden.',
+      },
+      {
+        speaker: 'player',
+        text: 'Die erinnern mich irgendwie an unsere gemeinsamen Abende daheim.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Ja, die sind schon immer schön, wenn wir alle zusammensitzen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Hier, kannst du behalten.',
+      },
+      {
+        speaker: 'player',
+        text: 'Wirklich?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Ja, für einen vernünftigen Schluck sind die sowieso zu klein.',
+      },
+      {
+        speaker: 'player',
+        text: '😂 Danke!',
       },
     ],
   },
@@ -1741,21 +2301,39 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Du weißt doch bestimmt auch etwas über diese geheimen Treffen.',
+        text: 'Du weißt doch bestimmt auch was über diese geheimen Treffen, oder?',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Ach, Schatz. Das sollte eigentlich alles ganz anders laufen.',
+        text: 'Ach, Schatz … Das sollte eigentlich alles ganz anders laufen.',
       },
       {
         speaker: 'player',
-        text: 'Was sollte anders laufen?',
+        text: 'Was sollte denn anders laufen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Ich würde dir wirklich gerne alles erklären. Aber erst einmal müssen wir herausfinden, was schiefgelaufen ist.',
+        text: 'Ich würde dir das so gerne alles erzählen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Aber ich glaube, Flo wäre ganz schön enttäuscht, wenn ich dir jetzt schon alles verraten würde.',
+      },
+      {
+        speaker: 'player',
+        text: 'Also steckt Flo da auch mit drin?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Jetzt hab ich schon wieder zu viel gesagt.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ihr macht mich noch wahnsinnig. 😂',
       },
       {
         speaker: 'npc',
@@ -1769,7 +2347,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Es gab immer wieder besondere Lieferungen aus der Bäckerei.',
+        text: 'Wir haben immer wieder besondere Lieferungen aus der Bäckerei bekommen.',
       },
       {
         speaker: 'npc',
@@ -1785,31 +2363,57 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Wo warst du, als dieser Lichtblitz aufgetaucht ist?',
+        text: 'Sag mal, hast du Flo noch gesehen, bevor dieser Lichtblitz kam?',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Hier in der Küche. Ich war gerade am Kochen.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Köchin',
-        text: 'Dein Freund hatte vorher noch gesagt, dass er etwas erledigen muss.',
+        text: 'Ja, er war vorher noch kurz bei mir in der Küche.',
       },
       {
         speaker: 'player',
-        text: 'Hat er gesagt, was?',
+        text: 'Hat er irgendwas gesagt?',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Nein. Er wollte eigentlich gleich wiederkommen.',
+        text: 'Er meinte, er müsste noch kurz was erledigen und wäre gleich wieder da.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und seitdem hast du ihn nicht mehr gesehen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Mach dir nicht zu viele Sorgen. Wir finden schon heraus, was passiert ist.',
+        text: 'Nein, leider nicht.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ich mach mir langsam echt Sorgen um ihn.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Ich weiß, mein Schatz. Ich mir doch auch.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Sie nimmt dich noch einmal in den Arm.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Aber du kennst doch unseren Flo. Wenn der sich mal was in den Kopf gesetzt hat …',
+      },
+      {
+        speaker: 'player',
+        text: 'Dann zieht er das auch durch.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Genau. Und wir finden ihn schon wieder.',
       },
     ],
   },
@@ -1820,12 +2424,12 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was hast du denn da für Kräuter?',
+        text: 'Was hast du denn da alles für Kräuter rumstehen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Ein bisschen Winterminze, Sternenbasilikum und Schneerosenkraut.',
+        text: 'Ach, ein bisschen Winterminze, Sternenbasilikum und Schneerosenkraut.',
       },
       {
         speaker: 'player',
@@ -1834,11 +2438,38 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'Damit kann man einen wunderbaren magischen Trank machen.',
+        text: 'Ja, damit kann man einen ganz wunderbaren magischen Trank machen.',
       },
       {
         speaker: 'player',
-        text: 'Und was bewirkt der?',
+        text: 'Ist das jetzt die Winterheimer Version von deinen Globuli? 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Ach, hör mir bloß auf. Du klingst ja schon wie der Flo!',
+      },
+      {
+        speaker: 'player',
+        text: 'Hokuspokus!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Genau das meine ich!',
+      },
+      {
+        speaker: 'player',
+        text: '😂😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Aber wenn dir irgendwas fehlt, sagst du mir Bescheid, gell? Ich hab für alles was da.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und was kann jetzt dieser magische Trank?',
       },
       {
         speaker: 'npc',
@@ -1856,7 +2487,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'player',
-        text: 'Den nehme ich.',
+        text: 'Davon nehm ich gleich zwei.',
       },
     ],
   },
@@ -1867,12 +2498,12 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Seit wann hast du denn ein eigenes Café?',
+        text: 'Seit wann hast du denn bitte ein eigenes Café?',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Queen, irgendwo muss man doch in Ruhe Kaffee trinken und lästern können.',
+        text: 'Queen, irgendwo müssen wir doch in Ruhe Kaffee trinken und lästern können.',
       },
       {
         speaker: 'player',
@@ -1881,11 +2512,25 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Du weißt doch, wie viel wir zu besprechen haben.',
+        text: 'Du weißt doch, wie viel wir immer zu besprechen haben.',
       },
       {
         speaker: 'player',
-        text: 'Okay, berechtigter Punkt.',
+        text: 'Ja gut, stimmt eigentlich. 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Außerdem krieg ich hier alles mit, was im Dorf passiert.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ach, deswegen das Café.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Das ist natürlich ein rein zufälliger Nebeneffekt.',
       },
     ],
   },
@@ -1896,35 +2541,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du eine Ahnung, was hier eigentlich los ist?',
+        text: 'Sag mal, hast du irgendeine Ahnung, was hier eigentlich los ist?',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Keine Ahnung, aber ich sag dir eins: Irgendwas stimmt hier nicht.',
+        text: 'Keine Ahnung, aber ich sag dir eins. Die verhalten sich hier alle SO komisch.',
       },
       {
         speaker: 'player',
-        text: 'Das mit der Uhr ist mir auch schon aufgefallen.',
+        text: 'DANKE! Endlich sagt\'s mal jemand!',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Ich meine nicht nur die Uhr. Alle benehmen sich total komisch.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Beste Freundin',
-        text: 'Und sobald ich irgendwo auftauche, wechseln sie das Thema.',
+        text: 'Sobald ich irgendwo auftauche, hören die auf zu reden oder wechseln das Thema.',
       },
       {
         speaker: 'player',
-        text: 'Vielleicht wollen sie einfach nicht, dass du alles weitererzählst.',
+        text: 'Vielleicht haben sie Angst, dass du alles weitererzählst.',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Frechheit. Ich erzähle doch nicht alles weiter.',
+        text: 'Frechheit! Ich erzähl doch nicht alles weiter.',
       },
       {
         speaker: 'player',
@@ -1935,6 +2575,15 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
         speakerName: 'Beste Freundin',
         text: 'Nur dir.',
       },
+      {
+        speaker: 'player',
+        text: '😂😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Aber mal im Ernst. Irgendwas verheimlichen die uns.',
+      },
     ],
   },
   'topic-best-friend-secret-meetings': {
@@ -1944,7 +2593,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du irgendetwas von diesen geheimen Treffen im Gasthaus mitbekommen?',
+        text: 'Hast du eigentlich irgendwas von diesen geheimen Treffen im Gasthaus mitbekommen?',
       },
       {
         speaker: 'npc',
@@ -1954,11 +2603,21 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Deine Schwester verschickt ständig irgendwelche geheimen Nachrichten. Dein Papa schleppt Baupläne durch die Gegend. Und dann verschwinden die alle regelmäßig im Gasthaus.',
+        text: 'Ich wollte dir das sowieso noch erzählen!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Deine Schwester verschickt ständig irgendwelche geheimen Nachrichten. Dein Papa rennt mit Bauplänen durch die Gegend.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Und dann verschwinden die alle regelmäßig in diesem Gasthaus.',
       },
       {
         speaker: 'player',
-        text: 'Vielleicht trinken die einfach zusammen?',
+        text: 'Vielleicht trinken die einfach zusammen ein paar Bier?',
       },
       {
         speaker: 'npc',
@@ -1966,32 +2625,45 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
         text: 'Queen, so viel können selbst die nicht trinken.',
       },
       {
-        speaker: 'npc',
-        speakerName: 'Beste Freundin',
-        text: 'Ich war neulich dort und habe gesehen, wie der Wirt an der Seitenwand von diesem großen Bücherregal herumgefummelt hat.',
+        speaker: 'player',
+        text: 'Da wär ich mir jetzt nicht so sicher. 😂',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Er hat so eine kleine Messingverzierung gedreht. Plötzlich ließ sich ein Teil der Seitenwand aufklappen.',
+        text: 'Pass auf, jetzt kommt\'s aber!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Ich war neulich dort und hab gesehen, wie Flos Papa an der Seitenwand von diesem großen Bücherregal rumgefummelt hat.',
       },
       {
         speaker: 'player',
-        text: 'Was war dahinter?',
+        text: 'Am Bücherregal?',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Irgendein merkwürdiger Mechanismus. Er hat es sofort wieder zugemacht, als er mich gesehen hat.',
+        text: 'Ja! Da ist so eine kleine Messingverzierung. Die hat er gedreht und plötzlich konnte man einen Teil der Seitenwand aufklappen.',
       },
       {
         speaker: 'player',
-        text: 'Das muss ich mir anschauen.',
+        text: 'Hä?! Und was war dahinter?',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Und danach erzählst du mir ALLES!',
+        text: 'Irgendein merkwürdiger Mechanismus. Er hat das Ding sofort wieder zugemacht, als er mich gesehen hat.',
+      },
+      {
+        speaker: 'player',
+        text: 'Okay, das muss ich mir genauer anschauen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Und danach kommst du direkt zu mir und erzählst mir ALLES!',
       },
     ],
   },
@@ -2002,35 +2674,57 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Hast du eigentlich meinen Freund irgendwo gesehen?',
+        text: 'Hast du eigentlich Flo irgendwo gesehen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Heute leider noch nicht.',
+        text: 'Heute leider noch nicht. Was hat er denn jetzt schon wieder angestellt?',
       },
       {
         speaker: 'player',
-        text: 'Ich mache mir langsam Sorgen.',
+        text: 'Wenn ich das wüsste. Er ist einfach verschwunden.',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Das verstehe ich.',
-      },
-      {
-        speaker: 'npc',
-        speakerName: 'Beste Freundin',
-        text: 'Aber du musst das nicht alles alleine herausfinden. Wenn mir irgendwas auffällt, sag ich dir sofort Bescheid.',
+        text: 'Wie, verschwunden?',
       },
       {
         speaker: 'player',
-        text: 'Danke.',
+        text: 'Niemand weiß, wo er ist. Und langsam mach ich mir echt Sorgen.',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Dafür bin ich doch da.',
+        text: 'Ach, Queen …',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Sie nimmt dich in den Arm.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Wir finden deinen Flo schon wieder. Versprochen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Und wenn ich irgendwas mitbekomme, bist du die Erste, die es erfährt.',
+      },
+      {
+        speaker: 'player',
+        text: 'Danke. ❤️',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Aber wenn das hier alles seine Idee war, dann kann er sich von mir noch was anhören.',
+      },
+      {
+        speaker: 'player',
+        text: 'Von mir auch. 😂',
       },
     ],
   },
@@ -2041,21 +2735,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was hältst du eigentlich von unserem Meisterdetektiv?',
+        text: 'Hast du eigentlich schon Bekanntschaft mit unserem Meisterdetektiv gemacht?',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Meisterdetektiv? Hat er sich den Titel selbst gegeben?',
+        text: 'Mit unserem WAS?',
       },
       {
         speaker: 'player',
-        text: 'Davon gehe ich aus.',
+        text: 'Unserem Meisterdetektiv.',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Dann bin ich ab sofort Meisterpsychologin.',
+        text: 'Hat er sich den Titel selbst gegeben?',
+      },
+      {
+        speaker: 'player',
+        text: 'Davon geh ich aus.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Ach so, wenn das so einfach geht, bin ich ab sofort Meisterpsychologin.',
       },
       {
         speaker: 'player',
@@ -2064,16 +2767,567 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Alle hier brauchen dringend einen Kaffee.',
+        text: 'Hier haben alle einen an der Klatsche.',
       },
       {
         speaker: 'player',
-        text: 'Sehr professionelle Einschätzung.',
+        text: 'Wirklich alle?',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Danke. Macht fünf Euro.',
+        text: 'Außer uns natürlich.',
+      },
+      {
+        speaker: 'player',
+        text: 'Natürlich. 😂',
+      },
+    ],
+  },
+  'memory-socket-completion': {
+    id: 'memory-socket-completion',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Die Erinnerungen liefern dem Uhrwerk wieder seine Kraft.',
+      },
+      {
+        speaker: 'player',
+        text: 'Warum läuft die Uhr dann immer noch nicht?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Das Taktwerk muss beim Unfall durcheinandergeraten sein. Die Impulse kommen nicht mehr im richtigen Abstand an.',
+      },
+      {
+        speaker: 'player',
+        text: 'Dann schauen wir uns das mal an.',
+      },
+    ],
+  },
+  'rhythm-mechanism-completion': {
+    id: 'rhythm-mechanism-completion',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'narrator',
+        text: 'Das Pendel setzt sich für einen Augenblick in Bewegung. Dann kommt es erneut zum Stillstand.',
+      },
+      {
+        speaker: 'player',
+        text: 'Was fehlt denn jetzt noch?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Die fünfte Fassung. Genau an der bin ich vor dem Unfall hängen geblieben.',
+      },
+      {
+        speaker: 'player',
+        text: 'Dann finden wir jetzt heraus, wofür sie da ist.',
+      },
+    ],
+  },
+  'midnight-restoration': {
+    id: 'midnight-restoration',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'narrator',
+        text: 'Du legst deine Hand auf den Mechanismus. Ein letztes Mal blickst du auf die leere fünfte Fassung.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Die Zahnräder setzen sich in Bewegung. Das Pendel beginnt zu schwingen.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Die Zeiger erreichen Mitternacht. Die Glocken verkünden Weihnachten, und im ganzen Dorf erstrahlen die Lichter.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Zum ersten Mal seit deiner Ankunft in Winterheim ist eine Minute vergangen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Wir haben es geschafft, Schatz.',
+      },
+      {
+        speaker: 'player',
+        text: 'Endlich.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Gemeinsam blickt ihr aus dem Fenster auf das erleuchtete Winterheim. Dann öffnet sich die Tür hinter euch.',
+      },
+    ],
+  },
+  'clock-tower-farewell': {
+    id: 'clock-tower-farewell',
+    npcId: 'freund',
+    title: 'Abschied',
+    lines: [
+      // 1 — Mama und Papa
+      {
+        speaker: 'narrator',
+        text: 'Als Erstes kommen deine Mama und dein Papa herein.',
+        portraitNpcId: 'mama',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Da seid ihr ja! Ich bin so froh, dass es euch beiden gut geht.',
+        portraitNpcId: 'mama',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Ich wusste doch, dass du das hinbekommst. Frohe Weihnachten, mein Schatz.',
+        portraitNpcId: 'mama',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Und die Uhr läuft wieder. Hervorragende Arbeit!',
+        portraitNpcId: 'papa',
+      },
+      {
+        speaker: 'player',
+        text: 'Danke, dass ihr mir geholfen habt.',
+        portraitNpcId: 'papa',
+      },
+      // 2 — Schwester und Meisterdetektiv
+      {
+        speaker: 'narrator',
+        text: 'Gleich hinter ihnen kommen deine Schwester und der Meisterdetektiv.',
+        portraitNpcId: 'schwester',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Endlich ist die Überraschung doch noch gelungen! Ich bin so froh für euch beide.',
+        portraitNpcId: 'schwester',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Es tut mir wirklich leid, dass ich das alles ausgelöst habe. Danke, dass du meinen Fehler wieder geradegebogen hast.',
+        portraitNpcId: 'detective',
+      },
+      {
+        speaker: 'player',
+        text: 'Ist schon gut. Jetzt hat ja alles geklappt.',
+        portraitNpcId: 'detective',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Frohe Weihnachten euch beiden.',
+        portraitNpcId: 'detective',
+      },
+      // 3 — Bruder
+      {
+        speaker: 'narrator',
+        text: 'Dein Bruder kommt die Treppe hinauf.',
+        portraitNpcId: 'bruder',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Na, endlich! Ein ganzes Dorf gerettet. Das zählt doch bestimmt als Training.',
+        portraitNpcId: 'bruder',
+      },
+      {
+        speaker: 'player',
+        text: 'Heute auf jeden Fall.',
+        portraitNpcId: 'bruder',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Frohe Weihnachten! Schön, dass ihr wieder zusammen seid.',
+        portraitNpcId: 'bruder',
+      },
+      // 4 — Köchin und Wirt
+      {
+        speaker: 'narrator',
+        text: 'Auch die beiden aus dem Gasthaus kommen zu euch.',
+        portraitNpcId: 'koechin',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Wie schön, euch beide wieder zusammen zu sehen. Frohe Weihnachten!',
+        portraitNpcId: 'koechin',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Das ist doch mal ein gelungenes Ende. Auf euch beide!',
+        portraitNpcId: 'wirt',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Danke euch. Ohne eure Hilfe hätte ich das alles nicht geschafft.',
+        portraitNpcId: 'freund',
+      },
+      // 5 — Beste Freundin
+      {
+        speaker: 'narrator',
+        text: 'Deine beste Freundin kommt direkt auf dich zu.',
+        portraitNpcId: 'beste-freundin',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Queen! Du hast es wirklich geschafft. Ich freu mich so für dich!',
+        portraitNpcId: 'beste-freundin',
+      },
+      {
+        speaker: 'player',
+        text: 'Danke, dass du mir geholfen hast.',
+        portraitNpcId: 'beste-freundin',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Immer. Frohe Weihnachten, ihr zwei!',
+        portraitNpcId: 'beste-freundin',
+      },
+      // 6 — Hund und gemeinsamer Abschluss
+      {
+        speaker: 'narrator',
+        text: 'Zuletzt saust der Hund durch die Tür. Aufgeregt springt er zwischen euch umher.',
+        portraitNpcId: 'hund',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Im Maul hält er etwas, das ihm ganz offensichtlich nicht gehört.',
+        portraitNpcId: 'hund',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Du blickst in die Runde. All die Menschen, die dir auf deinem Weg durch Winterheim begegnet sind, stehen nun vor dir.',
+        portraitNpcId: 'freund',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Danke, dass ihr alle mitgeholfen habt.',
+        portraitNpcId: 'freund',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Und jetzt wünschen wir euch beiden frohe Weihnachten.',
+        portraitNpcId: 'mama',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Nach und nach verabschieden sich alle. Schließlich seid ihr wieder zu zweit.',
+        portraitNpcId: 'freund',
+      },
+    ],
+  },
+  'winterheim-departure': {
+    id: 'winterheim-departure',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Bereit, nach Hause zu gehen?',
+      },
+      {
+        speaker: 'player',
+        text: 'Was passiert dann mit Winterheim?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Nichts. Es bleibt hier.',
+      },
+      {
+        speaker: 'player',
+        text: 'Wirklich?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Natürlich. Unsere Erinnerungen verschwinden ja nicht, nur weil wir neue sammeln.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Du blickst ein letztes Mal aus dem Fenster auf das verschneite Dorf.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Außerdem wartet da draußen noch etwas auf dich.',
+      },
+      {
+        speaker: 'player',
+        text: 'Noch eine Überraschung?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Diesmal sogar eine, bei der du keine Uhr reparieren musst.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Gemeinsam berührt ihr die Schneekugel. Winterheim verschwindet langsam aus deinem Blickfeld.',
+      },
+    ],
+  },
+  'fifth-socket-revelation': {
+    id: 'fifth-socket-revelation',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'player',
+        text: 'Ich glaube, ich hab\'s verstanden.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Was denn?',
+      },
+      {
+        speaker: 'player',
+        text: 'Die ersten vier Fassungen stehen für Erinnerungen. Für Dinge, die wir schon erlebt haben.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Ja, genau.',
+      },
+      {
+        speaker: 'player',
+        text: 'Aber die fünfte Fassung steht für etwas, das wir noch gar nicht erlebt haben.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Was noch vor uns liegt ...',
+      },
+      {
+        speaker: 'player',
+        text: 'Deshalb muss sie leer bleiben.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Du schaust noch einmal auf die vier Erinnerungsstücke.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Weißt du, ich wollte diesen Ort unbedingt perfekt machen, bevor ich ihn dir zeige.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Vielleicht hätte ich einfach ein bisschen Platz für das lassen sollen, was wir noch gemeinsam erleben.',
+      },
+      {
+        speaker: 'player',
+        text: 'Na dann. Bringen wir die Uhr endlich zum Laufen.',
+      },
+    ],
+  },
+  'clock-tower-reunion': {
+    id: 'clock-tower-reunion',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'narrator',
+        text: 'Vorsichtig betrittst du den Glockenturm. Zwischen den gewaltigen Zahnrädern fällt warmes Licht durch die hohen Fenster.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Und dann siehst du ihn.',
+      },
+      {
+        speaker: 'player',
+        text: 'Schatz?!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Hey, mein Schatz.',
+      },
+      {
+        speaker: 'player',
+        text: 'Da bist du ja endlich!',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Ohne weiter darüber nachzudenken, fällst du ihm in die Arme.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Ich bin so froh, dich zu sehen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ich hab mir solche Sorgen um dich gemacht.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Das tut mir leid. So hatte ich mir deine Überraschung wirklich nicht vorgestellt.',
+      },
+      {
+        speaker: 'player',
+        text: 'Hast du das hier wirklich alles für mich gemacht?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Ja. Ich wollte dir dieses Jahr etwas ganz Besonderes schenken.',
+      },
+      {
+        speaker: 'player',
+        text: 'Das ist dir gelungen.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Für einen Moment vergesst ihr beide die stillstehende Uhr.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Wir haben allerdings noch ein kleines Problem.',
+      },
+      {
+        speaker: 'player',
+        text: 'Die Uhr?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Genau. Solange sie stillsteht, können wir Winterheim nicht verlassen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Dann bekommen wir das jetzt auch noch hin.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Zusammen?',
+      },
+      {
+        speaker: 'player',
+        text: 'Zusammen.',
+      },
+    ],
+  },
+  'topic-freund-winterheim-creation': {
+    id: 'topic-freund-winterheim-creation',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'player',
+        text: 'Wie hast du das hier eigentlich alles hinbekommen?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Die Schneekugel hat mir gezeigt, dass sie aus Erinnerungen und Wünschen eine eigene Welt machen kann. Also habe ich versucht, daraus etwas für dich zu erschaffen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Und ohne die Hilfe der anderen hätte ich das niemals hinbekommen.',
+      },
+    ],
+  },
+  'topic-freund-tower-accident': {
+    id: 'topic-freund-tower-accident',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'player',
+        text: 'Was ist passiert, als du im Turm warst?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Ich hatte das Uhrwerk in den Wartungsbetrieb geschaltet. Plötzlich gab es einen Lichtblitz, und die Tür fiel zu.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Die Erinnerungsstücke waren verschwunden. Ich konnte die Tür von innen nicht öffnen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Das erklärt einiges.',
+      },
+    ],
+  },
+  'topic-freund-who-is-responsible': {
+    id: 'topic-freund-who-is-responsible',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'player',
+        text: 'Ich habe übrigens herausgefunden, wer den Mechanismus von außen betätigt hat.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Wirklich? Wer war es?',
+      },
+      {
+        speaker: 'player',
+        text: 'Unser Meisterdetektiv. Er wollte helfen und hat es aus Versehen ausgelöst.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Das passt irgendwie zu ihm. Hauptsache, jetzt ist alles wieder in Ordnung.',
+      },
+      {
+        speaker: 'player',
+        text: 'Fast. Die Uhr fehlt noch.',
+      },
+    ],
+  },
+  'topic-freund-how-clock-works': {
+    id: 'topic-freund-how-clock-works',
+    npcId: 'freund',
+    title: 'Freund',
+    lines: [
+      {
+        speaker: 'player',
+        text: 'Was brauchen wir, damit die Uhr wieder läuft?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Vier Fassungen erhalten ihre Kraft aus unseren Erinnerungen. Auf den Gegenständen müssten Gravuren stehen, die zeigen, wo sie hingehören.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Freund',
+        text: 'Über die fünfte Fassung bin ich mir selbst noch nicht sicher. Ich habe meine bisherigen Beobachtungen dort auf dem Arbeitstisch notiert.',
       },
     ],
   },
@@ -2087,7 +3341,19 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'narrator',
-        text: 'Ein tiefes Knacken ertönt aus dem Inneren des Glockenturms. Die Verriegelung der schweren Holztür hat sich gelöst.',
+        text: 'Ein tiefes Knacken ertönt aus dem Inneren des Glockenturms.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Die Verriegelung der schweren Holztür hat sich gelöst.',
+      },
+      {
+        speaker: 'player',
+        text: 'Endlich …',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Du legst deine Hand auf die Türklinke.',
       },
       {
         speaker: 'player',
@@ -2095,7 +3361,19 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'narrator',
-        text: 'Für einen kurzen Moment glaubst du, aus dem Inneren ein Geräusch zu hören.',
+        text: 'Keine Antwort.',
+      },
+      {
+        speaker: 'player',
+        text: 'Flo?',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Für einen kurzen Moment glaubst du, aus dem Inneren des Turms ein Geräusch zu hören.',
+      },
+      {
+        speaker: 'player',
+        text: '…',
       },
       {
         speaker: 'player',
@@ -2113,7 +3391,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'narrator',
-        text: 'Ein tiefes Knacken ertönt aus dem Inneren des Glockenturms. Die Verriegelung der schweren Holztür hat sich gelöst.',
+        text: 'Du legst deine Hand auf die Türklinke.',
       },
       {
         speaker: 'player',
@@ -2121,7 +3399,19 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'narrator',
-        text: 'Für einen kurzen Moment glaubst du, aus dem Inneren ein Geräusch zu hören.',
+        text: 'Keine Antwort.',
+      },
+      {
+        speaker: 'player',
+        text: 'Flo?',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Für einen kurzen Moment glaubst du, aus dem Inneren des Turms ein Geräusch zu hören.',
+      },
+      {
+        speaker: 'player',
+        text: '…',
       },
       {
         speaker: 'player',
@@ -2135,27 +3425,51 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Warte mal ...',
+        text: 'Warte mal …',
       },
       {
         speaker: 'player',
-        text: 'Das hier ist alles für mich?',
+        text: 'Das hat Flo alles für mich gemacht?',
       },
       {
         speaker: 'player',
-        text: 'Die geheimen Treffen, die Nachrichten, all diese Vorbereitungen ...',
+        text: 'Dieses ganze Dorf?',
       },
       {
         speaker: 'player',
-        text: 'Deshalb hat sich jeder so merkwürdig verhalten.',
+        text: 'Die geheimen Treffen, die Nachrichten, die ganzen Vorbereitungen …',
       },
       {
         speaker: 'player',
-        text: 'Aber wenn das alles eine Überraschung sein sollte, warum ist er dann nicht hier?',
+        text: 'Deshalb haben die sich alle so komisch verhalten.',
+      },
+      {
+        speaker: 'narrator',
+        text: 'Du schaust noch einmal auf die letzten Zeilen des Briefes.',
+      },
+      {
+        speaker: 'narrator',
+        text: '„Ich freu mich schon so sehr darauf, dir endlich alles zu zeigen.“',
       },
       {
         speaker: 'player',
-        text: 'Irgendetwas muss schiefgelaufen sein.',
+        text: 'Ach, Flo … ❤️',
+      },
+      {
+        speaker: 'player',
+        text: 'Aber …',
+      },
+      {
+        speaker: 'player',
+        text: 'Wenn du mir das alles zeigen wolltest …',
+      },
+      {
+        speaker: 'player',
+        text: 'Wo bist du dann?',
+      },
+      {
+        speaker: 'player',
+        text: 'Irgendwas muss hier gewaltig schiefgelaufen sein.',
       },
     ],
   },
@@ -2166,52 +3480,171 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ich weiß jetzt, was ihr die ganze Zeit vor mir geheim gehalten habt.',
+        text: 'Patrinkiaaaaa!',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'WAS?! Wer hat es dir erzählt? Ich war\'s nicht!',
+        text: 'Was hab ich jetzt schon wieder gemacht?!',
       },
       {
         speaker: 'player',
-        text: 'Niemand. Ich habe euren geheimen Vorbereitungsraum gefunden.',
+        text: 'Ich weiß es.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Oh ... also eigentlich sollte das alles ein bisschen anders ablaufen.',
+        text: 'Was weißt du?',
       },
       {
         speaker: 'player',
-        text: 'Und wo ist mein Freund?',
+        text: 'Alles.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Das wissen wir wirklich nicht. Kurz bevor alles fertig sein sollte, gab es diesen Lichtblitz. Seitdem steht die Uhr still.',
-      },
-      {
-        speaker: 'player',
-        text: 'Dann müssen wir herausfinden, was diesen Lichtblitz ausgelöst hat.',
+        text: '…',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Ich habe kurz davor jemanden am Glockenturm gesehen. Ich konnte aber nicht erkennen, wer es war.',
+        text: 'ICH WAR\'S NICHT!',
       },
       {
         speaker: 'player',
-        text: 'Vielleicht hat ja jemand etwas gesehen. Ich sollte mich mal im Dorf umhören.',
+        text: '😂',
+      },
+      {
+        speaker: 'player',
+        text: 'Ich hab den geheimen Raum im Gasthaus gefunden.',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Unser Meisterdetektiv behauptet zumindest, dass er den ganzen Vorfall untersucht. Frag ihn ruhig auch.',
+        text: 'Oh.',
       },
       {
         speaker: 'player',
-        text: 'Na, dann kann ja nichts mehr schiefgehen ...',
+        text: 'Und den Brief von Flo gelesen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ooooooh.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ihr habt das wirklich alles für mich gemacht?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Jaaaa! ❤️',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Wobei … eigentlich war das alles Flos Idee. Wir haben ihm nur ein bisschen geholfen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Das ist so süß von euch allen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Du weißt gar nicht, wie schwer es war, dir die ganze Zeit nichts davon zu erzählen!',
+      },
+      {
+        speaker: 'player',
+        text: 'Vor allem für dich wahrscheinlich.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'HALLO?!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ich hab nichts verraten!',
+      },
+      {
+        speaker: 'player',
+        text: 'Ja, ausnahmsweise.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: '🙄',
+      },
+      {
+        speaker: 'player',
+        text: 'Aber Patrinkia …',
+      },
+      {
+        speaker: 'player',
+        text: 'Wo ist Flo?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ich weiß es wirklich nicht.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Eigentlich sollte schon längst alles fertig sein. Und dann kam plötzlich dieser Lichtblitz.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Seitdem steht die Uhr still und Flo ist verschwunden.',
+      },
+      {
+        speaker: 'player',
+        text: 'Irgendwas muss diesen Lichtblitz doch ausgelöst haben.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ich hab kurz davor noch jemanden am Glockenturm gesehen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Wen?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Das konnte ich leider nicht erkennen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Vielleicht hat ja noch jemand etwas gesehen. Ich sollte mich mal im Dorf umhören.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Mein Freund behauptet übrigens, dass er den ganzen Vorfall bereits untersucht.',
+      },
+      {
+        speaker: 'player',
+        text: 'Der Meisterdetektiv?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ja …',
+      },
+      {
+        speaker: 'player',
+        text: 'Na dann kann ja nichts mehr schiefgehen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Genau das hab ich mir auch gedacht.',
       },
     ],
   },
@@ -2220,6 +3653,19 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     npcId: 'detective',
     title: 'Meisterdetektiv',
     lines: [
+      {
+        speaker: 'player',
+        text: 'So, Herr Meisterdetektiv. Was haben Ihre Ermittlungen bisher ergeben?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Schön, dass du meine berufliche Qualifikation mittlerweile anerkennst.',
+      },
+      {
+        speaker: 'player',
+        text: 'Übertreib\'s nicht.',
+      },
       {
         speaker: 'npc',
         speakerName: 'Meisterdetektiv',
@@ -2236,21 +3682,58 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'player',
-        text: 'Hast du irgendetwas gesehen?',
+        text: 'Gearbeitet?',
       },
       {
         speaker: 'npc',
         speakerName: 'Meisterdetektiv',
-        text: 'Leider nein. Aber ich habe bereits mehrere vielversprechende Theorien.',
+        text: 'JA, GEARBEITET!',
+      },
+      {
+        speaker: 'player',
+        text: 'Ist ja gut. Hast du irgendwas gesehen?',
       },
       {
         speaker: 'npc',
         speakerName: 'Meisterdetektiv',
-        text: 'Ein technischer Defekt, eine Fehlfunktion der Schneekugel, eine versehentliche Betätigung des Uhrwerks ... oder eine internationale Organisation, die Weihnachten verhindern möchte.',
+        text: 'Leider nein. Aber ich habe bereits mehrere äußerst vielversprechende Theorien entwickelt.',
+      },
+      {
+        speaker: 'player',
+        text: 'Na, da bin ich ja mal gespannt.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Ein technischer Defekt am Uhrwerk.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Eine Fehlfunktion der magischen Schneekugel.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Eine versehentliche Betätigung des Uhrwerks.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Oder eine international agierende Organisation, deren einziges Ziel es ist, Weihnachten zu verhindern.',
+      },
+      {
+        speaker: 'player',
+        text: '…',
       },
       {
         speaker: 'player',
         text: 'Bleiben wir vielleicht erst mal bei den ersten drei.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Meisterdetektiv',
+        text: 'Das ist genau das, was diese Organisation von dir erwarten würde.',
       },
     ],
   },
@@ -2260,27 +3743,72 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     title: 'Schwester',
     lines: [
       {
+        speaker: 'player',
+        text: 'Patrinkia, erzähl mir noch mal genauer, was du am Glockenturm gesehen hast.',
+      },
+      {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Ich habe kurz vor dem Lichtblitz jemanden am Glockenturm gesehen.',
+        text: 'Also ich wollte gerade Feierabend machen und hab aus dem Fenster geschaut.',
       },
       {
         speaker: 'player',
-        text: 'Weißt du noch, wann das war?',
+        text: 'Weißt du noch, wie spät das war?',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Ja, ziemlich genau sogar. Die Uhr hier im Postamt hat 00:02 angezeigt. Ich wollte gerade Feierabend machen.',
+        text: 'Ja, ziemlich genau sogar. Die Uhr hier im Postamt hat 00:02 angezeigt.',
       },
       {
         speaker: 'player',
-        text: 'Aber der Lichtblitz war doch um 23:59?',
+        text: 'Moment mal. Der Lichtblitz war doch um 23:59 Uhr?',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'JA, ICH WEISS! Ich hab doch selber keine Ahnung, was mit diesen ganzen Uhren los ist!',
+        text: 'JA, ICH WEISS!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ich hab doch selber keine Ahnung, was mit diesen ganzen Uhren los ist!',
+      },
+      {
+        speaker: 'player',
+        text: 'Und du bist dir mit der Uhrzeit sicher?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ja!',
+      },
+      {
+        speaker: 'player',
+        text: 'Ausgerechnet du?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'NUR WEIL ICH MANCHMAL ZU SPÄT KOMME, HEISST DAS NICHT, DASS ICH KEINE UHR LESEN KANN!',
+      },
+      {
+        speaker: 'player',
+        text: 'Manchmal … 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Willst du jetzt wissen, was ich gesehen hab, oder nicht?',
+      },
+      {
+        speaker: 'player',
+        text: 'Ja, erzähl.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Da war jemand an diesem kleinen Kasten am Glockenturm. Die Person hat irgendwas daran gemacht.',
       },
       {
         speaker: 'player',
@@ -2289,7 +3817,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Nein. Ich habe durchs Fenster nur gesehen, dass sich jemand an diesem kleinen Kasten am Turm zu schaffen gemacht hat.',
+        text: 'Leider nicht.',
       },
     ],
   },
@@ -2300,21 +3828,44 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was hast du vor dem Lichtblitz am Glockenturm gemacht?',
+        text: 'Du warst vor dem Lichtblitz doch auch noch am Glockenturm, oder?',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Ich habe eine Nachricht hinterlegt. Ich durfte bei den Vorbereitungen in den äußeren Bereich des Turms.',
+        text: 'Ja, ich musste da eine vertrauliche Nachricht hinterlegen.',
       },
       {
         speaker: 'player',
-        text: 'Was stand darin?',
+        text: 'Vertraulich?',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Es ging um die Überraschung. Die Abschrift ist in meinem Ablageordner. Du kannst sie dir anschauen.',
+        text: 'Jaaaa, vertraulich. Geheim. Streng geheim sogar.',
+      },
+      {
+        speaker: 'player',
+        text: 'Patrinkia. Ich weiß mittlerweile von der Überraschung.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ach so. Stimmt ja. 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ich durfte für die Vorbereitungen in den äußeren Bereich des Turms.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und was stand in der Nachricht?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Es ging um die Überraschung. Die Abschrift ist in meinem Ablageordner. Kannst du dir anschauen.',
       },
     ],
   },
@@ -2325,12 +3876,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Warst du noch am Turm, als es geblitzt hat?',
+        text: 'Warst du eigentlich noch am Glockenturm, als es geblitzt hat?',
       },
       {
         speaker: 'npc',
         speakerName: 'Schwester',
-        text: 'Nein, ich war wieder hier im Postamt. Mama hatte Gebäck gebracht und wir haben noch geredet, als es passiert ist.',
+        text: 'Nein, da war ich schon längst wieder hier im Postamt.',
+      },
+      {
+        speaker: 'player',
+        text: 'Kann das jemand bestätigen?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Mama. Die hat Gebäck vorbeigebracht und wir haben noch ein bisschen geschwätzt.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ein bisschen?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Schwester',
+        text: 'Ja gut, vielleicht auch ein bisschen länger.',
       },
     ],
   },
@@ -2341,21 +3910,57 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Weißt du noch, wo du beim Lichtblitz warst?',
+        text: 'Maaaaamaaaaaa!',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
-        text: 'Im Postamt bei deiner Schwester. Ich hatte gerade die Gebäcklieferung gebracht. Wir standen noch zusammen dort, als es draußen plötzlich so hell wurde.',
+        text: 'Jaaaa, Tochti?',
       },
       {
         speaker: 'player',
-        text: 'Sie war also die ganze Zeit bei dir?',
+        text: 'Weißt du noch, wo du warst, als es diesen Lichtblitz gab?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Bei deiner Schwester im Postamt. Ich hatte ihr gerade das Gebäck vorbeigebracht.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und ihr wart zusammen, als es passiert ist?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Ja. Wir haben uns noch unterhalten und plötzlich war draußen alles taghell.',
+      },
+      {
+        speaker: 'player',
+        text: 'War Patrinkia die ganze Zeit bei dir?',
       },
       {
         speaker: 'npc',
         speakerName: 'Mama',
         text: 'Seit ich angekommen bin, ja.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Warum fragst du denn so genau?',
+      },
+      {
+        speaker: 'player',
+        text: 'Ich ermittle.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Mama',
+        text: 'Ach Gott. Jetzt haben wir schon zwei davon.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ich bin wenigstens kompetent!',
       },
     ],
   },
@@ -2366,21 +3971,66 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was hast du vor dem Lichtblitz am Turm gemacht?',
+        text: 'Papaaaa, ich brauch mal deine Hilfe.',
       },
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Die vorbereitenden Wartungsarbeiten. Danach bin ich zurück in die Werkstatt. Meine Schlüssel sind hier, und die Unterlagen liegen im Ordner.',
+        text: 'Was gibt\'s denn?',
       },
       {
         speaker: 'player',
-        text: 'Könnte das Uhrwerk einen Defekt gehabt haben?',
+        text: 'Was hast du vor dem Lichtblitz noch am Glockenturm gemacht?',
       },
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Möglich ist einiges. Schau dir die Anzeigen am Wartungskasten an und vergleich sie mit der Anleitung.',
+        text: 'Die vorbereitenden Wartungsarbeiten. Danach bin ich wieder hier in die Werkstatt.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und deine Schlüssel?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Sind alle hier. Die Unterlagen zu den Wartungsarbeiten liegen im Ordner.',
+      },
+      {
+        speaker: 'player',
+        text: 'Lass mich raten. Ausgedruckt und fein säuberlich abgeheftet?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Selbstverständlich.',
+      },
+      {
+        speaker: 'player',
+        text: 'Hätte mich auch gewundert.',
+      },
+      {
+        speaker: 'player',
+        text: 'Kann es sein, dass das Uhrwerk irgendeinen Defekt hatte?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Möglich ist einiges. Dafür müsste man sich die Zustandsanzeigen am Wartungskasten genauer anschauen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Vergleich die mal mit der Betriebsanleitung und den Steuerwegen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Die liegen wahrscheinlich auch im Ordner?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Wo denn sonst?',
       },
     ],
   },
@@ -2391,21 +4041,39 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was ist mit deinem Schraubenschlüssel passiert?',
+        text: 'Was ist denn mit deinem Schraubenschlüssel passiert?',
       },
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Beim Arbeiten wohl ein bisschen zu viel Kraft aufgewendet.',
+        text: 'Was soll mit dem sein?',
       },
       {
         speaker: 'player',
-        text: 'Interessant ...',
+        text: 'Da fehlt ein Stück?!',
       },
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Was ist denn daran jetzt interessant?',
+        text: 'Ja gut, da hab ich beim Arbeiten wohl ein bisschen zu viel Kraft aufgewendet.',
+      },
+      {
+        speaker: 'player',
+        text: 'Aha …',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Was heißt denn jetzt „Aha“?',
+      },
+      {
+        speaker: 'player',
+        text: 'Interessant. Sehr interessant.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Jetzt fang du nicht auch noch an wie der andere.',
       },
     ],
   },
@@ -2416,7 +4084,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Ich weiß jetzt, was passiert ist.',
+        text: 'Papaaaa, ich weiß jetzt, was passiert ist!',
       },
       {
         speaker: 'npc',
@@ -2433,8 +4101,49 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
         text: 'Ah! Das würde einiges erklären.',
       },
       {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Wer kommt denn auf die Idee, eine Uhr während der Wartungsarbeiten zu starten?',
+      },
+      {
         speaker: 'player',
-        text: 'Und wie bekommen wir den Glockenturm wieder auf?',
+        text: 'Dreimal darfst du raten.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: '…',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Der Meisterdetektiv?',
+      },
+      {
+        speaker: 'player',
+        text: 'Ja.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Hätt ich mir eigentlich denken können.',
+      },
+      {
+        speaker: 'player',
+        text: 'Er wollte halt helfen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Das hat ja hervorragend funktioniert.',
+      },
+      {
+        speaker: 'player',
+        text: 'Papaaaa! 😂',
+      },
+      {
+        speaker: 'player',
+        text: 'Wie bekommen wir den Glockenturm jetzt wieder auf?',
       },
       {
         speaker: 'npc',
@@ -2448,7 +4157,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Papa',
-        text: 'Ich habe dir die Anleitung ausgedruckt.',
+        text: 'Ich hab dir die Anleitung ausgedruckt.',
       },
       {
         speaker: 'player',
@@ -2459,6 +4168,37 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
         speakerName: 'Papa',
         text: 'Sogar zweimal.',
       },
+      {
+        speaker: 'player',
+        text: 'Warum zweimal?!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Falls du eine verlierst.',
+      },
+      {
+        speaker: 'player',
+        text: '…',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Hier hast du noch die passende Entriegelungskurbel. Damit solltest du den Mechanismus bedienen können.',
+      },
+      {
+        speaker: 'player',
+        text: 'Danke, Papa. ❤️',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Papa',
+        text: 'Und pass ein bisschen auf dich auf, ja?',
+      },
+      {
+        speaker: 'player',
+        text: 'Mach ich.',
+      },
     ],
   },
   'topic-bruder-maintenance-key': {
@@ -2468,7 +4208,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was ist denn mit deinem Schlüssel passiert?',
+        text: 'Sag mal, was ist denn mit deinem Schlüssel passiert?',
       },
       {
         speaker: 'npc',
@@ -2477,7 +4217,25 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'player',
-        text: 'Wie kann ein Schlüssel plötzlich kaputt sein?',
+        text: 'Wie kann denn ein Schlüssel plötzlich so aussehen?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Vielleicht hat er zu wenig Protein gegessen.',
+      },
+      {
+        speaker: 'player',
+        text: '…',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Was?',
+      },
+      {
+        speaker: 'player',
+        text: 'Kannst du einmal normal antworten?',
       },
       {
         speaker: 'npc',
@@ -2491,16 +4249,34 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Bruder',
-        text: 'Steht in meinem Ausleihbuch. Ich schreib mir sowas mittlerweile auf, sonst krieg ich meine Sachen nie wieder.',
+        text: 'Steht in meinem Ausleihbuch.',
       },
       {
         speaker: 'player',
-        text: 'Seit wann bist du so organisiert?',
+        text: 'Du hast ein Ausleihbuch?!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Ja. Sonst krieg ich meine Sachen nie wieder.',
+      },
+      {
+        speaker: 'player',
+        text: 'Seit wann bist du denn so organisiert?',
       },
       {
         speaker: 'npc',
         speakerName: 'Bruder',
         text: 'Seit mir jemand meine Lieblingshantel geklaut hat.',
+      },
+      {
+        speaker: 'player',
+        text: 'Du hast eine Lieblingshantel?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Natürlich?!',
       },
     ],
   },
@@ -2511,21 +4287,57 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Wer hat dir W-03 zurückgegeben? Und wann?',
+        text: 'Wer hat dir den Wartungsschlüssel W-03 zurückgegeben?',
       },
       {
         speaker: 'npc',
         speakerName: 'Bruder',
-        text: 'Der Meisterdetektiv. Nach dem Lichtblitz. Vorher war die Spitze noch ganz, da bin ich mir sicher.',
+        text: 'Der Meisterdetektiv.',
       },
       {
         speaker: 'player',
-        text: 'Und danach?',
+        text: 'Wann?',
       },
       {
         speaker: 'npc',
         speakerName: 'Bruder',
-        text: 'Abgebrochen. Er meinte, der wäre bestimmt schon vorher so gewesen. War er nicht.',
+        text: 'Nach dem Lichtblitz.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und vorher war der Schlüssel noch ganz?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Ja, hundertprozentig.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und was hat er dazu gesagt, dass die Spitze abgebrochen ist?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Der hat gemeint, der wäre bestimmt schon vorher so gewesen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'War er nicht.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Bruder',
+        text: 'Ich bin doch nicht komplett bescheuert.',
+      },
+      {
+        speaker: 'player',
+        text: 'Möchtest du darauf wirklich eine Antwort?',
       },
     ],
   },
@@ -2536,12 +4348,30 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Weißt du noch, wer kurz vor dem Lichtblitz bei dir war?',
+        text: 'Ich brauch mal deine Hilfe.',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Unser Meisterdetektiv war da. Nach dem Bezahlen ist er direkt raus Richtung Dorfplatz.',
+        text: 'QUEEN! Endlich fragt mich hier mal jemand!',
+      },
+      {
+        speaker: 'player',
+        text: 'Weißt du noch, wer kurz vor dem Lichtblitz bei dir im Café war?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Also dieser Typ, der sich jetzt Meisterdetektiv nennt, war noch da.',
+      },
+      {
+        speaker: 'player',
+        text: 'Was hat der gemacht?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Bezahlt und ist direkt raus Richtung Dorfplatz.',
       },
       {
         speaker: 'player',
@@ -2550,7 +4380,26 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Der saß noch hier, als es geblitzt hat. Mit seinem Proteinshake und seinem Kuchen. Diese Kombination, Queen ...',
+        text: 'Der saß noch hier, als es geblitzt hat.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Mit seinem Proteinshake und einem Stück Kuchen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Queen, erklär mir bitte diese Kombination.',
+      },
+      {
+        speaker: 'player',
+        text: 'Ich versuche schon lange, diesen Menschen zu verstehen.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Gut, dann sind wir schon zwei.',
       },
     ],
   },
@@ -2561,12 +4410,45 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Seit wann gibt es diese Detektei eigentlich?',
+        text: 'Sag mal, seit wann gibt es diese Detektei eigentlich?',
       },
       {
         speaker: 'npc',
         speakerName: 'Beste Freundin',
-        text: 'Nach dem Lichtblitz kam er ganz aufgeregt an und hat verkündet, dass er jetzt eine eigene Detektei eröffnet. Meisterdetektiv! Ich kann nicht mehr.',
+        text: 'Oh mein Gott, Queen!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Nach dem Lichtblitz kam dieser Typ hier völlig aufgeregt an und hat verkündet, dass er jetzt eine eigene Detektei eröffnet.',
+      },
+      {
+        speaker: 'player',
+        text: 'Einfach so?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'JA!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Und dann stellt er sich auch noch als Meisterdetektiv vor.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Ich wusste überhaupt nicht, ob der das ernst meint.',
+      },
+      {
+        speaker: 'player',
+        text: 'Glaub mir. Der meint das absolut ernst.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Beste Freundin',
+        text: 'Ich kann nicht mehr. 😂',
       },
     ],
   },
@@ -2577,21 +4459,57 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was war vor der Detektei in dem Raum?',
+        text: 'Was war eigentlich vorher in dem Raum, in dem jetzt die Detektei ist?',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Mein verschlossener Lagerraum. Den einzigen Schlüssel hatte ich. Einen Schreibtisch gab\'s da auch nicht.',
+        text: 'Mein Lagerraum.',
       },
       {
         speaker: 'player',
-        text: 'Wann hat er den Schlüssel bekommen?',
+        text: 'Und da konnte jeder rein?',
       },
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Erst nach dem Lichtblitz. Da meinte er, er braucht ein Büro für seine Ermittlungen.',
+        text: 'Um Gottes willen, nein! Da war schließlich auch mein Kristallweizen drin.',
+      },
+      {
+        speaker: 'player',
+        text: '😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Den einzigen Schlüssel hatte ich. Der Raum war immer abgeschlossen.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und stand da schon ein Schreibtisch?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Ein Schreibtisch? In meinem Lagerraum? Was soll ich denn da machen? Meine Bierbestände verwalten?',
+      },
+      {
+        speaker: 'player',
+        text: 'Würde mich jetzt nicht wundern.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Nein, da war keiner.',
+      },
+      {
+        speaker: 'player',
+        text: 'Wann hat er denn den Schlüssel bekommen?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Erst nach dem Lichtblitz. Da meinte er, er braucht unbedingt ein Büro für seine Ermittlungen.',
       },
     ],
   },
@@ -2602,7 +4520,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Was hast du beim Lichtblitz gesehen?',
+        text: 'Was hast du eigentlich gesehen, als es geblitzt hat?',
       },
       {
         speaker: 'npc',
@@ -2616,7 +4534,25 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       {
         speaker: 'npc',
         speakerName: 'Wirt',
-        text: 'Ich hab aus dem Fenster geschaut. Direkt danach kam unser Meisterdetektiv aus Richtung Glockenturm. Mehr hab ich nicht gesehen.',
+        text: 'Dann hab ich erst mal aus dem Fenster geschaut, was da los ist.',
+      },
+      {
+        speaker: 'player',
+        text: 'Hast du jemanden gesehen?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Ja, unseren Meisterdetektiv. Der kam direkt danach aus Richtung Glockenturm.',
+      },
+      {
+        speaker: 'player',
+        text: 'Bist du dir sicher?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Wirt',
+        text: 'Ja, so viele Meisterdetektive haben wir hier zum Glück nicht.',
       },
     ],
   },
@@ -2627,12 +4563,12 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
     lines: [
       {
         speaker: 'player',
-        text: 'Wo warst du, als es geblitzt hat?',
+        text: 'Weißt du noch, wo du beim Lichtblitz warst?',
       },
       {
         speaker: 'npc',
         speakerName: 'Köchin',
-        text: 'In der Werkstatt. Ich hatte unsere Küchenuhr zur Reparatur gebracht und wollte sie abholen.',
+        text: 'In der Uhrmacherwerkstatt. Ich wollte unsere Küchenuhr abholen, die ich zur Reparatur gebracht hatte.',
       },
       {
         speaker: 'player',
@@ -2642,6 +4578,38 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
         speaker: 'npc',
         speakerName: 'Köchin',
         text: 'Ja, wir haben uns noch unterhalten, als es draußen plötzlich so hell wurde.',
+      },
+      {
+        speaker: 'player',
+        text: 'Und dann?',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Dann hab ich mich erst mal furchtbar erschrocken!',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Dir geht\'s aber gut, oder? Du siehst ein bisschen gestresst aus.',
+      },
+      {
+        speaker: 'player',
+        text: 'Mir geht\'s gut. Ich versuche nur herauszufinden, was passiert ist.',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Ich hätte da vielleicht noch was für dich …',
+      },
+      {
+        speaker: 'player',
+        text: 'Bitte keinen Hokuspokus. 😂',
+      },
+      {
+        speaker: 'npc',
+        speakerName: 'Köchin',
+        text: 'Ach, ihr seid doch alle gleich!',
       },
     ],
   },
@@ -2842,6 +4810,50 @@ export const STORY_SEQUENCE_REPLAY_OPTIONS: readonly StorySequenceReplayOption[]
     {
       sequenceId: 'chapter4-closing-return',
       label: 'D7.2 — Kapitel-4-Abschluss (Rückkehr)',
+    },
+    {
+      sequenceId: 'clock-tower-reunion',
+      label: 'E1.2 — Wiedersehen im Glockenturm',
+    },
+    {
+      sequenceId: 'memory-socket-completion',
+      label: 'E2.2 — Erinnerungsfassungen abgeschlossen',
+    },
+    {
+      sequenceId: 'rhythm-mechanism-completion',
+      label: 'E3 — Taktwerk synchronisiert',
+    },
+    {
+      sequenceId: 'fifth-socket-revelation',
+      label: 'E4.2 — Erkenntnis der fünften Fassung',
+    },
+    {
+      sequenceId: 'midnight-restoration',
+      label: 'E5 — Mitternacht',
+    },
+    {
+      sequenceId: 'clock-tower-farewell',
+      label: 'E6 — Gemeinsamer Abschied',
+    },
+    {
+      sequenceId: 'winterheim-departure',
+      label: 'E7 — Winterheim verlassen',
+    },
+    {
+      sequenceId: 'topic-freund-winterheim-creation',
+      label: 'E1.2 — Winterheim erschaffen',
+    },
+    {
+      sequenceId: 'topic-freund-tower-accident',
+      label: 'E1.2 — Was im Turm passiert ist',
+    },
+    {
+      sequenceId: 'topic-freund-who-is-responsible',
+      label: 'E1.2 — Wer verantwortlich ist',
+    },
+    {
+      sequenceId: 'topic-freund-how-clock-works',
+      label: 'E1.2 — Wie die Uhr funktioniert',
     },
     {
       sequenceId: 'confrontation-confession',

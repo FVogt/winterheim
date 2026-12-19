@@ -17,6 +17,7 @@ dist-ssr
 /.cursor/
 /PROJECT_CONTEXT.md
 /CHAPTER_*.md
+/GP*_Dialoge.md
 
 # Environment files
 .env

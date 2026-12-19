@@ -65,11 +65,18 @@ export const BESTE_FREUNDIN_CHARACTER: CharacterDefinition = {
   position: 'center',
 };
 
-/** Exploration sprite only — never used as a dialogue portrait. */
+/** Exploration sprite; also used at reduced scale in the E6 farewell dialogue. */
 export const HUND_CHARACTER: CharacterDefinition = {
   id: 'hund',
   displayName: 'Hund',
   imageSrc: publicUrl('characters/Hund.png'),
+  position: 'center',
+};
+
+export const FREUND_CHARACTER: CharacterDefinition = {
+  id: 'freund',
+  displayName: 'Freund',
+  imageSrc: publicUrl('characters/Freund.png'),
   position: 'center',
 };
 
@@ -83,4 +90,5 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
   koechin: KOECHIN_CHARACTER,
   'beste-freundin': BESTE_FREUNDIN_CHARACTER,
   hund: HUND_CHARACTER,
+  freund: FREUND_CHARACTER,
 };

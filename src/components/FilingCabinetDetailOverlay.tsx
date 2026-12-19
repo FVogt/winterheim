@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { publicUrl } from '../assets/publicUrl';
 
 type FilingCabinetContentId =
   | 'second-letter'
@@ -13,6 +14,10 @@ type FilingCabinetDetailOverlayProps = {
   onClose: () => void;
 };
 
+const DRAWER_BASE_SRC = publicUrl('scenes/drawer-base.webp');
+const DRAWER_LETTER_SRC = publicUrl('scenes/drawer-letter.png');
+const DRAWER_STENCIL_SRC = publicUrl('scenes/drawer-stencil.png');
+
 const SECOND_LETTER_DESCRIPTION =
   'Ein Stück eines zerrissenen Briefes. Die ausgefranste Kante könnte zu einem anderen Briefstück passen.';
 
@@ -21,6 +26,59 @@ const BRASS_STENCIL_DESCRIPTION =
 
 const INVESTIGATION_FILES_DESCRIPTION =
   "Mehrere sorgfältig beschriftete Akten. Darunter: 'Die verschwundenen Socken', 'Verdächtige Bewegungen am Kühlschrank' und 'Operation Kristallweizen'. Offenbar nimmt hier jemand seine Arbeit sehr ernst.";
+
+const HOTSPOTS: ReadonlyArray<{
+  id: FilingCabinetContentId;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}> = [
+  {
+    id: 'second-letter',
+    label: 'Zweite Briefhälfte',
+    x: 12,
+    y: 6,
+    width: 36,
+    height: 44,
+  },
+  {
+    id: 'brass-stencil',
+    label: 'Messingschablone',
+    x: 58,
+    y: 3,
+    width: 27,
+    height: 44,
+  },
+  {
+    id: 'investigation-files',
+    label: 'Ermittlungsakten',
+    x: 20,
+    y: 51,
+    width: 57,
+    height: 40,
+  },
+];
+
+function drawerIntroText(
+  secondLetterTaken: boolean,
+  brassStencilTaken: boolean,
+): string {
+  if (secondLetterTaken && brassStencilTaken) {
+    return 'In der Schublade liegen nur noch die Ermittlungsakten.';
+  }
+
+  if (!secondLetterTaken && !brassStencilTaken) {
+    return 'In der geöffneten Schublade liegen mehrere Dinge. Tippe auf eines, um es genauer zu untersuchen.';
+  }
+
+  if (!secondLetterTaken) {
+    return 'In der geöffneten Schublade liegen noch die zweite Briefhälfte und die Ermittlungsakten. Tippe auf eines, um es genauer zu untersuchen.';
+  }
+
+  return 'In der geöffneten Schublade liegen noch die Messingschablone und die Ermittlungsakten. Tippe auf eines, um es genauer zu untersuchen.';
+}
 
 export function FilingCabinetDetailOverlay({
   secondLetterTaken,
@@ -33,6 +91,14 @@ export function FilingCabinetDetailOverlay({
     null,
   );
 
+  useEffect(() => {
+    if (selectedId === 'second-letter' && secondLetterTaken) {
+      setSelectedId(null);
+    } else if (selectedId === 'brass-stencil' && brassStencilTaken) {
+      setSelectedId(null);
+    }
+  }, [selectedId, secondLetterTaken, brassStencilTaken]);
+
   const selectedDescription =
     selectedId === 'second-letter'
       ? SECOND_LETTER_DESCRIPTION
@@ -41,6 +107,16 @@ export function FilingCabinetDetailOverlay({
         : selectedId === 'investigation-files'
           ? INVESTIGATION_FILES_DESCRIPTION
           : null;
+
+  const visibleHotspots = HOTSPOTS.filter((hotspot) => {
+    if (hotspot.id === 'second-letter') {
+      return !secondLetterTaken;
+    }
+    if (hotspot.id === 'brass-stencil') {
+      return !brassStencilTaken;
+    }
+    return true;
+  });
 
   return (
     <div
@@ -64,78 +140,66 @@ export function FilingCabinetDetailOverlay({
         </div>
 
         <p className="letter-tray-overlay__intro">
-          In der geöffneten Schublade liegen mehrere Dinge. Tippe auf eines, um
-          es genauer zu untersuchen.
+          {drawerIntroText(secondLetterTaken, brassStencilTaken)}
         </p>
 
-        <div className="letter-tray-overlay__list">
-          <button
-            type="button"
-            className={[
-              'letter-tray-overlay__item',
-              selectedId === 'second-letter'
-                ? 'filing-cabinet-detail-overlay__item--selected'
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            onClick={() => setSelectedId('second-letter')}
-          >
-            <span className="letter-tray-overlay__item-title">
-              Zweite Briefhälfte
-            </span>
-            <span className="letter-tray-overlay__item-preview">
-              {secondLetterTaken
-                ? 'Bereits aufgenommen.'
-                : 'Zerrissenes Briefstück.'}
-            </span>
-          </button>
+        <div className="filing-cabinet-detail-overlay__stage">
+          <img
+            className="filing-cabinet-detail-overlay__layer"
+            src={DRAWER_BASE_SRC}
+            alt=""
+            draggable={false}
+          />
+          {!secondLetterTaken ? (
+            <img
+              className="filing-cabinet-detail-overlay__layer"
+              src={DRAWER_LETTER_SRC}
+              alt=""
+              draggable={false}
+            />
+          ) : null}
+          {!brassStencilTaken ? (
+            <img
+              className="filing-cabinet-detail-overlay__layer"
+              src={DRAWER_STENCIL_SRC}
+              alt=""
+              draggable={false}
+            />
+          ) : null}
 
-          <button
-            type="button"
-            className={[
-              'letter-tray-overlay__item',
-              selectedId === 'brass-stencil'
-                ? 'filing-cabinet-detail-overlay__item--selected'
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            onClick={() => setSelectedId('brass-stencil')}
-          >
-            <span className="letter-tray-overlay__item-title">
-              Messingschablone
-            </span>
-            <span className="letter-tray-overlay__item-preview">
-              {brassStencilTaken
-                ? 'Bereits aufgenommen.'
-                : 'Messingplatte mit Aussparungen.'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={[
-              'letter-tray-overlay__item',
-              selectedId === 'investigation-files'
-                ? 'filing-cabinet-detail-overlay__item--selected'
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            onClick={() => setSelectedId('investigation-files')}
-          >
-            <span className="letter-tray-overlay__item-title">
-              Ermittlungsakten
-            </span>
-            <span className="letter-tray-overlay__item-preview">
-              Sorgfältig beschriftete Akten.
-            </span>
-          </button>
+          {visibleHotspots.map((hotspot) => {
+            const isSelected = selectedId === hotspot.id;
+            return (
+              <button
+                key={hotspot.id}
+                type="button"
+                className={[
+                  'filing-cabinet-detail-overlay__hotspot',
+                  isSelected
+                    ? 'filing-cabinet-detail-overlay__hotspot--selected'
+                    : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                style={{
+                  left: `${hotspot.x}%`,
+                  top: `${hotspot.y}%`,
+                  width: `${hotspot.width}%`,
+                  height: `${hotspot.height}%`,
+                }}
+                aria-label={hotspot.label}
+                aria-pressed={isSelected}
+                onClick={() => setSelectedId(hotspot.id)}
+              />
+            );
+          })}
         </div>
 
         {selectedDescription ? (
-          <div className="filing-cabinet-detail-overlay__detail" aria-live="polite">
+          <div
+            className="filing-cabinet-detail-overlay__detail"
+            aria-live="polite"
+          >
             <p className="filing-cabinet-detail-overlay__detail-text">
               {selectedDescription}
             </p>

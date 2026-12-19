@@ -49,6 +49,8 @@ export const SCENE_CHARACTER_PLACEMENTS: SceneCharacterPlacement[] = [
     x: 85,
     y: 97,
     heightPercent: 58,
+    // Wide transparent PNG; keep taps on the body and clear of the recipe book.
+    hitbox: { left: 45, top: 5, width: 46, height: 92 },
     label: 'Mama',
     inspectionText: 'Das gibt\'s doch nicht. Das ist tatsächlich deine Mama!',
   },
@@ -64,7 +66,7 @@ export const SCENE_CHARACTER_PLACEMENTS: SceneCharacterPlacement[] = [
     hitbox: { left: 30, top: 4, width: 40, height: 74 },
     label: 'Papa',
     inspectionText:
-      'Papa steht zwischen Bauplänen und Ordnern. Natürlich hat er alles ausgedruckt.',
+      'Papa steht zwischen seinen Bauplänen und Ordnern. Natürlich ist wieder alles fein säuberlich ausgedruckt und abgeheftet.',
   },
   {
     id: 'schwester',
@@ -74,11 +76,11 @@ export const SCENE_CHARACTER_PLACEMENTS: SceneCharacterPlacement[] = [
     x: 87,
     y: 99,
     heightPercent: 56,
-    // Tap target follows visible body including boots; avoid padded PNG margins.
-    hitbox: { left: 30, top: 4, width: 40, height: 88 },
+    // Body hit starts right of the torn letter so counter taps stay reachable.
+    hitbox: { left: 48, top: 4, width: 38, height: 88 },
     label: 'Schwester',
     inspectionText:
-      'Deine Schwester steht vor dem Tresen, als gehöre das Postamt schon lange zu ihr.',
+      'Na schau mal einer an. Deine Schwester hat hier tatsächlich einen eigenen Arbeitsplatz.',
   },
   {
     id: 'detective',
@@ -93,7 +95,7 @@ export const SCENE_CHARACTER_PLACEMENTS: SceneCharacterPlacement[] = [
     hitbox: { left: 20, top: 2, width: 54, height: 94 },
     label: 'Meisterdetektiv',
     inspectionText:
-      'Der selbsternannte Meisterdetektiv. Mantel, Notizbuch, Haltung – alles Theater, aber mit Herz.',
+      'Da steht er also. Der wahrscheinlich einzige selbsternannte Meisterdetektiv der Welt.',
   },
   {
     id: 'bruder',
@@ -107,7 +109,7 @@ export const SCENE_CHARACTER_PLACEMENTS: SceneCharacterPlacement[] = [
     hitbox: { left: 28, top: 2, width: 42, height: 93 },
     label: 'Bruder',
     inspectionText:
-      'Dein Bruder steht zwischen Hanteln und Gummimatten, als wäre das hier sein zweites Wohnzimmer.',
+      'Natürlich findest du deinen Bruder zwischen Hanteln und Trainingsgeräten. Wo auch sonst?',
   },
   {
     id: 'beste-freundin',
@@ -150,38 +152,55 @@ export const SCENE_CHARACTER_PLACEMENTS: SceneCharacterPlacement[] = [
     hitbox: { left: 16, top: 2, width: 50, height: 80 },
     label: 'Köchin',
     inspectionText:
-      'Die Köchin steht im Gastraum – und du wette, sie hat schon wieder für alle mitgekocht.',
+      'Die Köchin des Gasthauses. Wenn sie genauso gut kocht wie daheim, werde ich hier wohl öfter vorbeischauen.',
   },
   {
     id: 'hideout-dog-guarding',
     characterId: 'hund',
     sceneId: 'wood-storage',
-    // Sitting on the red blanket, visually blocking package/key.
-    x: 48,
-    y: 68,
-    heightPercent: 33,
-    // Opaque body fills most of the canvas; keep a usable tap core.
-    hitbox: { left: 22, top: 18, width: 56, height: 72 },
+    // Sitting on the red blanket, visually blocking package/key/frame.
+    // Sized to the seated sprite on the blanket (not the full shelf height).
+    x: 49,
+    y: 70,
+    heightPercent: 28,
+    // Hund.png opaque body ~10–95% × 6–93%; keep the tap target on that mass.
+    hitbox: { left: 14, top: 6, width: 70, height: 88 },
     label: 'Hund',
     inspectionText:
-      'Der Hund sitzt stolz auf seiner Decke und bewacht Paket, Rahmen und Schlüssel, als wäre das hier eine Drachenhöhle.',
+      'SAMMYYYY!\n\nSammy flippt völlig aus und springt vor Freude an dir hoch.\n\nNa toll, diesmal hat er nicht nur deinen Schuh geklaut. Seine gesammelten Schätze will er dir offensichtlich nicht freiwillig überlassen.',
     isVisible: (flags) => !flags.dogDistracted,
   },
   {
     id: 'hideout-dog-distracted',
     characterId: 'hund',
     sceneId: 'wood-storage',
-    // Center-bottom open floor on the paw trail; waiting for a walk.
-    x: 36,
-    y: 98,
+    // Foreground paw-trail floor; ~22% taller than guarding (28) for near-camera scale.
+    // Feet stay at y; height grows upward via translate(-50%, -100%).
+    x: 34,
+    y: 97,
     heightPercent: 34,
-    // Body hit stays on the dog; clear of package/frame/key/socks/slippers.
-    hitbox: { left: 28, top: 22, width: 44, height: 68 },
+    // Same relative tap target on the sprite box (scales with heightPercent).
+    hitbox: { left: 14, top: 6, width: 70, height: 88 },
     contactShadow: true,
     label: 'Hund',
     inspectionText:
-      'Abgelenkt, zufrieden und immer noch überzeugt, der heimliche Herrscher des Holzlagers zu sein.',
+      'Sammy ist beschäftigt. Ein seltener Moment, in dem du tatsächlich mal etwas erledigen kannst, ohne dass er an dir hochspringt.',
     isVisible: (flags) => flags.dogDistracted,
+  },
+  {
+    id: 'freund',
+    characterId: 'freund',
+    sceneId: 'clock-tower',
+    // Slightly right of center on the foreground carpet; clear of exit/desk.
+    x: 62,
+    y: 96,
+    heightPercent: 58,
+    contactShadow: true,
+    // Opaque body; keep mechanism, pendulum, workbench and doorway tappable.
+    hitbox: { left: 28, top: 2, width: 42, height: 94 },
+    label: 'Freund',
+    inspectionText: 'Da steht er. Endlich.',
+    isVisible: (flags) => flags.chapter4TransitionSeen,
   },
 ];
 

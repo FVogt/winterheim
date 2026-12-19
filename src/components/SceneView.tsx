@@ -1,9 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { CHARACTERS } from '../data/characters';
 import type { CharacterDefinition } from '../data/characters';
 import type { SceneCharacterPlacement } from '../data/characterPlacements';
 import type { Scene } from '../data/types';
+import type { ProgressFlags } from '../game/types';
+import { getAmbientDustConfig } from '../data/ambientDust';
+import { getAmbientFireConfig } from '../data/ambientFire';
+import { getAmbientLightsConfig } from '../data/ambientLights';
+import { getAmbientOpticalViewerConfig } from '../data/ambientOpticalViewer';
+import { getAmbientSnowGlobeConfig } from '../data/ambientSnowGlobe';
+import { getAmbientSteamConfig } from '../data/ambientSteam';
+import { getCollectedItemRemovalsConfig } from '../data/collectedItemRemovals';
+import { getWindowSnowfallConfig } from '../data/windowSnowfall';
+import { AmbientDust } from './AmbientDust';
+import { AmbientFire } from './AmbientFire';
+import { AmbientLights } from './AmbientLights';
+import { AmbientOpticalViewer } from './AmbientOpticalViewer';
+import { AmbientSnowGlobe } from './AmbientSnowGlobe';
+import { AmbientSteam } from './AmbientSteam';
+import { CabinVillageLights } from './CabinVillageLights';
 import { CharacterLayer } from './CharacterLayer';
+import { CollectedItemRemovals } from './CollectedItemRemovals';
+import { SceneSnowfall } from './SceneSnowfall';
+import { WindowSnowfall } from './WindowSnowfall';
+import { TavernFloorGapSlide } from './TavernFloorGapSlide';
+import { WoodStorageFamilyPhoto } from './WoodStorageFamilyPhoto';
 
 type SceneViewProps = {
   scene: Scene;
@@ -11,6 +32,10 @@ type SceneViewProps = {
   dialogueCharacter?: CharacterDefinition | null;
   /** Scene-placed NPC sprites for exploration (hidden during dialogue). */
   explorationPlacements?: SceneCharacterPlacement[];
+  /** Progress flags for hotspot visibility gates (presentation + interaction targets). */
+  progressFlags: ProgressFlags;
+  /** Starthütte miniature village lights (presentation only). */
+  villageActivated?: boolean;
   /** DEV-only hotspot/hitbox overlay (controlled by GameScreen). */
   debugHotspots?: boolean;
   interactionDisabled?: boolean;
@@ -47,24 +72,33 @@ function measureContainedImageBox(img: HTMLImageElement): ContentBox {
 }
 
 /**
- * Renders the illustration with object-fit contain and overlays hotspots and
- * character placements on the actual painted image bounds (accounts for letterboxing).
+ * Renders the illustration sized to its intrinsic aspect ratio (no empty
+ * letterboxing in the scene chrome). Hotspots/decorations/snowfall stay locked
+ * to the measured painted image bounds for coordinate integrity.
  */
 export function SceneView({
   scene,
   dialogueCharacter = null,
   explorationPlacements = [],
+  progressFlags,
+  villageActivated = false,
   debugHotspots = false,
   interactionDisabled = false,
   onHotspotActivate,
 }: SceneViewProps) {
+  const rootRef = useRef<HTMLElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
   const [contentBox, setContentBox] = useState<ContentBox>(EMPTY_BOX);
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
 
+  const visibleHotspots = scene.hotspots.filter(
+    (hotspot) => hotspot.isVisible?.(progressFlags) ?? true,
+  );
+
   useEffect(() => {
     const img = imageRef.current;
+    const root = rootRef.current;
     if (!img) {
       return;
     }
@@ -78,12 +112,15 @@ export function SceneView({
 
     const observer = new ResizeObserver(updateBox);
     observer.observe(img);
+    if (root) {
+      observer.observe(root);
+    }
 
     return () => {
       img.removeEventListener('load', updateBox);
       observer.disconnect();
     };
-  }, [scene.illustrationSrc]);
+  }, [scene.illustrationSrc, scene.aspectRatio]);
 
   useEffect(() => {
     return () => {
@@ -113,9 +150,26 @@ export function SceneView({
 
   const showExplorationCharacters =
     !dialogueCharacter && explorationPlacements.length > 0;
+  const windowSnowfall = getWindowSnowfallConfig(scene.id);
+  const ambientFire = getAmbientFireConfig(scene.id);
+  const ambientLights = getAmbientLightsConfig(scene.id);
+  const ambientSteam = getAmbientSteamConfig(scene.id);
+  const ambientDust = getAmbientDustConfig(scene.id);
+  const ambientSnowGlobe = getAmbientSnowGlobeConfig(scene.id);
+  const ambientOpticalViewer = getAmbientOpticalViewerConfig(scene.id);
+  const collectedItemRemovals = getCollectedItemRemovalsConfig(scene.id);
 
   return (
-    <section className="scene-view" aria-label={scene.name}>
+    <section
+      ref={rootRef}
+      className="scene-view"
+      aria-label={scene.name}
+      style={
+        {
+          ['--scene-aspect-ratio']: String(scene.aspectRatio),
+        } as CSSProperties
+      }
+    >
       <img
         ref={imageRef}
         className="scene-view__illustration"
@@ -134,6 +188,48 @@ export function SceneView({
             height: contentBox.height,
           }}
         >
+          {collectedItemRemovals ? (
+            <CollectedItemRemovals
+              config={collectedItemRemovals}
+              progressFlags={progressFlags}
+            />
+          ) : null}
+          {scene.id === 'wood-storage' && !progressFlags.familyPhotoTaken ? (
+            <WoodStorageFamilyPhoto />
+          ) : null}
+          {scene.id === 'tavern' && !progressFlags.glassSlideTaken ? (
+            <TavernFloorGapSlide />
+          ) : null}
+          {scene.snowfall ? (
+            <SceneSnowfall
+              intensity={scene.snowfall === 'title' ? 'title' : 'scene'}
+            />
+          ) : null}
+          {windowSnowfall ? (
+            <WindowSnowfall
+              panes={windowSnowfall.panes}
+              flakePreset={windowSnowfall.flakePreset}
+            />
+          ) : null}
+          {ambientFire ? (
+            <AmbientFire
+              config={ambientFire}
+              progressFlags={progressFlags}
+            />
+          ) : null}
+          {ambientSteam ? <AmbientSteam config={ambientSteam} /> : null}
+          {ambientLights ? <AmbientLights config={ambientLights} /> : null}
+          {ambientDust ? <AmbientDust config={ambientDust} /> : null}
+          {ambientSnowGlobe ? (
+            <AmbientSnowGlobe config={ambientSnowGlobe} />
+          ) : null}
+          {ambientOpticalViewer ? (
+            <AmbientOpticalViewer
+              config={ambientOpticalViewer}
+              progressFlags={progressFlags}
+            />
+          ) : null}
+
           {showExplorationCharacters
             ? explorationPlacements.map((placement, placementIndex) => {
                 const character = CHARACTERS[placement.characterId];
@@ -215,6 +311,33 @@ export function SceneView({
               })
             : null}
 
+          <div className="scene-view__decoration-layer" aria-hidden="true">
+            {scene.id === 'start-cabin' ? (
+              <CabinVillageLights active={villageActivated} />
+            ) : null}
+            {visibleHotspots.map((hotspot) => {
+              if (!hotspot.decorationSrc) {
+                return null;
+              }
+
+              return (
+                <img
+                  key={`${hotspot.id}-decoration`}
+                  className="scene-view__hotspot-decoration"
+                  src={hotspot.decorationSrc}
+                  alt=""
+                  draggable={false}
+                  style={{
+                    left: `${hotspot.rect.x}%`,
+                    top: `${hotspot.rect.y}%`,
+                    width: `${hotspot.rect.width}%`,
+                    height: `${hotspot.rect.height}%`,
+                  }}
+                />
+              );
+            })}
+          </div>
+
           <div
             className={
               debugHotspots
@@ -222,7 +345,7 @@ export function SceneView({
                 : 'scene-view__hotspot-layer'
             }
           >
-            {scene.hotspots.map((hotspot, hotspotIndex) => {
+            {visibleHotspots.map((hotspot, hotspotIndex) => {
               const isActive = activeHotspotId === hotspot.id;
               const className = [
                 'scene-hotspot',

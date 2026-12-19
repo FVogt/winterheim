@@ -1,5 +1,4 @@
 import { CHEST_SYMBOLS, type ChestSymbolId } from '../data/chestLock';
-import { ITEMS } from '../data/items';
 
 type ChestLockOverlayProps = {
   solved: boolean;
@@ -9,7 +8,6 @@ type ChestLockOverlayProps = {
   onClose: () => void;
   onStepWheel: (index: number, direction: -1 | 1) => void;
   onTryOpen: () => void;
-  onTakeCrank: () => void;
   onReadRouteNote: () => void;
 };
 
@@ -21,7 +19,6 @@ export function ChestLockOverlay({
   onClose,
   onStepWheel,
   onTryOpen,
-  onTakeCrank,
   onReadRouteNote,
 }: ChestLockOverlayProps) {
   return (
@@ -47,32 +44,18 @@ export function ChestLockOverlay({
             <p className="chest-lock-overlay__message">
               {crankTaken
                 ? 'In der Truhe liegt ein Zettel.'
-                : 'Klick! Die Truhe öffnet sich.'}
+                : 'Die Truhe steht offen. Schau dir ihren Inhalt in der Hütte an.'}
             </p>
-            {!crankTaken ? (
-              <div className="chest-lock-overlay__crank">
-                <img
-                  className="chest-lock-overlay__crank-icon"
-                  src={ITEMS.crank.iconSrc}
-                  alt=""
-                  draggable={false}
-                />
-                <button
-                  type="button"
-                  className="overlay__primary"
-                  onClick={onTakeCrank}
-                >
-                  Kurbel aufnehmen
-                </button>
-              </div>
+            {/* Crank is collected via the scene chest hotspot, not this overlay. */}
+            {crankTaken ? (
+              <button
+                type="button"
+                className="overlay__primary"
+                onClick={onReadRouteNote}
+              >
+                Wegnotiz lesen
+              </button>
             ) : null}
-            <button
-              type="button"
-              className="overlay__primary"
-              onClick={onReadRouteNote}
-            >
-              Wegnotiz lesen
-            </button>
           </div>
         ) : (
           <>

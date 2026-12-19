@@ -12,7 +12,8 @@ export type SceneId =
   | 'wood-storage'
   | 'tavern'
   | 'cafe'
-  | 'preparation-room';
+  | 'preparation-room'
+  | 'clock-tower';
 
 /**
  * Starthütte scene — hotspot rects are percentages of the rendered PNG (1024×1536).
@@ -27,7 +28,7 @@ export const startCabinScene: Scene = {
       id: 'letter',
       label: 'Versiegelter Brief',
       inspectionText:
-        'Ein versiegelter Brief. Die Handschrift kommt dir bekannt vor.',
+        'Die Handschrift kommt dir verdächtig bekannt vor. Was hat er sich denn jetzt schon wieder ausgedacht?',
       rect: { x: 18, y: 66, width: 25, height: 9 },
     },
     {
@@ -76,14 +77,14 @@ export const startCabinScene: Scene = {
       id: 'fireplace',
       label: 'Kamin',
       inspectionText:
-        'Das Feuer knistert gemütlich. Zumindest musst du hier nicht frieren.',
+        'Schön warm hier. Bei der Kälte draußen würdest du am liebsten einfach vor dem Kamin sitzen bleiben.',
       rect: { x: 1, y: 16, width: 23, height: 28 },
     },
     {
       id: 'bed',
       label: 'Bett',
       inspectionText:
-        'Sieht ziemlich gemütlich aus. Aber du hast gerade andere Dinge zu tun.',
+        'Das Bett sieht schon ziemlich gemütlich aus. Aber ein kleines Schläfchen muss wohl noch warten.',
       rect: { x: 0, y: 48, width: 22, height: 16 },
     },
     {
@@ -104,12 +105,13 @@ export const villageSquareScene: Scene = {
   name: 'Dorfplatz',
   aspectRatio: 786 / 896,
   illustrationSrc: publicUrl('scenes/village-square.png'),
+  snowfall: true,
   hotspots: [
     {
       id: 'christmas-tree',
       label: 'Weihnachtsbaum',
       inspectionText:
-        'Ein wunderschön geschmückter Weihnachtsbaum. Hier hat sich jemand wirklich Mühe gegeben.',
+        'Wow, der Weihnachtsbaum ist fast so schön wie unserer daheim!',
       rect: { x: 36, y: 16, width: 27, height: 50 },
     },
     {
@@ -137,16 +139,20 @@ export const villageSquareScene: Scene = {
       id: 'bakery',
       label: 'Bäckerei',
       inspectionText:
-        'Aus der Bäckerei duftet es nach frisch gebackenen Plätzchen. Irgendwie kommt dir dieser Duft bekannt vor.',
+        'Hier riecht es verdächtig nach selbst gebackenen Plätzchen. Irgendwie erinnert dich der Duft an zu Hause.',
       rect: { x: 2, y: 22, width: 28, height: 33 },
     },
     {
       id: 'theft-snow-tracks',
       label: 'Spuren im Schnee',
+      // Neutral early-Ch2 copy; package-aware line is applied in interactions
+      // once learnedMissingPackageStory is set.
       inspectionText:
-        'Im Schnee vor dem Zaun erkennst du eine Spur. Kleine Pfotenabdrücke führen von der Stelle weg, an der das Paket gelegen haben soll.',
+        'Im Schnee vor dem Zaun entdeckst du kleine Pfotenabdrücke. Sie führen vom Dorfplatz weg.',
       // Snow in front of the tree fence; below the tree hotspot, clear of well/board.
       rect: { x: 40, y: 68, width: 22, height: 14 },
+      // Chapter 2 evidence — hidden for the entire Chapter 1 village visit.
+      isVisible: (flags) => flags.chapter1TransitionSeen,
     },
   ],
 };
@@ -164,28 +170,34 @@ export const bakeryScene: Scene = {
     {
       id: 'cookies',
       label: 'Plätzchen',
-      inspectionText: 'Bei dem Duft könntest du direkt alle aufessen.',
-      rect: { x: 28, y: 39, width: 26, height: 12 },
+      inspectionText:
+        'Die sehen aus wie Mamas Plätzchen. Da kann man bestimmt schon mal eins probieren.',
+      // Glass dome + trays on the left counter; kept clear of the beer glass.
+      rect: { x: 29, y: 39, width: 23, height: 11 },
     },
     {
       id: 'oven',
       label: 'Steinofen',
       inspectionText:
         'Hier ist es mindestens genauso gemütlich wie in der Starthütte.',
-      rect: { x: 38, y: 18, width: 30, height: 24 },
+      // Stone arch and fire only; ends above the countertop objects.
+      rect: { x: 40, y: 18, width: 24, height: 17 },
     },
     {
       id: 'recipe-book',
       label: 'Rezeptbuch',
-      inspectionText: 'Ein dickes Buch voller handgeschriebener Rezepte.',
-      rect: { x: 68, y: 36, width: 22, height: 15 },
+      inspectionText:
+        'Ein dickes Buch voller handgeschriebener Rezepte. Vielleicht verrät dir Mama ja endlich mal ihre Geheimrezepte.',
+      // Open book on the red cloth; clear of beer and Mama's body hitbox.
+      rect: { x: 63, y: 40, width: 18, height: 12 },
     },
     {
       id: 'wheat-beer',
       label: 'Kristallweizen',
       inspectionText:
         'Natürlich. Das hätte dich jetzt auch gewundert, wenn hier keins gestanden hätte.',
-      rect: { x: 55, y: 34, width: 11, height: 15 },
+      // Tall glass on the runner; distinct gap from cookies, oven, and book.
+      rect: { x: 53, y: 36, width: 9, height: 13 },
     },
     {
       id: 'flour-sacks',
@@ -197,10 +209,13 @@ export const bakeryScene: Scene = {
     {
       id: 'bakery-paw-prints',
       label: 'Pfotenabdrücke am Boden',
+      // Neutral Ch2 inspection; ownership comes from Mama dialogue later.
       inspectionText:
         'Am Boden nahe dem Eingangsbereich sind mehlige Pfotenabdrücke zu sehen. Irgendwer kennt diesen Besuch sicher.',
       // Floor between flour sacks and rug; natural entrance-adjacent inspection.
       rect: { x: 30, y: 74, width: 22, height: 12 },
+      // Chapter 2 evidence — hidden during Chapter 1 bakery visits.
+      isVisible: (flags) => flags.chapter1TransitionSeen,
     },
   ],
 };
@@ -227,7 +242,7 @@ export const clockmakerWorkshopScene: Scene = {
       id: 'old-clocks',
       label: 'Alte Uhren',
       inspectionText:
-        'Eine Sammlung alter Uhren. Keine davon zeigt 23:59 – aus Prinzip.',
+        'Bei den ganzen Uhren müsste Papa eigentlich immer wissen, wie spät es ist.',
       // Grandfather clock on the far right; kept clear of Papa's body hitbox.
       rect: { x: 91, y: 10, width: 8, height: 34 },
     },
@@ -259,7 +274,7 @@ export const clockmakerWorkshopScene: Scene = {
       id: 'drink',
       label: 'Getränk',
       inspectionText:
-        'Ein angebrochenes Kristallweizen. Papa nennt das „Denkhilfe“.',
+        'Ein angebrochenes Kristallweizen. Na, da haben sich Mama und Papa mal wieder abgesprochen.',
       // Mug near the window; ambient, kept off the notebook.
       rect: { x: 13, y: 46, width: 9, height: 9 },
     },
@@ -275,37 +290,37 @@ export const clockmakerWorkshopScene: Scene = {
       id: 'workshop-magnet',
       label: 'Magnet',
       inspectionText: 'Ein kleiner, aber überraschend kräftiger Hufeisenmagnet.',
-      // Horseshoe magnet; staggered above the screwdriver.
-      rect: { x: 45, y: 47, width: 7, height: 8 },
+      // Red horseshoe on the mat; clear of screwdriver and spanner.
+      rect: { x: 41, y: 50, width: 8, height: 5 },
     },
     {
       id: 'workshop-screwdriver',
       label: 'Schraubenzieher',
       inspectionText: 'Ein stabiler Schraubenzieher mit einem Holzgriff.',
-      // Horizontal screwdriver; offset down from the magnet.
-      rect: { x: 52, y: 51, width: 7, height: 7 },
+      // Horizontal shaft + wooden handle; below the metal samples.
+      rect: { x: 50.5, y: 52, width: 11.5, height: 5 },
     },
     {
       id: 'workshop-damaged-spanner',
       label: 'Beschädigter Schraubenschlüssel',
       inspectionText:
         'Ein beschädigter Schraubenschlüssel auf der Werkbank. An einer Backe fehlt ein kleines Metallstück.',
-      // Workbench tool cluster left of the screwdriver; distinct from it.
-      rect: { x: 39, y: 52, width: 8, height: 7 },
+      // Foreground tool on the mat, south of notebook / SW of magnet.
+      rect: { x: 37, y: 56, width: 9, height: 5 },
     },
     {
       id: 'brass-sample',
       label: 'Messingprobe',
       inspectionText: 'Eine rechteckige Messingprobe mit warmem Goldton.',
-      // Center 57%, 49.7% → top-left; height kept from overlapping the screwdriver.
-      rect: { x: 53.5, y: 47, width: 7, height: 4 },
+      // Gold block behind the screwdriver; clear of steel and tools.
+      rect: { x: 53, y: 46.5, width: 6, height: 5 },
     },
     {
       id: 'steel-sample',
       label: 'Stahlprobe',
       inspectionText: 'Eine rechteckige Metallprobe mit silbrig grauer Oberfläche.',
-      // Center 63.8%, 50.1% → top-left; clear of brass, tools and Papa.
-      rect: { x: 60.8, y: 48.1, width: 6, height: 4 },
+      // Silver block beside brass; kept left of Papa's body hitbox.
+      rect: { x: 60, y: 46.5, width: 6.5, height: 5 },
     },
   ],
 };
@@ -349,7 +364,7 @@ export const postOfficeScene: Scene = {
       id: 'mail-sorting',
       label: 'Sortierfächer',
       inspectionText:
-        'Hölzerne Sortierfächer voller Briefe und kleiner Päckchen.',
+        'Sogar die Briefe sind ordentlich einsortiert. Nicht schlecht!',
       // Center ~58%, 29%
       rect: { x: 48, y: 20, width: 20, height: 16 },
     },
@@ -365,13 +380,14 @@ export const postOfficeScene: Scene = {
       label: 'Zerrissener Brief',
       inspectionText:
         'Ein zerrissenes Briefstück mit einem roten Siegel. Die andere Hälfte fehlt.',
-      // Center ~79%, 51% — kept clear of Schwester below
-      rect: { x: 74, y: 48, width: 10, height: 7 },
+      // Counter letter; enlarged for mobile taps, clear of scale/string/Schwester hitbox.
+      rect: { x: 72, y: 46, width: 12, height: 9 },
     },
     {
       id: 'service-bell',
       label: 'Klingel',
-      inspectionText: 'Eine blanke Tresenklingel. Fast schon einladend.',
+      inspectionText:
+        'Wie oft kannst du wohl klingeln, bis deine Schwester genervt ist?',
       // Center ~15%, 50%
       rect: { x: 11, y: 46, width: 8, height: 8 },
     },
@@ -416,7 +432,7 @@ export const detectiveOfficeScene: Scene = {
       id: 'evidence-board',
       label: 'Ermittlungsbrett',
       inspectionText:
-        'Ein dicht bestücktes Ermittlungsbrett. Fotos, Fäden und Fragezeichen – viel Theorie, wenig Abschluss.',
+        'Ganz schön viele Bilder, Fäden und Fragezeichen. Sieht zumindest professionell aus.',
       // Corkboard under the Meisterdetektei sign.
       rect: { x: 24, y: 11, width: 40, height: 26 },
     },
@@ -464,7 +480,7 @@ export const detectiveOfficeScene: Scene = {
       id: 'detective-diploma',
       label: 'Detektiv-Diplom',
       inspectionText:
-        '„Diplom Meisterdetektiv“ – ausgestellt von… ihm selbst. Mit Kronensymbol und Siegel.',
+        'Ein Meisterdetektiv-Diplom, das er sich einfach selbst ausgestellt hat. Natürlich.',
       // Framed certificate on the left wall/shelf.
       rect: { x: 2, y: 25, width: 14, height: 11 },
     },
@@ -480,7 +496,7 @@ export const detectiveOfficeScene: Scene = {
       id: 'coffee-mug',
       label: 'Kaffeetasse',
       inspectionText:
-        'Eine dampfende Tasse mit Hirschmotiv. Der Kaffee ist noch warm – Ermittlungspause?',
+        'Ermittlungspause. Wahrscheinlich hat er sich die auch redlich verdient.',
       // Mug by the green banker's lamp; separated from the desk map.
       rect: { x: 10, y: 49, width: 7, height: 8 },
     },
@@ -525,7 +541,7 @@ export const gymScene: Scene = {
       id: 'training-plan',
       label: 'Trainingsplan',
       inspectionText:
-        'Brust, Rücken und Beine sind abgehakt. Cardio und Mobility… na ja.',
+        'Brust und Bizeps sind besonders ausführlich geplant. Bei Cardio sieht es etwas dürftig aus.',
       // Chalkboard on the left wall.
       rect: { x: 14, y: 20, width: 16, height: 14 },
     },
@@ -582,6 +598,8 @@ export const woodStorageScene: Scene = {
   name: 'Holzlager',
   aspectRatio: 1024 / 1536,
   illustrationSrc: publicUrl('scenes/wood-storage.png'),
+  // Artistic full-scene atmosphere (title intensity), not roof-accurate masking.
+  snowfall: 'title',
   hotspots: [
     {
       id: 'package-w17',
@@ -611,7 +629,7 @@ export const woodStorageScene: Scene = {
       id: 'socks',
       label: 'Socken',
       inspectionText:
-        'Ein Paar gestreifte Socken. Vermutlich ein weiterer Beweis für den guten Geschmack des Hundes.',
+        'Was genau Sammy an getragenen Socken so faszinierend findet, wirst du wohl nie verstehen.',
       // White knit socks with red stripes on the floor right of the blanket.
       rect: { x: 52, y: 64, width: 15, height: 8 },
     },
@@ -619,7 +637,7 @@ export const woodStorageScene: Scene = {
       id: 'slippers',
       label: 'Hausschuhe',
       inspectionText:
-        'Flauschige Hausschuhe. Irgendwer läuft jetzt barfuß durch Winterheim.',
+        'Natürlich liegen hier auch Schuhe. Wenigstens sind es diesmal nicht deine.',
       // Blue plaid slippers with fleece lining, right of the socks.
       rect: { x: 68, y: 61, width: 16, height: 9 },
     },
@@ -683,16 +701,16 @@ export const tavernScene: Scene = {
       label: 'Kaminablage',
       inspectionText:
         'Kerzen, Tannenzweige und ein kleiner Hirsch schmücken die Kaminablage. Das Feuer darunter verbreitet eine angenehme Wärme.',
-      // Mantel shelf above the firebox; not the fire itself.
-      rect: { x: 1, y: 27, width: 15, height: 10 },
+      // Mantel shelf above the firebox; ends before the bookshelf (no HS overlap).
+      rect: { x: 1, y: 27, width: 13, height: 10 },
     },
     {
       id: 'bar-counter',
       label: 'Tresen',
       inspectionText:
         'Ein massiver Holztresen mit Krügen, einem Tablett und allerlei Kleinigkeiten. Hier wurde bestimmt schon der eine oder andere lustige Abend verbracht.',
-      // Countertop surface; kept above the stool seats and clear of Wirt.
-      rect: { x: 58, y: 48, width: 26, height: 12 },
+      // Countertop left of Wirt's head/torso hitbox (characters win overlaps).
+      rect: { x: 58, y: 48, width: 22, height: 7 },
     },
     {
       id: 'door-shelf',
@@ -707,32 +725,32 @@ export const tavernScene: Scene = {
       label: 'Fässer',
       inspectionText:
         'Mehrere Holzfässer. Was wohl darin ist? Bei diesem Wirt hast du da so eine Vermutung.',
-      // Barrel between fireplace and bookshelf.
-      rect: { x: 15, y: 52, width: 12, height: 14 },
+      // Barrel between fireplace and bookshelf; kept left of Köchin hitbox.
+      rect: { x: 14, y: 53, width: 10, height: 13 },
     },
     {
       id: 'barrels-right',
       label: 'Fässer',
       inspectionText:
         'Mehrere Holzfässer. Was wohl darin ist? Bei diesem Wirt hast du da so eine Vermutung.',
-      // Foreground barrel with sack in the lower-right corner.
-      rect: { x: 86, y: 80, width: 13, height: 16 },
+      // Foreground barrel/sack; kept right of Wirt hitbox.
+      rect: { x: 91, y: 82, width: 9, height: 14 },
     },
     {
       id: 'floor-gap',
       label: 'Bodenspalte',
       inspectionText:
         'Zwischen den Holzdielen steckt eine kleine Glasplatte mit einem metallischen Rahmen. Mit den Fingern kommst du allerdings nicht tief genug hinein.',
-      // Actual horizontal plank crack between the NPCs (source ~38–67% × 80–84%).
-      rect: { x: 38, y: 80, width: 29, height: 5 },
+      // Plank crack between the NPCs; slightly taller for touch, clear of Wirt.
+      rect: { x: 38, y: 79, width: 28, height: 7 },
     },
     {
       id: 'seating-bench',
       label: 'Sitzbank',
       inspectionText:
         'Eine gemütliche Sitzbank am Fenster, mit Kissen und einem kleinen Tisch davor. Hier könnte man es sich stundenlang gemütlich machen.',
-      // Visible table/bench to the right of Köchin's hitbox (character taps win overlaps).
-      rect: { x: 40, y: 46, width: 14, height: 12 },
+      // Visible table/bench right of Köchin hitbox (character taps win overlaps).
+      rect: { x: 43, y: 48, width: 12, height: 11 },
     },
     {
       id: 'kitchen-area',
@@ -800,7 +818,7 @@ export const cafeScene: Scene = {
       id: 'cafe-seating-area',
       label: 'Sitzgruppe',
       inspectionText:
-        'Hier könnte man stundenlang sitzen, Kaffee trinken und über andere Leute reden.',
+        'Ein gemütliches Plätzchen für einen kurzen Kaffee. Also ungefähr drei bis vier Stunden.',
       // Right-side armchairs/tables; kept clear of the central NPC.
       rect: { x: 72, y: 62, width: 24, height: 26 },
     },
@@ -839,7 +857,7 @@ export const preparationRoomScene: Scene = {
       id: 'preparation-room-drawers',
       label: 'Schubladenschrank',
       inspectionText:
-        'Ein alter Schrank mit vielen kleinen, beschrifteten Schubladen. Eine davon steht ein kleines Stück offen.',
+        'Ein alter Schrank mit vielen kleinen, beschrifteten Schubladen. Eine der Schubladen scheint nicht ganz richtig zu schließen.',
       // Visible bank of small wooden drawers (above the workbench line).
       rect: { x: 31, y: 29, width: 20, height: 12 },
     },
@@ -886,6 +904,84 @@ export const preparationRoomScene: Scene = {
   ],
 };
 
+/**
+ * Glockenturm innen — hotspot rects are percentages of the rendered PNG (1025×1534).
+ * Accessible after the D7.2 Chapter 5 transition (E1.1).
+ */
+export const clockTowerScene: Scene = {
+  id: 'clock-tower',
+  name: 'Glockenturm',
+  description:
+    'Gewaltige Zahnräder, messingfarbene Verzierungen und ein großes Pendel bestimmen das Innere des Glockenturms. Durch die hohen Fenster blickst du auf das verschneite Winterheim. Das Uhrwerk steht vollkommen still.',
+  aspectRatio: 1025 / 1534,
+  illustrationSrc: publicUrl('scenes/clock-tower.png'),
+  hotspots: [
+    {
+      id: 'clock-tower-window',
+      label: 'Fenster',
+      inspectionText:
+        'Von hier oben kannst du fast ganz Winterheim überblicken. Das verschneite Dorf liegt ruhig unter dem nächtlichen Himmel.',
+      // Large arched window on the left overlooking the village.
+      rect: { x: 1, y: 8, width: 27, height: 40 },
+    },
+    {
+      id: 'clock-tower-bell',
+      label: 'Glocke',
+      inspectionText: 'Die große Glocke hängt reglos über dem Uhrwerk.',
+      // Brass bell hanging in the upper-right beams.
+      rect: { x: 70, y: 1, width: 26, height: 16 },
+    },
+    {
+      id: 'clock-tower-mechanism',
+      label: 'Großes Uhrwerk',
+      inspectionText:
+        'Fünf runde Fassungen umgeben das Zentrum des gewaltigen Uhrwerks. Alle fünf sind leer.',
+      // Central gear assembly with five empty memory sockets.
+      rect: { x: 28, y: 20, width: 44, height: 34 },
+    },
+    {
+      id: 'clock-tower-pendulum',
+      label: 'Pendel',
+      inspectionText: 'Das Pendel hängt reglos zwischen den Zahnrädern.',
+      // Golden pendulum disc below the main mechanism.
+      rect: { x: 36, y: 55, width: 28, height: 16 },
+    },
+    {
+      id: 'clock-tower-desk',
+      label: 'Arbeitstisch',
+      inspectionText:
+        'Auf dem Arbeitstisch liegen verschiedene Zeichnungen und handschriftliche Aufzeichnungen.',
+      // Tabletop only: drawings, books and notes — above stool/chest.
+      rect: { x: 3, y: 61, width: 29, height: 13 },
+    },
+    {
+      id: 'clock-tower-snow-globe',
+      label: 'Schneekugel',
+      inspectionText:
+        'In der kleinen Schneekugel erkennst du Winterheim wieder. Sie sieht genauso aus wie der Ort, an dem du gerade stehst.',
+      // On the workbench between notes and tools; replaceable SVG placeholder (E7).
+      rect: { x: 24, y: 53, width: 12, height: 13 },
+      decorationSrc: publicUrl('items/snow-globe.svg'),
+    },
+    {
+      id: 'clock-tower-tools',
+      label: 'Werkzeuge',
+      inspectionText:
+        'Hier liegen einige Werkzeuge. Offenbar wurde bis zuletzt am Uhrwerk gearbeitet.',
+      // Small tools on the right edge of the workbench surface (not the stool).
+      rect: { x: 33, y: 65, width: 11, height: 8 },
+    },
+    {
+      id: 'clock-tower-exit',
+      label: 'Turmtür',
+      inspectionText:
+        'Durch den steinernen Torbogen gelangst du zurück zum Dorfplatz.',
+      // Doorway arch and staircase only — above the red carpet.
+      rect: { x: 78, y: 38, width: 20, height: 34 },
+    },
+  ],
+};
+
 export const SCENES: Record<SceneId, Scene> = {
   'start-cabin': startCabinScene,
   'village-square': villageSquareScene,
@@ -898,6 +994,7 @@ export const SCENES: Record<SceneId, Scene> = {
   tavern: tavernScene,
   cafe: cafeScene,
   'preparation-room': preparationRoomScene,
+  'clock-tower': clockTowerScene,
 };
 
 export function isSceneId(value: string): value is SceneId {
@@ -912,7 +1009,8 @@ export function isSceneId(value: string): value is SceneId {
     value === 'wood-storage' ||
     value === 'tavern' ||
     value === 'cafe' ||
-    value === 'preparation-room'
+    value === 'preparation-room' ||
+    value === 'clock-tower'
   );
 }
 

@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import {
   formatRouteText,
   getAppendableNeighbors,
   hasReachedDestination,
   isRouteDestination,
   ROUTE_EDGES,
+  ROUTE_NODE_LABEL_LAYOUT,
   ROUTE_NODE_LABELS,
   ROUTE_NODE_POSITIONS,
   ROUTE_START,
@@ -53,6 +55,41 @@ function nodeClassName(options: {
     .join(' ');
 }
 
+function NodeLabel({
+  nodeId,
+  x,
+  y,
+}: {
+  nodeId: RouteNodeId;
+  x: number;
+  y: number;
+}) {
+  const layout = ROUTE_NODE_LABEL_LAYOUT[nodeId];
+  const labelX = x + layout.dx;
+  const labelY = y + layout.dy;
+  const lineHeight = 3.15;
+
+  return (
+    <text
+      className="route-map__label"
+      x={labelX}
+      y={labelY}
+      textAnchor={layout.anchor}
+      pointerEvents="none"
+    >
+      {layout.lines.map((line, index) => (
+        <tspan
+          key={`${nodeId}-${index}`}
+          x={labelX}
+          dy={index === 0 ? 0 : lineHeight}
+        >
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
 export function RouteMapOverlay({
   route,
   feedback,
@@ -64,6 +101,7 @@ export function RouteMapOverlay({
   onReset,
   onSubmit,
 }: RouteMapOverlayProps) {
+  const [cluesOpen, setCluesOpen] = useState(false);
   const appendable = new Set(getAppendableNeighbors(route));
   const canSubmit = !solved && hasReachedDestination(route);
   const endpoint = route[route.length - 1] ?? ROUTE_START;
@@ -75,6 +113,11 @@ export function RouteMapOverlay({
     const b = route[index];
     selectedEdgeKeys.add(a < b ? `${a}|${b}` : `${b}|${a}`);
   }
+
+  const clueSummary =
+    clues.length === 0
+      ? 'Gesammelte Hinweise'
+      : `Gesammelte Hinweise (${clues.length})`;
 
   return (
     <div
@@ -111,18 +154,61 @@ export function RouteMapOverlay({
           <div className="route-map" aria-hidden={false}>
             <svg
               className="route-map__svg"
-              viewBox="0 0 100 92"
+              viewBox="0 0 100 78"
               role="img"
               aria-label="Dorfkarte mit markierten Orten"
             >
+              <defs>
+                <linearGradient
+                  id="routeMapParchment"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor="#efe0be" />
+                  <stop offset="45%" stopColor="#e4d1a6" />
+                  <stop offset="100%" stopColor="#d4bc88" />
+                </linearGradient>
+                <radialGradient id="routeMapGlow" cx="50%" cy="48%" r="55%">
+                  <stop offset="0%" stopColor="#fff6d4" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#fff6d4" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
               <rect
-                x="1"
-                y="1"
-                width="98"
-                height="90"
-                rx="4"
-                fill="#1a2f35"
-                stroke="#3d5a63"
+                width="100"
+                height="78"
+                rx="3.2"
+                fill="url(#routeMapParchment)"
+              />
+              <rect
+                x="1.5"
+                y="1.5"
+                width="97"
+                height="75"
+                rx="2.5"
+                fill="none"
+                stroke="#8b6914"
+                strokeWidth="1.05"
+              />
+              <rect
+                x="2.9"
+                y="2.9"
+                width="94.2"
+                height="72.2"
+                rx="1.9"
+                fill="none"
+                stroke="#c9a35a"
+                strokeWidth="0.4"
+                opacity="0.7"
+              />
+              <ellipse
+                cx="50"
+                cy="39"
+                rx="40"
+                ry="32"
+                fill="url(#routeMapGlow)"
               />
 
               {ROUTE_EDGES.map(([a, b]) => {
@@ -131,37 +217,39 @@ export function RouteMapOverlay({
                 const key = a < b ? `${a}|${b}` : `${b}|${a}`;
                 const selected = selectedEdgeKeys.has(key);
                 return (
-                  <line
-                    key={key}
-                    x1={from.x}
-                    y1={from.y}
-                    x2={to.x}
-                    y2={to.y}
-                    className={
-                      selected
-                        ? 'route-map__edge route-map__edge--selected'
-                        : 'route-map__edge'
-                    }
-                  />
+                  <g key={key}>
+                    <line
+                      x1={from.x}
+                      y1={from.y}
+                      x2={to.x}
+                      y2={to.y}
+                      className="route-map__edge-shadow"
+                    />
+                    <line
+                      x1={from.x}
+                      y1={from.y}
+                      x2={to.x}
+                      y2={to.y}
+                      className={
+                        selected
+                          ? 'route-map__edge route-map__edge--selected'
+                          : 'route-map__edge'
+                      }
+                    />
+                  </g>
                 );
               })}
 
               {(Object.keys(ROUTE_NODE_POSITIONS) as RouteNodeId[]).map(
                 (nodeId) => {
                   const pos = ROUTE_NODE_POSITIONS[nodeId];
-                  const label = ROUTE_NODE_LABELS[nodeId];
                   const className = nodeClassName({
                     nodeId,
                     route,
                     appendable,
                     solved,
                   });
-                  const labelOffsetY =
-                    pos.y < 20 ? 7.5 : pos.y > 70 ? -5.5 : 7.2;
-                  const textAnchor =
-                    pos.x <= 10 ? 'start' : pos.x >= 90 ? 'end' : 'middle';
-                  const labelX =
-                    pos.x <= 10 ? pos.x - 1.5 : pos.x >= 90 ? pos.x + 1.5 : pos.x;
+                  const isDestination = isRouteDestination(nodeId);
 
                   return (
                     <g key={nodeId} className={className}>
@@ -169,35 +257,85 @@ export function RouteMapOverlay({
                         className="route-map__hit"
                         cx={pos.x}
                         cy={pos.y}
-                        r="5.2"
+                        r="5.4"
                         onClick={() => {
                           if (!solved) {
                             onSelectNode(nodeId);
                           }
                         }}
                       />
-                      <circle
-                        className="route-map__dot"
-                        cx={pos.x}
-                        cy={pos.y}
-                        r="2.4"
-                        pointerEvents="none"
-                      />
-                      <text
-                        className="route-map__label"
-                        x={labelX}
-                        y={pos.y + labelOffsetY}
-                        textAnchor={textAnchor}
-                        pointerEvents="none"
-                      >
-                        {label}
-                      </text>
+                      {isDestination ? (
+                        <rect
+                          className="route-map__destination-mark"
+                          x={pos.x - 2.35}
+                          y={pos.y - 2.35}
+                          width="4.7"
+                          height="4.7"
+                          rx="0.55"
+                          transform={`rotate(45 ${pos.x} ${pos.y})`}
+                          pointerEvents="none"
+                        />
+                      ) : (
+                        <circle
+                          className="route-map__dot"
+                          cx={pos.x}
+                          cy={pos.y}
+                          r="2.35"
+                          pointerEvents="none"
+                        />
+                      )}
+                      <NodeLabel nodeId={nodeId} x={pos.x} y={pos.y} />
                     </g>
                   );
                 },
               )}
             </svg>
           </div>
+
+          <ul className="route-map-overlay__legend" aria-label="Kartenlegende">
+            <li>
+              <span
+                className="route-map-overlay__legend-swatch route-map-overlay__legend-swatch--start"
+                aria-hidden="true"
+              />
+              Start
+            </li>
+            <li>
+              <span
+                className="route-map-overlay__legend-swatch route-map-overlay__legend-swatch--visited"
+                aria-hidden="true"
+              />
+              Besucht
+            </li>
+            <li>
+              <span
+                className="route-map-overlay__legend-swatch route-map-overlay__legend-swatch--current"
+                aria-hidden="true"
+              />
+              Aktuell
+            </li>
+            <li>
+              <span
+                className="route-map-overlay__legend-swatch route-map-overlay__legend-swatch--next"
+                aria-hidden="true"
+              />
+              Wählbar
+            </li>
+            <li>
+              <span
+                className="route-map-overlay__legend-swatch route-map-overlay__legend-swatch--destination"
+                aria-hidden="true"
+              />
+              Mögl. Ziel
+            </li>
+            <li>
+              <span
+                className="route-map-overlay__legend-swatch route-map-overlay__legend-swatch--route"
+                aria-hidden="true"
+              />
+              Route
+            </li>
+          </ul>
 
           {!solved && neighbors.length > 0 ? (
             <div
@@ -225,9 +363,17 @@ export function RouteMapOverlay({
 
           <details
             className="route-map-overlay__clues"
-            open={clues.length > 0}
+            open={cluesOpen}
+            onToggle={(event) => {
+              setCluesOpen(event.currentTarget.open);
+            }}
           >
-            <summary>Gesammelte Hinweise</summary>
+            <summary>
+              <span className="route-map-overlay__clues-title">{clueSummary}</span>
+              <span className="route-map-overlay__clues-hint">
+                {cluesOpen ? 'einklappen' : 'aufklappen'}
+              </span>
+            </summary>
             {clues.length === 0 ? (
               <p className="route-map-overlay__clues-empty">
                 Du hast noch keine Hinweise zur Route gesammelt.
@@ -256,25 +402,27 @@ export function RouteMapOverlay({
         <div className="route-map-overlay__actions">
           {!solved ? (
             <>
+              <div className="route-map-overlay__actions-row">
+                <button
+                  type="button"
+                  className="route-map-overlay__secondary"
+                  onClick={onUndo}
+                  disabled={route.length <= 1}
+                >
+                  Schritt zurück
+                </button>
+                <button
+                  type="button"
+                  className="route-map-overlay__secondary"
+                  onClick={onReset}
+                  disabled={route.length <= 1}
+                >
+                  Route zurücksetzen
+                </button>
+              </div>
               <button
                 type="button"
-                className="route-map-overlay__secondary"
-                onClick={onUndo}
-                disabled={route.length <= 1}
-              >
-                Schritt zurück
-              </button>
-              <button
-                type="button"
-                className="route-map-overlay__secondary"
-                onClick={onReset}
-                disabled={route.length <= 1}
-              >
-                Route zurücksetzen
-              </button>
-              <button
-                type="button"
-                className="overlay__primary"
+                className="overlay__primary route-map-overlay__verify"
                 onClick={onSubmit}
                 disabled={!canSubmit}
               >

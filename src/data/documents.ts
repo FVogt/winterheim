@@ -24,7 +24,10 @@ export type DocumentId =
   | 'cafe-evening-records'
   | 'gym-notes-loans'
   | 'mechanical-event-strip'
-  | 'emergency-release-instructions-007';
+  | 'emergency-release-instructions-007'
+  | 'aufzeichnung-01-schneekugel'
+  | 'aufzeichnung-02-fassungen'
+  | 'aufzeichnung-03-letzter-versuch';
 
 export type GameDocument = {
   id: DocumentId;
@@ -38,23 +41,22 @@ export const DOCUMENTS: Record<DocumentId, GameDocument> = {
   letter: {
     id: 'letter',
     title: null,
-    body: `Hey mein Schatz,
+    body: `Hallooooo Schatzl ❤️
 
-wahrscheinlich fragst du dich gerade, wo du bist und was ich schon wieder angestellt habe.
+Du fragst dich bestimmt gerade, was ich mir jetzt schon wieder überlegt habe.
 
-Ausnahmsweise habe ich mir etwas ganz Besonderes für dich überlegt.
+Dieses Jahr wollte ich dir zu Weihnachten mal wieder etwas ganz Besonderes schenken. Aber einfach so bekommst du dein Geschenk natürlich nicht. Ein bisschen was musst du schon dafür tun. 😄
 
-Was genau, verrate ich dir natürlich noch nicht. Das wäre ja langweilig.
+Ich hab hier draußen eine kleine Überraschung für dich vorbereitet. Dafür musst du aber erst mal aus dieser Hütte rauskommen.
 
-Aber bevor du herausfindest, was draußen auf dich wartet, musst du erst einmal aus dieser Hütte entkommen.
+Einen kleinen Tipp bekommst du von mir: Bevor du bei der Kälte nach draußen gehst, solltest du vielleicht mal in deiner Winterjacke nachschauen.
 
-Einen kleinen Tipp gebe ich dir: Wer bei diesem Wetter nach draußen möchte, sollte vielleicht zuerst in seiner Winterjacke nachsehen.
+Viel Spaß beim Rätseln, mein Schatz.
 
-Und nein, du musst vorher nicht die Wäsche machen.
+Wir sehen uns gleich!
 
-Viel Spaß beim Rätseln. Wir sehen uns gleich!
-
-Ich liebe dich. ❤️`,
+Ich liebe dich. ❤️
+Dein Romanto`,
   },
   'puzzle-note': {
     id: 'puzzle-note',
@@ -161,25 +163,33 @@ Notiz: Lupe empfohlen. Die zugehörigen Pfotenabdrücke gleichen denen an der Ba
   'winterheim-draft-message': {
     id: 'winterheim-draft-message',
     title: 'Entwurf · Persönlich',
-    body: `Für dich, mein Schatz
+    body: `Hallooooo Schatzl ❤️
 
-Dieses Jahr wollte ich dir etwas schenken, das man nicht einfach kaufen kann.
+Du hast dich bestimmt schon gefragt, was ich mir dieses Jahr wieder zu Weihnachten für dich überlegt habe.
 
-Als ich diese seltsame Schneekugel entdeckt habe, hätte ich niemals gedacht, dass so etwas möglich ist.
+Als ich diese seltsame Schneekugel entdeckt habe und herausgefunden hab, was man damit alles machen kann, hatte ich eine Idee.
 
-Eine ganze Welt, erschaffen aus Erinnerungen, Gedanken und Wünschen.
+Was wäre, wenn ich einfach unsere eigene kleine Welt erschaffen würde?
 
-Also habe ich angefangen, unsere eigene kleine Welt zu bauen. Einen Ort voller Menschen, die uns wichtig sind. Voller Dinge, die uns zum Lachen bringen. Voller kleiner Erinnerungen an das, was wir gemeinsam erlebt haben.
+Eine Welt mit all den Menschen, die uns wichtig sind. Mit unseren Familien, unseren Freunden und natürlich auch mit Sammy, der wahrscheinlich wieder irgendeinen Blödsinn anstellt.
 
-Natürlich habe ich das nicht alleine hinbekommen. Zum Glück waren alle bereit, mir zu helfen.
+Eine Welt voller kleiner Erinnerungen an uns.
+
+An unsere gemeinsamen Sonntage, unsere Abende mit der Familie, unsere gemeinsamen Unternehmungen und all den Blödsinn, über den wir zusammen lachen können.
+
+Ich glaube, du weißt gar nicht, wie schön ich diese ganzen kleinen Momente mit dir finde.
+
+Und genau deswegen wollte ich dir einen Ort schenken, an dem du all diese Dinge wiederfinden kannst.
+
+Natürlich hätte ich das alleine niemals hinbekommen. Zum Glück waren alle bereit, mir bei meiner verrückten Idee zu helfen.
 
 Und so ist Winterheim entstanden.
 
-Ich hoffe, du hast beim Entdecken dieser Welt mindestens genauso viel Spaß, wie ich beim Erschaffen hatte.
+Ich hoffe, du hast mindestens genauso viel Spaß daran, diese kleine Welt zu entdecken, wie ich dabei hatte, sie für dich zu erschaffen.
 
-Ich freue mich darauf, dir endlich alles zu zeigen.
+Ich freu mich schon so sehr darauf, dir endlich alles zu zeigen.
 
-Ich liebe dich.`,
+Ich liebe dich, mein Schatz. ❤️`,
   },
   'maintenance-log': {
     id: 'maintenance-log',
@@ -337,5 +347,20 @@ Kopplungen bei Drehung nach rechts (Uhrzeigersinn):
 • D: bewegt B zwei Schritte und C einen Schritt mit
 
 Die Mitbewegungen werden nicht weiter übertragen. Bei entgegengesetzter Drehrichtung kehren sich sämtliche Bewegungen um.`,
+  },
+  'aufzeichnung-01-schneekugel': {
+    id: 'aufzeichnung-01-schneekugel',
+    title: 'Aufzeichnung 01 — Die Schneekugel',
+    body: `Die Schneekugel kann bewahren, was wir erlebt haben. Sie kann Erinnerungen sichtbar und sogar begehbar machen. Doch sie kann nichts bewahren, das noch nicht geschehen ist.`,
+  },
+  'aufzeichnung-02-fassungen': {
+    id: 'aufzeichnung-02-fassungen',
+    title: 'Aufzeichnung 02 — Die Fassungen',
+    body: `Vier Fassungen speichern die Kraft der Erinnerungen. Die fünfte unterscheidet sich von den anderen. Sie besitzt keinen Speichermechanismus. Stattdessen ist sie direkt mit dem Freilauf des Uhrwerks verbunden.`,
+  },
+  'aufzeichnung-03-letzter-versuch': {
+    id: 'aufzeichnung-03-letzter-versuch',
+    title: 'Aufzeichnung 03 — Letzter Versuch',
+    body: `Erneut versucht, die fünfte Fassung mit einem Gegenstand zu aktivieren. Ohne Erfolg. Der Mechanismus kehrt immer wieder an seinen Ausgangspunkt zurück. Vielleicht habe ich etwas Grundlegendes falsch verstanden.`,
   },
 };

@@ -184,11 +184,6 @@ export function DialoguePanel({
                       .filter(Boolean)
                       .join(' ')}
                     onClick={() => {
-                      if (topic.closesDialogue) {
-                        onClose();
-                        return;
-                      }
-
                       onSelectTopic(topic.id);
                     }}
                   >

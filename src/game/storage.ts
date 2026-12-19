@@ -70,6 +70,21 @@ import {
   normalizeEmergencyReleaseWheels,
   type EmergencyReleaseWheels,
 } from '../data/emergencyRelease';
+import {
+  createEmptyInstalledMemories,
+  normalizeInstalledMemories,
+} from '../data/christmasClock';
+import {
+  createInitialRhythmStarts,
+  isRhythmConfigurationValid,
+  normalizeRhythmStarts,
+  RHYTHM_SOLVED_STARTS,
+} from '../data/rhythmPuzzle';
+import { normalizeDiscoveredClockTowerNotes } from '../data/clockTowerNotes';
+import {
+  createInitialFifthSocketLever,
+  normalizeFifthSocketLever,
+} from '../data/fifthSocket';
 import { recoverChapter4ClosingState } from './chapterProgress';
 import {
   applyChapter4DerivedEvidence,
@@ -95,7 +110,6 @@ const TOPIC_IDS: DialogueTopicId[] = [
   'papa-package-with-detective',
   'papa-anything-unusual',
   'papa-tavern-floor-plan',
-  'papa-end-conversation',
   'schwester-post-office',
   'schwester-missing-package',
   'schwester-pickup-records',
@@ -106,7 +120,6 @@ const TOPIC_IDS: DialogueTopicId[] = [
   'schwester-tower-figure',
   'schwester-confidential-message',
   'schwester-where-during-flash',
-  'schwester-end-conversation',
   'mama-last-delivery',
   'mama-confront-theory',
   'papa-clock-work',
@@ -123,7 +136,6 @@ const TOPIC_IDS: DialogueTopicId[] = [
   'detective-square-observations',
   'detective-light-flash',
   'detective-confront-theory',
-  'detective-end-conversation',
   'bruder-gym',
   'bruder-unusual-events',
   'bruder-square-observations',
@@ -133,7 +145,6 @@ const TOPIC_IDS: DialogueTopicId[] = [
   'bruder-maintenance-key',
   'bruder-key-return',
   'bruder-confront-theory',
-  'bruder-end-conversation',
   'wirt-tavern',
   'wirt-secret-meetings',
   'wirt-mysterious-flash',
@@ -141,14 +152,12 @@ const TOPIC_IDS: DialogueTopicId[] = [
   'wirt-agency-room',
   'wirt-after-flash',
   'wirt-confront-theory',
-  'wirt-end-conversation',
   'koechin-cooking',
   'koechin-secret-meetings',
   'koechin-mysterious-flash',
   'koechin-herbs-and-potions',
   'koechin-kitchen-clock',
   'koechin-confront-theory',
-  'koechin-end-conversation',
   'best-friend-cafe',
   'best-friend-strange-behavior',
   'best-friend-secret-meetings',
@@ -157,7 +166,10 @@ const TOPIC_IDS: DialogueTopicId[] = [
   'best-friend-last-guests',
   'best-friend-new-agency',
   'beste-freundin-confront-theory',
-  'beste-freundin-end-conversation',
+  'freund-winterheim-creation',
+  'freund-tower-accident',
+  'freund-who-is-responsible',
+  'freund-how-clock-works',
 ];
 
 const PICKUP_PERSON_IDS: readonly PickupPersonId[] = PICKUP_PEOPLE.map(
@@ -307,6 +319,18 @@ const DEFAULT_FLAGS: ProgressFlags = {
   chapter4ClosingReturnVariant: false,
   chapter4TransitionPending: false,
   chapter4TransitionSeen: false,
+  clockTowerEntered: false,
+  clockTowerReunionCompleted: false,
+  memorySocketDialogueCompleted: false,
+  rhythmPuzzleSolved: false,
+  rhythmDialogueCompleted: false,
+  fifthSocketFreilaufConfirmed: false,
+  fifthSocketRevelationCompleted: false,
+  midnightReached: false,
+  midnightSequenceCompleted: false,
+  farewellCompleted: false,
+  departureStarted: false,
+  gameCompleted: false,
 };
 
 export function createInitialProgress(): GameProgress {
@@ -333,6 +357,10 @@ export function createInitialProgress(): GameProgress {
     suspectTheories: createEmptySuspectTheories(),
     emergencyReleaseWheels: createInitialEmergencyReleaseWheels(),
     emergencyReleaseHistory: createInitialEmergencyReleaseHistory(),
+    installedMemories: createEmptyInstalledMemories(),
+    rhythmStarts: createInitialRhythmStarts(),
+    discoveredClockTowerNotes: [],
+    fifthSocketLever: createInitialFifthSocketLever(),
   };
 }
 
@@ -740,6 +768,33 @@ function normalizeFlags(
       'chapter4TransitionPending',
     ),
     chapter4TransitionSeen: readBooleanFlag(flags, 'chapter4TransitionSeen'),
+    clockTowerEntered: readBooleanFlag(flags, 'clockTowerEntered'),
+    clockTowerReunionCompleted: readBooleanFlag(
+      flags,
+      'clockTowerReunionCompleted',
+    ),
+    memorySocketDialogueCompleted: readBooleanFlag(
+      flags,
+      'memorySocketDialogueCompleted',
+    ),
+    rhythmPuzzleSolved: readBooleanFlag(flags, 'rhythmPuzzleSolved'),
+    rhythmDialogueCompleted: readBooleanFlag(flags, 'rhythmDialogueCompleted'),
+    fifthSocketFreilaufConfirmed: readBooleanFlag(
+      flags,
+      'fifthSocketFreilaufConfirmed',
+    ),
+    fifthSocketRevelationCompleted: readBooleanFlag(
+      flags,
+      'fifthSocketRevelationCompleted',
+    ),
+    midnightReached: readBooleanFlag(flags, 'midnightReached'),
+    midnightSequenceCompleted: readBooleanFlag(
+      flags,
+      'midnightSequenceCompleted',
+    ),
+    farewellCompleted: readBooleanFlag(flags, 'farewellCompleted'),
+    departureStarted: readBooleanFlag(flags, 'departureStarted'),
+    gameCompleted: readBooleanFlag(flags, 'gameCompleted'),
   };
 }
 
@@ -852,6 +907,13 @@ function normalizeSceneId(sceneId: string, flags: ProgressFlags): string {
         : 'start-cabin';
   }
 
+  if (
+    sceneId === 'clock-tower' &&
+    !(flags.chapter4TransitionSeen && flags.clockTowerEntered)
+  ) {
+    return flags.cabinCompleted ? 'village-square' : 'start-cabin';
+  }
+
   if (isSceneId(sceneId)) {
     return sceneId;
   }
@@ -924,6 +986,10 @@ function normalizeProgress(value: unknown): GameProgress | null {
     emergencyReleaseHistory: normalizeEmergencyReleaseHistory(
       save.emergencyReleaseHistory,
     ),
+    installedMemories: createEmptyInstalledMemories(),
+    rhythmStarts: createInitialRhythmStarts(),
+    discoveredClockTowerNotes: [],
+    fifthSocketLever: createInitialFifthSocketLever(),
   };
 
   const migratedTechnical = migrateTechnicalReconstructionForEvidenceRules({
@@ -941,10 +1007,37 @@ function normalizeProgress(value: unknown): GameProgress | null {
     ? []
     : normalized.emergencyReleaseHistory;
 
+  const { installedMemories, inventory: inventoryWithoutInstalled } =
+    normalizeInstalledMemories(save.installedMemories, normalized.inventory);
+
+  const rhythmPuzzleSolved = normalized.flags.rhythmPuzzleSolved;
+  let rhythmStarts = normalizeRhythmStarts(save.rhythmStarts);
+  if (rhythmPuzzleSolved) {
+    if (!isRhythmConfigurationValid(rhythmStarts)) {
+      rhythmStarts = { ...RHYTHM_SOLVED_STARTS };
+    }
+  }
+
+  const discoveredClockTowerNotes = normalizeDiscoveredClockTowerNotes(
+    save.discoveredClockTowerNotes,
+  );
+
+  const fifthSocketFreilaufConfirmed =
+    normalized.flags.fifthSocketFreilaufConfirmed;
+  let fifthSocketLever = normalizeFifthSocketLever(save.fifthSocketLever);
+  if (fifthSocketFreilaufConfirmed) {
+    fifthSocketLever = 'freilauf';
+  }
+
   return recoverChapter4ClosingState(
     recoverEmergencyReleaseInstructions(
       applyChapter4DerivedEvidence({
         ...normalized,
+        inventory: inventoryWithoutInstalled,
+        installedMemories,
+        rhythmStarts,
+        discoveredClockTowerNotes,
+        fifthSocketLever,
         technicalReconstructionDraft: migratedTechnical.draft,
         emergencyReleaseWheels,
         emergencyReleaseHistory,
@@ -953,6 +1046,8 @@ function normalizeProgress(value: unknown): GameProgress | null {
           technicalReconstructionSolved:
             migratedTechnical.technicalReconstructionSolved,
           emergencyReleaseSolved,
+          rhythmPuzzleSolved,
+          fifthSocketFreilaufConfirmed,
         },
       }),
     ),

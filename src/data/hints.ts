@@ -8,6 +8,10 @@ import type { DiscoveredInvestigationEvidence } from './investigationEvidence';
 import type { RawTimeRecordId } from './investigationDocuments';
 import { buildTimelineSolutionHint } from './timelineReconstruction';
 import { buildTechnicalReconstructionHints } from './technicalReconstruction';
+import {
+  areAllMemoriesInstalled,
+  type InstalledMemories,
+} from './christmasClock';
 
 export type HintGroupId =
   | 'find-key'
@@ -44,7 +48,18 @@ export type HintGroupId =
   | 'reconstruct-timeline'
   | 'reconstruct-technical'
   | 'solve-light-flash-case'
-  | 'solve-emergency-release';
+  | 'solve-emergency-release'
+  | 'install-memory-sockets'
+  | 'complete-memory-socket-dialogue'
+  | 'examine-rhythm-mechanism'
+  | 'complete-rhythm-dialogue'
+  | 'solve-fifth-socket'
+  | 'complete-fifth-socket-revelation'
+  | 'start-clock-time'
+  | 'complete-midnight-sequence'
+  | 'remain-in-clock-tower'
+  | 'complete-farewell-sequence'
+  | 'leave-winterheim-with-partner';
 
 export type HintGroup = {
   id: HintGroupId;
@@ -121,8 +136,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Finde Papa',
     hints: [
       'Mama hat erwähnt, dass Papa die Uhr untersucht.',
-      'Vielleicht weiß Papa mehr über den Lichtblitz und die stehen gebliebene Uhr.',
-      'Suche als Nächstes die Uhrmacherwerkstatt auf.',
+      'In der Werkstatt erklärt Papa die stehen gebliebene Uhr und das fehlende Zahnrad.',
+      'Geh in die Uhrmacherwerkstatt und sprich mit Papa über die Weihnachtsuhr und das fehlende Zahnrad.',
     ],
   },
   'identify-gear-order': {
@@ -370,6 +385,105 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
       'Ab Ausgangszustand: D einmal links, C einmal links, B dreimal links, A dreimal links.',
     ],
   },
+  'install-memory-sockets': {
+    id: 'install-memory-sockets',
+    title: 'Erinnerungsfassungen',
+    hints: [
+      'Die Gravuren verbinden die Gegenstände mit den Fassungen.',
+      'Die römischen Zahlen auf den Erinnerungsstücken entsprechen den Zahlen an der Uhr.',
+      'Familienfoto: I. Zwei kleine Weizengläser: II. Kleines Abenteuerbuch: III. Holzherz: IV.',
+    ],
+  },
+  'complete-memory-socket-dialogue': {
+    id: 'complete-memory-socket-dialogue',
+    title: 'Zurück zum Uhrwerk',
+    hints: [
+      'Die vier Erinnerungen sitzen fest. Kehre zum großen Uhrwerk zurück.',
+      'Im Glockenturm wartet noch etwas am Mechanismus der Weihnachtsuhr.',
+      'Tippe erneut auf das große Uhrwerk im Glockenturm.',
+    ],
+  },
+  'examine-rhythm-mechanism': {
+    id: 'examine-rhythm-mechanism',
+    title: 'Taktwerk',
+    hints: [
+      'Beginne mit Freundschaft. Der längste Impulsabstand lässt nur wenige Positionen zu, wenn Familie bereits Takt 1 und 3 belegt.',
+      'Freundschaft muss auf Takt 4 und Takt 8 liegen.',
+      'Familie: 1; Freundschaft: 4; Erlebnisse: 2; Liebe: 6.',
+    ],
+  },
+  'complete-rhythm-dialogue': {
+    id: 'complete-rhythm-dialogue',
+    title: 'Zurück zum Uhrwerk',
+    hints: [
+      'Das Taktwerk ist synchronisiert. Kehre zum Glockenturm zurück.',
+      'Im Glockenturm wartet noch etwas am Mechanismus.',
+      'Tippe erneut auf das große Uhrwerk im Glockenturm.',
+    ],
+  },
+  'solve-fifth-socket': {
+    id: 'solve-fifth-socket',
+    title: 'Fünfte Fassung',
+    hints: [
+      'Die fünfte Fassung ist anders aufgebaut als die ersten vier.',
+      'Was noch nicht geschehen ist, kann nicht als Erinnerung gespeichert werden. Der Freilauf führt die Energie weiter, statt sie zurückzuführen.',
+      'Lass Fassung V leer, stelle den Hebel auf Freilauf und überprüfe die Einstellung.',
+    ],
+  },
+  'complete-fifth-socket-revelation': {
+    id: 'complete-fifth-socket-revelation',
+    title: 'Zurück zum Uhrwerk',
+    hints: [
+      'Die Einstellung am Freilauf ist bestätigt. Kehre zum Glockenturm zurück.',
+      'Im Glockenturm wartet noch ein Gespräch am Mechanismus.',
+      'Tippe erneut auf das große Uhrwerk oder die fünfte Fassung.',
+    ],
+  },
+  'start-clock-time': {
+    id: 'start-clock-time',
+    title: 'Zeit weiterlaufen lassen',
+    hints: [
+      'Die fünfte Fassung bleibt leer. Die Uhr ist bereit.',
+      'Öffne die Weihnachtsuhr und lass die Zeit weiterlaufen.',
+      'Tippe in der Weihnachtsuhr auf „Die Zeit weiterlaufen lassen“.',
+    ],
+  },
+  'complete-midnight-sequence': {
+    id: 'complete-midnight-sequence',
+    title: 'Mitternacht',
+    hints: [
+      'Die Uhr hat Mitternacht erreicht. Bleib im Glockenturm.',
+      'Im Glockenturm wartet noch der Moment der Mitternacht.',
+      'Tippe erneut auf das große Uhrwerk, falls die Sequenz unterbrochen wurde.',
+    ],
+  },
+  'remain-in-clock-tower': {
+    id: 'remain-in-clock-tower',
+    title: 'Im Glockenturm bleiben',
+    hints: [
+      'Die Zeit läuft wieder. Bleib im Glockenturm.',
+      'Untersuche das restaurierte Uhrwerk und warte auf das, was als Nächstes kommt.',
+      'Verlasse den Glockenturm noch nicht.',
+    ],
+  },
+  'complete-farewell-sequence': {
+    id: 'complete-farewell-sequence',
+    title: 'Abschied im Glockenturm',
+    hints: [
+      'Mitternacht ist da. Im Glockenturm versammeln sich alle zum Abschied.',
+      'Der Abschied läuft im Glockenturm weiter. Tippe auf Weiter.',
+      'Tippe erneut auf das große Uhrwerk, falls die Sequenz unterbrochen wurde.',
+    ],
+  },
+  'leave-winterheim-with-partner': {
+    id: 'leave-winterheim-with-partner',
+    title: 'Winterheim verlassen',
+    hints: [
+      'Die Schneekugel verbindet Winterheim mit der Welt außerhalb.',
+      'Auf dem Arbeitstisch im Glockenturm steht die Schneekugel.',
+      'Untersuche die Schneekugel und wähle „Winterheim verlassen“.',
+    ],
+  },
 };
 
 function buildLightFlashCaseHints(flags: ProgressFlags): [string, string, string] {
@@ -417,8 +531,9 @@ function buildPackageTheoryHints(flags: ProgressFlags): [string, string, string]
 export function getActiveHintGroupId(
   flags: ProgressFlags,
   sceneId?: string,
-  _options?: {
+  options?: {
     investigationEvidence?: readonly DiscoveredInvestigationEvidence[];
+    installedMemories?: InstalledMemories;
   },
 ): HintGroupId | null {
   if (!flags.cabinCompleted) {
@@ -454,7 +569,11 @@ export function getActiveHintGroupId(
     return 'visit-mama';
   }
 
-  if (!flags.workshopUnlocked || !flags.papaIntroCompleted) {
+  if (
+    !flags.workshopUnlocked ||
+    !flags.papaIntroCompleted ||
+    !flags.postOfficeUnlocked
+  ) {
     return 'visit-papa';
   }
 
@@ -628,6 +747,51 @@ export function getActiveHintGroupId(
         return 'solve-emergency-release';
       }
 
+      if (flags.chapter4TransitionSeen && flags.clockTowerReunionCompleted) {
+        const installed = options?.installedMemories ?? {};
+        if (!areAllMemoriesInstalled(installed)) {
+          return 'install-memory-sockets';
+        }
+
+        if (!flags.memorySocketDialogueCompleted) {
+          return 'complete-memory-socket-dialogue';
+        }
+
+        if (!flags.rhythmPuzzleSolved) {
+          return 'examine-rhythm-mechanism';
+        }
+
+        if (!flags.rhythmDialogueCompleted) {
+          return 'complete-rhythm-dialogue';
+        }
+
+        if (!flags.fifthSocketFreilaufConfirmed) {
+          return 'solve-fifth-socket';
+        }
+
+        if (!flags.fifthSocketRevelationCompleted) {
+          return 'complete-fifth-socket-revelation';
+        }
+
+        if (!flags.midnightReached) {
+          return 'start-clock-time';
+        }
+
+        if (!flags.midnightSequenceCompleted) {
+          return 'complete-midnight-sequence';
+        }
+
+        if (!flags.farewellCompleted) {
+          return 'complete-farewell-sequence';
+        }
+
+        if (flags.gameCompleted) {
+          return null;
+        }
+
+        return 'leave-winterheim-with-partner';
+      }
+
       return null;
     }
 
@@ -643,6 +807,7 @@ export function getActiveHintGroup(
   options?: {
     discoveredRawTimeRecords?: readonly RawTimeRecordId[];
     investigationEvidence?: readonly DiscoveredInvestigationEvidence[];
+    installedMemories?: InstalledMemories;
   },
 ): HintGroup | null {
   const id = getActiveHintGroupId(flags, sceneId, options);

@@ -26,7 +26,6 @@ export type DialogueTopicId =
   | 'papa-damaged-tool'
   | 'papa-confront-theory'
   | 'papa-emergency-release'
-  | 'papa-end-conversation'
   | 'schwester-post-office'
   | 'schwester-missing-package'
   | 'schwester-pickup-records'
@@ -38,7 +37,6 @@ export type DialogueTopicId =
   | 'schwester-confidential-message'
   | 'schwester-where-during-flash'
   | 'schwester-confront-theory'
-  | 'schwester-end-conversation'
   | 'detective-agency'
   | 'detective-current-case'
   | 'detective-missing-package'
@@ -48,7 +46,6 @@ export type DialogueTopicId =
   | 'detective-square-observations'
   | 'detective-light-flash'
   | 'detective-confront-theory'
-  | 'detective-end-conversation'
   | 'bruder-gym'
   | 'bruder-unusual-events'
   | 'bruder-square-observations'
@@ -58,7 +55,6 @@ export type DialogueTopicId =
   | 'bruder-maintenance-key'
   | 'bruder-key-return'
   | 'bruder-confront-theory'
-  | 'bruder-end-conversation'
   | 'wirt-tavern'
   | 'wirt-secret-meetings'
   | 'wirt-mysterious-flash'
@@ -66,14 +62,12 @@ export type DialogueTopicId =
   | 'wirt-agency-room'
   | 'wirt-after-flash'
   | 'wirt-confront-theory'
-  | 'wirt-end-conversation'
   | 'koechin-cooking'
   | 'koechin-secret-meetings'
   | 'koechin-mysterious-flash'
   | 'koechin-herbs-and-potions'
   | 'koechin-kitchen-clock'
   | 'koechin-confront-theory'
-  | 'koechin-end-conversation'
   | 'best-friend-cafe'
   | 'best-friend-strange-behavior'
   | 'best-friend-secret-meetings'
@@ -82,7 +76,10 @@ export type DialogueTopicId =
   | 'best-friend-last-guests'
   | 'best-friend-new-agency'
   | 'beste-freundin-confront-theory'
-  | 'beste-freundin-end-conversation';
+  | 'freund-winterheim-creation'
+  | 'freund-tower-accident'
+  | 'freund-who-is-responsible'
+  | 'freund-how-clock-works';
 
 export type DialogueTopic = {
   id: DialogueTopicId;
@@ -92,8 +89,6 @@ export type DialogueTopic = {
   unlockFlags?: Array<keyof ProgressFlags>;
   /** Investigation evidence discovered the first time this topic completes. */
   discoverEvidence?: InvestigationEvidenceDiscovery[];
-  /** When true, selecting the topic ends the conversation. */
-  closesDialogue?: boolean;
   /** Opens the reusable deduction overlay instead of showing response text. */
   opensDeduction?: 'missing-package';
   /** Opens a scripted story sequence via the shared dialogue presentation. */
@@ -136,11 +131,10 @@ export type DialogueDefinition = {
 export const MAMA_DIALOGUE: DialogueDefinition = {
   npcId: 'mama',
   displayName: 'Mama',
-  greeting:
-    'Ach, da bist du ja endlich! Ich hab mich schon gefragt, wann du aus der Hütte kommst.',
+  greeting: 'Na, mein Kind. Was gibt\'s?',
   firstExchange: {
-    player: 'Mama?! Was machst du denn hier?',
-    npc: 'Na, was wohl? Ich backe. Möchtest du erst mal ein Plätzchen?',
+    player: 'Maaaaamaaaaaa! Was machst du denn hier?!',
+    npc: 'Hallo Tochti! ❤️ Schön, dass du da bist!',
   },
   topics: [
     {
@@ -161,7 +155,7 @@ export const MAMA_DIALOGUE: DialogueDefinition = {
     },
     {
       id: 'missing-boyfriend',
-      label: 'Wo ist mein Freund?',
+      label: 'Wo ist Flo?',
       response: '…',
       opensStorySequence: 'topic-missing-boyfriend',
       unlockFlags: ['learnedMissingBoyfriendAtTower'],
@@ -178,7 +172,8 @@ export const MAMA_DIALOGUE: DialogueDefinition = {
       response: '…',
       opensStorySequence: 'topic-mama-paw-prints',
       unlockFlags: ['discoveredDogReferencePrints'],
-      isAvailable: (flags) => flags.observedBakeryPawPrints,
+      isAvailable: (flags) =>
+        flags.chapter1TransitionSeen && flags.observedBakeryPawPrints,
     },
     {
       id: 'mama-blocked-passage',
@@ -236,34 +231,33 @@ export const MAMA_DIALOGUE: DialogueDefinition = {
 export const PAPA_DIALOGUE: DialogueDefinition = {
   npcId: 'papa',
   displayName: 'Papa',
-  greeting:
-    'Willkommen in der Werkstatt. Schuhe abklopfen, Ordner nicht durcheinanderbringen.',
+  greeting: 'So, dann schauen wir mal, ob wir das zusammen hinbekommen.',
   getGreeting: (flags) => {
     if (flags.photoShownToPapa) {
-      return 'Denk an deine Schwester. Und an das Foto. Mehr sage ich dazu jetzt nicht.';
+      return 'Heb das Foto gut auf und sprich noch mal mit deiner Schwester.';
     }
 
     if (flags.gearHandedToPapa && flags.discoveredPhotoEngraving) {
-      return 'Das Zahnrad passt. Die Uhr trotzdem nicht. Und dieses Foto … zeig es mir ruhig noch einmal, wenn du willst.';
+      return 'Du wolltest mir noch das Foto zeigen, oder?';
     }
 
     if (flags.gearHandedToPapa) {
-      return 'Das Zahnrad sitzt. Trotzdem bleibt die Uhr stehen. Merkwürdig. Sehr merkwürdig.';
+      return 'Das Zahnrad passt. Aber irgendwas stimmt hier immer noch nicht.';
     }
 
     if (flags.gearOrderSolved && flags.pickupListSolved) {
-      return 'W-17 ist bestätigt und das Paket war beim Meisterdetektiv. Gut. Halt die Unterlagen ordentlich.';
+      return 'Dann schau mal beim Meisterdetektiv vorbei.';
     }
 
     if (flags.gearOrderSolved) {
-      return 'W-17 stimmt. Das Paket solltest du im Postamt finden – sofern es dort noch liegt.';
+      return 'Sehr gut! Jetzt müssen wir nur noch das Paket finden.';
     }
 
-    return 'Willkommen in der Werkstatt. Schuhe abklopfen, Ordner nicht durcheinanderbringen.';
+    return 'So, dann schauen wir mal, ob wir das zusammen hinbekommen.';
   },
   firstExchange: {
-    player: 'Papa? Du bist also auch hier?',
-    npc: 'Natürlich. Jemand muss die Uhr im Blick behalten. Und die Unterlagen. Vor allem die Unterlagen.',
+    player: 'Papaaaa! Du bist ja auch hier!',
+    npc: 'Na, hallo! Schön, dich zu sehen!',
   },
   topics: [
     {
@@ -271,12 +265,24 @@ export const PAPA_DIALOGUE: DialogueDefinition = {
       label: 'Die Weihnachtsuhr',
       response: '…',
       opensStorySequence: 'topic-papa-christmas-clock',
+      // Opens the rest of Chapter 2 exploration after Papa explains the case.
+      unlockFlags: [
+        'postOfficeUnlocked',
+        'detectiveOfficeUnlocked',
+        'gymUnlocked',
+      ],
     },
     {
       id: 'papa-missing-gear',
       label: 'Das fehlende Zahnrad',
       response: '…',
       opensStorySequence: 'topic-papa-missing-gear',
+      // Same hub unlocks if this topic is heard first; gear puzzle stays separate.
+      unlockFlags: [
+        'postOfficeUnlocked',
+        'detectiveOfficeUnlocked',
+        'gymUnlocked',
+      ],
       isAvailable: (flags) => !flags.gearOrderSolved,
     },
     {
@@ -345,12 +351,6 @@ export const PAPA_DIALOGUE: DialogueDefinition = {
       isAvailable: (flags) =>
         flags.confessionCompleted && !flags.emergencyReleaseCrankTaken,
     },
-    {
-      id: 'papa-end-conversation',
-      label: 'Gespräch beenden',
-      response: 'Gut. Wenn du die Bestellung hast, zeig sie mir.',
-      closesDialogue: true,
-    },
   ],
 };
 
@@ -358,14 +358,14 @@ export const PAPA_DIALOGUE: DialogueDefinition = {
 export const SCHWESTER_DIALOGUE: DialogueDefinition = {
   npcId: 'schwester',
   displayName: 'Schwester',
-  greeting: 'Postamt Winterheim – heute geöffnet, morgen auch, und irgendwie immer.',
+  greeting: 'Na, was gibt\'s?',
   getGreeting: (flags) => {
     if (flags.photoShownToSchwester) {
-      return 'Falls du dem Meisterdetektiv begegnest: Frag ihn nach der zerrissenen Nachricht. Und tu so, als wäre ich unauffällig gewesen.';
+      return 'Und falls du meinen Meisterdetektiv siehst, frag ihn mal nach der zerrissenen Nachricht. Aber sag ihm bloß nicht, dass ich dir das erzählt hab!';
     }
 
     if (flags.chapter2TransitionSeen) {
-      return 'Du schaust mich an, als hättest du etwas ganz Bestimmtes auf dem Herzen. Nur zu.';
+      return 'Oh oh. Ich kenn den Blick. Was ist denn jetzt schon wieder? 😄';
     }
 
     if (flags.pickupListSolved && flags.gearOrderSolved) {
@@ -376,11 +376,11 @@ export const SCHWESTER_DIALOGUE: DialogueDefinition = {
       return 'Die Abholliste stimmt wieder. W-17 hat der Meisterdetektiv mitgenommen.';
     }
 
-    return 'Postamt Winterheim – heute geöffnet, morgen auch, und irgendwie immer.';
+    return 'Na, was gibt\'s?';
   },
   firstExchange: {
-    player: 'Du arbeitest hier im Postamt?',
-    npc: 'Klar. Jemand muss die Pakete im Blick behalten – und die Klingel ertragen.',
+    player: 'Patrinkiaaaa! Du bist auch hier?!',
+    npc: 'Halloooo!',
   },
   topics: [
     {
@@ -467,12 +467,6 @@ export const SCHWESTER_DIALOGUE: DialogueDefinition = {
       opensConfrontationTheory: true,
       isAvailable: confrontTheoryAvailable,
     },
-    {
-      id: 'schwester-end-conversation',
-      label: 'Gespräch beenden',
-      response: 'Komm wieder, wenn du die Liste sortiert hast – oder einfach so.',
-      closesDialogue: true,
-    },
   ],
 };
 
@@ -480,11 +474,10 @@ export const SCHWESTER_DIALOGUE: DialogueDefinition = {
 export const DETECTIVE_DIALOGUE: DialogueDefinition = {
   npcId: 'detective',
   displayName: 'Meisterdetektiv',
-  greeting:
-    'Halt! Du betrittst offizielles Ermittlungsgebiet. Bitte keine Fußabdrücke auf meinen Fußabdrücken.',
+  greeting: 'Willkommen in der Meisterdetektei. Wie kann ich dir helfen?',
   getGreeting: (flags) => {
     if (flags.photoShownToSchwester) {
-      return 'Ah, die Schwester hat dich vorgeschickt. Typisch. Wichtige Beweismittel gehören natürlich in meine Obhut.';
+      return 'Ah, da bist du ja wieder. Was kann der beste Detektiv Winterheims heute für dich tun?';
     }
 
     if (flags.routeReconstructionSolved) {
@@ -503,11 +496,11 @@ export const DETECTIVE_DIALOGUE: DialogueDefinition = {
       return 'Ah! Du wirkst, als hättest du Fragen zu einem ganz bestimmten Paket. Gute Intuition.';
     }
 
-    return 'Halt! Du betrittst offizielles Ermittlungsgebiet. Bitte keine Fußabdrücke auf meinen Fußabdrücken.';
+    return 'Willkommen in der Meisterdetektei. Wie kann ich dir helfen?';
   },
   firstExchange: {
-    player: 'Du bist der Meisterdetektiv?',
-    npc: 'Der Einzige. Selbst ernannt, selbst geprüft, selbst befördert. Willkommen in der Meisterdetektei.',
+    player: 'Oh nein … du bist also der Meisterdetektiv?',
+    npc: 'Was heißt hier „oh nein“?!',
   },
   topics: [
     {
@@ -581,12 +574,6 @@ export const DETECTIVE_DIALOGUE: DialogueDefinition = {
       opensConfrontationTheory: true,
       isAvailable: confrontTheoryAvailable,
     },
-    {
-      id: 'detective-end-conversation',
-      label: 'Gespräch beenden',
-      response: 'Geh. Aber komm zurück, wenn du Beweise hast. Oder Applaus.',
-      closesDialogue: true,
-    },
   ],
 };
 
@@ -594,8 +581,7 @@ export const DETECTIVE_DIALOGUE: DialogueDefinition = {
 export const BRUDER_DIALOGUE: DialogueDefinition = {
   npcId: 'bruder',
   displayName: 'Bruder',
-  greeting:
-    'Yo! Willkommen im Dorf-Fitnessstudio. Cardio steht noch offen – wie immer.',
+  greeting: 'Na, willst du mittrainieren?',
   getGreeting: (flags) => {
     if (flags.chapter2TransitionSeen) {
       return 'Immer noch da. Cardio auch. Die Uhr auch. Überrasch mich.';
@@ -605,11 +591,11 @@ export const BRUDER_DIALOGUE: DialogueDefinition = {
       return 'Immer noch da. Und ja: Hund mit Band, Detektiv mit Paket. Mehr habe ich nicht verpasst.';
     }
 
-    return 'Yo! Willkommen im Dorf-Fitnessstudio. Cardio steht noch offen – wie immer.';
+    return 'Na, willst du mittrainieren?';
   },
   firstExchange: {
-    player: 'Du trainierst hier mitten in Winterheim?',
-    npc: 'Klar. Wenn die Zeit stehen bleibt, kann man wenigstens die Beine nicht stehen lassen. Theoretisch.',
+    player: 'War ja klar, dass ich dich im Fitnessstudio finde.',
+    npc: 'Die Uhr steht still. Meine Gains aber nicht.',
   },
   topics: [
     {
@@ -678,12 +664,6 @@ export const BRUDER_DIALOGUE: DialogueDefinition = {
       opensConfrontationTheory: true,
       isAvailable: confrontTheoryAvailable,
     },
-    {
-      id: 'bruder-end-conversation',
-      label: 'Gespräch beenden',
-      response: 'Alles klar. Wenn du mich brauchst: Ich bin hier. Oder kurz nicht. Aber meistens hier.',
-      closesDialogue: true,
-    },
   ],
 };
 
@@ -691,7 +671,7 @@ export const BRUDER_DIALOGUE: DialogueDefinition = {
 export const WIRT_DIALOGUE: DialogueDefinition = {
   npcId: 'wirt',
   displayName: 'Wirt',
-  greeting: "Na, was gibt's?",
+  greeting: 'Na, auch ein Kristallweizen?',
   firstExchange: {
     player: 'Du hast hier ein eigenes Gasthaus?',
     npc: 'Natürlich. Irgendjemand muss ja dafür sorgen, dass hier niemand verdurstet.',
@@ -751,19 +731,13 @@ export const WIRT_DIALOGUE: DialogueDefinition = {
       opensConfrontationTheory: true,
       isAvailable: confrontTheoryAvailable,
     },
-    {
-      id: 'wirt-end-conversation',
-      label: 'Gespräch beenden',
-      response: 'Komm wieder, wenn der Durst dich holt. Oder einfach so.',
-      closesDialogue: true,
-    },
   ],
 };
 
 export const KOECHIN_DIALOGUE: DialogueDefinition = {
   npcId: 'koechin',
   displayName: 'Köchin',
-  greeting: "Na, mein Schatz. Was gibt's?",
+  greeting: "Na, mein Schatz? Was gibt's denn?",
   firstExchange: {
     player: 'Du bist ja auch hier!',
     npc: 'Natürlich, irgendjemand muss doch schauen, dass ihr alle etwas Vernünftiges esst.',
@@ -809,19 +783,13 @@ export const KOECHIN_DIALOGUE: DialogueDefinition = {
       opensConfrontationTheory: true,
       isAvailable: confrontTheoryAvailable,
     },
-    {
-      id: 'koechin-end-conversation',
-      label: 'Gespräch beenden',
-      response: 'Iss nicht zu spät. Auch bei stillstehender Zeit.',
-      closesDialogue: true,
-    },
   ],
 };
 
 export const BESTE_FREUNDIN_DIALOGUE: DialogueDefinition = {
   npcId: 'beste-freundin',
   displayName: 'Beste Freundin',
-  greeting: "Na, Queen? Was gibt's Neues?",
+  greeting: "Na, Queen? Gibt's schon wieder was zu erzählen?",
   firstExchange: {
     player: 'Du bist auch hier?!',
     npc: 'QUEEN! Endlich!',
@@ -848,7 +816,7 @@ export const BESTE_FREUNDIN_DIALOGUE: DialogueDefinition = {
     },
     {
       id: 'best-friend-missing-boyfriend',
-      label: 'Hast du meinen Freund gesehen?',
+      label: 'Hast du Flo gesehen?',
       response: '…',
       opensStorySequence: 'topic-best-friend-missing-boyfriend',
     },
@@ -884,11 +852,54 @@ export const BESTE_FREUNDIN_DIALOGUE: DialogueDefinition = {
       opensConfrontationTheory: true,
       isAvailable: confrontTheoryAvailable,
     },
+  ],
+};
+
+export const FREUND_DIALOGUE: DialogueDefinition = {
+  npcId: 'freund',
+  displayName: 'Freund',
+  greeting: 'Schön, dass du da bist. Wir schaffen das.',
+  getGreeting: (flags) => {
+    if (flags.farewellCompleted) {
+      return 'Wir haben es geschafft. Wenn du bereit bist, wartet die Schneekugel.';
+    }
+
+    if (flags.midnightReached) {
+      return 'Mitternacht. Die Zeit läuft wieder — und wir sind nicht mehr allein.';
+    }
+
+    return 'Schön, dass du da bist. Wir schaffen das.';
+  },
+  firstExchange: {
+    player: '',
+    npc: '',
+  },
+  topics: [
     {
-      id: 'beste-freundin-end-conversation',
-      label: 'Gespräch beenden',
-      response: 'Komm bald wieder, Queen. Der Kaffee wartet.',
-      closesDialogue: true,
+      id: 'freund-winterheim-creation',
+      label: 'Wie hast du Winterheim erschaffen?',
+      response: '…',
+      opensStorySequence: 'topic-freund-winterheim-creation',
+    },
+    {
+      id: 'freund-tower-accident',
+      label: 'Was ist hier oben passiert?',
+      response: '…',
+      opensStorySequence: 'topic-freund-tower-accident',
+    },
+    {
+      id: 'freund-who-is-responsible',
+      label: 'Weißt du, wer dafür verantwortlich ist?',
+      response: '…',
+      opensStorySequence: 'topic-freund-who-is-responsible',
+      isAvailable: (flags) => !flags.midnightReached,
+    },
+    {
+      id: 'freund-how-clock-works',
+      label: 'Wie funktioniert die Uhr?',
+      response: '…',
+      opensStorySequence: 'topic-freund-how-clock-works',
+      isAvailable: (flags) => !flags.midnightReached,
     },
   ],
 };
@@ -902,6 +913,7 @@ export const DIALOGUES: Record<string, DialogueDefinition> = {
   wirt: WIRT_DIALOGUE,
   koechin: KOECHIN_DIALOGUE,
   'beste-freundin': BESTE_FREUNDIN_DIALOGUE,
+  freund: FREUND_DIALOGUE,
 };
 
 export function getAvailableDialogueTopics(

@@ -77,6 +77,7 @@ export const ROUTE_NODE_LABELS: Record<RouteNodeId, string> = {
 
 /**
  * Schematic layout (percent of viewBox for SVG placement).
+ * Topology unchanged — compact presentation spacing; labels stay inside the frame.
  *       L                   N
  *       |                   |
  *       F ------- G ------- H
@@ -89,19 +90,45 @@ export const ROUTE_NODE_POSITIONS: Record<
   RouteNodeId,
   { x: number; y: number }
 > = {
-  L: { x: 22, y: 8 },
-  N: { x: 78, y: 8 },
-  F: { x: 22, y: 32 },
-  G: { x: 50, y: 32 },
-  H: { x: 78, y: 32 },
-  M: { x: 8, y: 56 },
-  C: { x: 24, y: 56 },
-  D: { x: 50, y: 56 },
-  E: { x: 76, y: 56 },
-  O: { x: 92, y: 56 },
-  A: { x: 22, y: 80 },
-  S: { x: 50, y: 80 },
-  B: { x: 78, y: 80 },
+  L: { x: 24, y: 11 },
+  N: { x: 76, y: 11 },
+  F: { x: 24, y: 28 },
+  G: { x: 50, y: 28 },
+  H: { x: 76, y: 28 },
+  M: { x: 14, y: 46 },
+  C: { x: 32, y: 46 },
+  D: { x: 50, y: 46 },
+  E: { x: 68, y: 46 },
+  O: { x: 86, y: 46 },
+  A: { x: 32, y: 64 },
+  S: { x: 50, y: 64 },
+  B: { x: 68, y: 64 },
+};
+
+/** Multi-line label placement relative to each node (presentation only). */
+export const ROUTE_NODE_LABEL_LAYOUT: Record<
+  RouteNodeId,
+  {
+    lines: readonly string[];
+    dx: number;
+    dy: number;
+    anchor: 'start' | 'middle' | 'end';
+  }
+> = {
+  /* Top row: keep labels inside the decorative frame (not above the border). */
+  L: { lines: ['Holzlager'], dx: 0, dy: 5.35, anchor: 'middle' },
+  N: { lines: ['Geräte-', 'schuppen'], dx: 0, dy: 5.1, anchor: 'middle' },
+  F: { lines: ['Holzweg'], dx: 4.2, dy: 1.1, anchor: 'start' },
+  G: { lines: ['Brunnen'], dx: 0, dy: -5.35, anchor: 'middle' },
+  H: { lines: ['Turmgasse'], dx: -4.2, dy: 1.1, anchor: 'end' },
+  M: { lines: ['Alter', 'Marktstand'], dx: 0.4, dy: -7.5, anchor: 'middle' },
+  C: { lines: ['Bäckerei'], dx: 0, dy: 5.7, anchor: 'middle' },
+  D: { lines: ['Post-', 'kreuzung'], dx: 0, dy: 5.7, anchor: 'middle' },
+  E: { lines: ['Fitness-', 'studio'], dx: 0, dy: 5.7, anchor: 'middle' },
+  O: { lines: ['Alte', 'Brücke'], dx: -0.4, dy: -7.5, anchor: 'middle' },
+  A: { lines: ['Marktecke'], dx: 0, dy: 5.7, anchor: 'middle' },
+  S: { lines: ['Bank'], dx: 0, dy: 5.7, anchor: 'middle' },
+  B: { lines: ['Laternen-', 'gasse'], dx: 0, dy: 5.7, anchor: 'middle' },
 };
 
 const ALL_ROUTE_NODE_IDS: readonly RouteNodeId[] = [

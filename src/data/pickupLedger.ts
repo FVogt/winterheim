@@ -30,6 +30,10 @@ export const PICKUP_SLOTS: readonly PickupSlotId[] = [
   'P-27',
 ];
 
+/**
+ * Canonical person order for scratchpad row indices and save normalization.
+ * Do not reorder — saved markings are stored by these indices.
+ */
 export const PICKUP_PEOPLE: readonly PickupPerson[] = [
   { id: 'wirt', label: 'Wirt' },
   { id: 'mama', label: 'Mama' },
@@ -39,7 +43,20 @@ export const PICKUP_PEOPLE: readonly PickupPerson[] = [
   { id: 'cafebesitzerin', label: 'Cafébesitzerin' },
 ];
 
-/** Correct order for slots P-43 … P-27. */
+/**
+ * Alphabetical UI presentation only. Scratchpad access must still use
+ * {@link getPickupPersonStorageIndex} into {@link PICKUP_PEOPLE}.
+ */
+export const PICKUP_PEOPLE_DISPLAY: readonly PickupPerson[] = [
+  { id: 'bruder', label: 'Bruder' },
+  { id: 'cafebesitzerin', label: 'Cafébesitzerin' },
+  { id: 'koechin', label: 'Köchin' },
+  { id: 'mama', label: 'Mama' },
+  { id: 'meisterdetektiv', label: 'Meisterdetektiv' },
+  { id: 'wirt', label: 'Wirt' },
+];
+
+/** Correct chronological assignment for slots P-43 … P-27 (unchanged). */
 export const CORRECT_PICKUP_ORDER: readonly PickupPersonId[] = [
   'wirt',
   'mama',
@@ -89,4 +106,11 @@ export function getPickupPersonLabel(personId: PickupPersonId): string {
   return (
     PICKUP_PEOPLE.find((person) => person.id === personId)?.label ?? personId
   );
+}
+
+/** Storage / scratchpad row index for a person id (canonical PICKUP_PEOPLE). */
+export function getPickupPersonStorageIndex(
+  personId: PickupPersonId,
+): number {
+  return PICKUP_PEOPLE.findIndex((person) => person.id === personId);
 }

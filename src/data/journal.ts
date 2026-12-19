@@ -1,5 +1,10 @@
 import type { ProgressFlags } from '../game/types';
 import {
+  CLOCK_TOWER_NOTES,
+  type ClockTowerNoteId,
+} from './clockTowerNotes';
+import { DOCUMENTS } from './documents';
+import {
   INVESTIGATION_DOCUMENTS,
   type InvestigationDocumentId,
 } from './investigationDocuments';
@@ -12,6 +17,8 @@ import {
 export type JournalClue = {
   id: string;
   text: string;
+  /** Optional flag-aware wording; falls back to `text`. */
+  getText?: (flags: ProgressFlags) => string;
   source: string;
   isAvailable: (flags: ProgressFlags) => boolean;
 };
@@ -134,7 +141,7 @@ export const JOURNAL_CLUES: JournalClue[] = [
   },
   {
     id: 'missing-boyfriend',
-    text: 'Mein Freund wollte noch etwas am Glockenturm erledigen. Seit dem Lichtblitz wurde er nicht mehr gesehen.',
+    text: 'Flo wollte noch etwas am Glockenturm erledigen. Seit dem Lichtblitz wurde er nicht mehr gesehen.',
     source: 'Mama',
     isAvailable: (flags) => flags.learnedMissingBoyfriendAtTower,
   },
@@ -272,13 +279,18 @@ export const JOURNAL_CLUES: JournalClue[] = [
   },
   {
     id: 'evidence-c-trail-prints',
-    text: 'Vom vermutlichen Tatort am Dorfplatz führen Pfotenabdrücke weg.',
+    // Neutral until the package story is known; then restore Tatort wording.
+    text: 'Am Dorfplatz führen Pfotenabdrücke vom Zaun weg.',
+    getText: (flags) =>
+      flags.learnedMissingPackageStory
+        ? 'Vom vermutlichen Tatort am Dorfplatz führen Pfotenabdrücke weg.'
+        : 'Am Dorfplatz führen Pfotenabdrücke vom Zaun weg.',
     source: 'Dorfplatz',
     isAvailable: (flags) => flags.discoveredTrailPawPrints,
   },
   {
     id: 'evidence-d-dog-prints',
-    text: 'Die mehligen Pfotenabdrücke an der Bäckerei gehören zum Hund seiner Eltern.',
+    text: 'Die mehligen Pfotenabdrücke an der Bäckerei gehören Sammy.',
     source: 'Mama',
     isAvailable: (flags) => flags.discoveredDogReferencePrints,
   },
@@ -553,7 +565,7 @@ export const JOURNAL_QUESTIONS: JournalQuestion[] = [
     id: 'which-gear-order',
     text: 'Welche Zahnrad-Bestellung braucht Papa?',
     isAvailable: (flags) =>
-      flags.workshopUnlocked && !flags.gearOrderSolved,
+      flags.postOfficeUnlocked && !flags.gearOrderSolved,
   },
   {
     id: 'where-is-package',
@@ -649,17 +661,49 @@ export function getJournalObjective(flags: ProgressFlags): string {
       return 'Besuche Mama in der Weihnachtsbäckerei.';
     }
 
-    return 'Sprich mit Mama über die Weihnachtsuhr und das Verschwinden deines Freundes.';
+    return 'Sprich mit Mama über die Weihnachtsuhr und das Verschwinden von Flo.';
   }
 
   if (!flags.workshopUnlocked) {
     return 'Besuche Papa in seiner Uhrmacherwerkstatt.';
   }
 
+  if (!flags.postOfficeUnlocked) {
+    return 'Sprich mit Papa über die Weihnachtsuhr und das fehlende Zahnrad.';
+  }
+
   if (flags.gearOrderSolved && flags.pickupListSolved) {
     if (flags.chapter2TransitionSeen) {
       if (flags.chapter3TransitionSeen) {
         if (flags.chapter4TransitionSeen) {
+          if (flags.gameCompleted) {
+            return '';
+          }
+
+          if (flags.farewellCompleted) {
+            return 'Verlasse Winterheim gemeinsam mit deinem Schatz.';
+          }
+
+          if (flags.midnightSequenceCompleted || flags.midnightReached) {
+            return 'Bleib im Glockenturm.';
+          }
+
+          if (flags.fifthSocketRevelationCompleted) {
+            return 'Lass die Zeit weiterlaufen.';
+          }
+
+          if (flags.rhythmDialogueCompleted) {
+            return 'Finde heraus, welche Aufgabe die fünfte Fassung hat.';
+          }
+
+          if (flags.memorySocketDialogueCompleted) {
+            return 'Synchronisiere das Taktwerk.';
+          }
+
+          if (flags.clockTowerReunionCompleted) {
+            return 'Untersuche das Uhrwerk und setze die vier Erinnerungsstücke ein.';
+          }
+
           return 'Betritt den Glockenturm.';
         }
 
@@ -802,7 +846,7 @@ export function getPickupPuzzleClues(
       clue.isAvailable(flags),
   ).map((clue) => ({
     id: clue.id,
-    text: clue.text,
+    text: clue.getText?.(flags) ?? clue.text,
     source: clue.source,
   }));
 }
@@ -816,9 +860,23 @@ export function getRoutePuzzleClues(
       clue.isAvailable(flags),
   ).map((clue) => ({
     id: clue.id,
-    text: clue.text,
+    text: clue.getText?.(flags) ?? clue.text,
     source: clue.source,
   }));
+}
+
+function buildClockTowerNoteClues(
+  discoveredNotes: readonly ClockTowerNoteId[],
+): Array<{ id: string; text: string; source: string }> {
+  return discoveredNotes.map((noteId) => {
+    const meta = CLOCK_TOWER_NOTES[noteId];
+    const document = DOCUMENTS[meta.documentId];
+    return {
+      id: noteId,
+      text: `${meta.title}\n\n${document.body}`,
+      source: meta.source,
+    };
+  });
 }
 
 export function getJournalContent(
@@ -826,19 +884,23 @@ export function getJournalContent(
   flags: ProgressFlags,
   discoveredEvidence: readonly DiscoveredInvestigationEvidence[] = [],
   discoveredDocuments: readonly InvestigationDocumentId[] = [],
+  discoveredClockTowerNotes: readonly ClockTowerNoteId[] = [],
 ): JournalContent {
   const safeChapter = chapter >= 2 ? chapter : 1;
+
+  const clues = [
+    ...JOURNAL_CLUES.filter((clue) => clue.isAvailable(flags)).map((clue) => ({
+      id: clue.id,
+      text: clue.getText?.(flags) ?? clue.text,
+      source: clue.source,
+    })),
+    ...buildClockTowerNoteClues(discoveredClockTowerNotes),
+  ];
 
   return {
     chapter: safeChapter,
     chapterTitle: CHAPTER_TITLES[safeChapter] ?? `Kapitel ${safeChapter}`,
-    clues: JOURNAL_CLUES.filter((clue) => clue.isAvailable(flags)).map(
-      (clue) => ({
-        id: clue.id,
-        text: clue.text,
-        source: clue.source,
-      }),
-    ),
+    clues,
     questions: JOURNAL_QUESTIONS.filter((question) =>
       question.isAvailable(flags),
     ).map((question) => ({

@@ -5,9 +5,18 @@ type CharacterLayerProps = {
 };
 
 export function CharacterLayer({ character }: CharacterLayerProps) {
+  const idClass =
+    character.id === 'hund' ? 'character-layer--hund' : '';
+
   return (
     <div
-      className={`character-layer character-layer--${character.position}`}
+      className={[
+        'character-layer',
+        `character-layer--${character.position}`,
+        idClass,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       aria-hidden="true"
     >
       <img
