@@ -748,6 +748,10 @@ export function GameScreen({
               clockTowerCutscene === 'winterheim-departure' &&
               storySequenceLineIndex + 1 === activeStorySequence?.lines.length
             }
+            clockTowerShowVillage={
+              clockTowerCutscene === 'midnight-restoration' &&
+              (storySequenceLineIndex === 2 || storySequenceLineIndex === 3)
+            }
             onHotspotActivate={onHotspotActivate}
           />
         ) : null}

@@ -162,6 +162,7 @@ export function PickupLedgerOverlay({
                         ? 'pickup-ledger-overlay__slot pickup-ledger-overlay__slot--confirmed'
                         : 'pickup-ledger-overlay__slot'
                     }
+                    data-assigned={Boolean(assigned)}
                     role="listitem"
                   >
                     <span className="pickup-ledger-overlay__slot-id">
@@ -192,7 +193,7 @@ export function PickupLedgerOverlay({
                               value={person.id}
                               disabled={taken}
                             >
-                              {person.label}
+                              {person.label}{taken ? ' · bereits zugeordnet' : ''}
                             </option>
                           );
                         })}

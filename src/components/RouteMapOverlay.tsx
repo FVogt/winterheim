@@ -127,7 +127,7 @@ export function RouteMapOverlay({
       aria-label="Spur rekonstruieren"
     >
       <div className="overlay__backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="overlay__panel route-map-overlay">
+      <div className="overlay__panel route-map-overlay" data-solved={solved}>
         <div className="overlay__header">
           <h2 className="overlay__title">Spur rekonstruieren</h2>
           <button

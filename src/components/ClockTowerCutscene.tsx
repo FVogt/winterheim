@@ -1,4 +1,5 @@
 import { SNOW_GLOBE_IMAGE_SRC } from '../data/items';
+import { VillageCinematic } from './VillageCinematic';
 import './clock-tower-cutscene.css';
 
 export type ClockTowerCutsceneId =
@@ -10,9 +11,11 @@ export type ClockTowerCutsceneId =
 export function ClockTowerCutscene({
   sequenceId,
   globeFocused,
+  showVillage,
 }: {
   sequenceId: ClockTowerCutsceneId;
   globeFocused: boolean;
+  showVillage: boolean;
 }) {
   return (
     <div
@@ -25,6 +28,7 @@ export function ClockTowerCutscene({
           <span className="clock-tower-cutscene__midnight">00:00</span>
         </div>
       ) : null}
+      {showVillage ? <VillageCinematic midnight /> : null}
       {globeFocused ? (
         <div className="clock-tower-cutscene__globe">
           <img src={SNOW_GLOBE_IMAGE_SRC} alt="" draggable={false} />

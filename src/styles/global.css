@@ -2158,6 +2158,7 @@ img {
 }
 
 .deduction-overlay__suspect-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2175,9 +2176,17 @@ img {
 
 .deduction-overlay__suspect-card--selected {
   border-color: var(--color-accent-gold);
-  background: rgba(201, 163, 90, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(243, 234, 215, 0.14);
+  background: #403626;
+  box-shadow: inset 0 0 0 1px #d5af72;
   color: #e8c988;
+}
+
+.deduction-overlay__suspect-card--selected::after {
+  position: absolute;
+  top: 0.32rem;
+  right: 0.4rem;
+  color: #ffe294;
+  content: '✓';
 }
 
 .deduction-overlay__suspect-icon {
@@ -2254,7 +2263,7 @@ img {
 
 .deduction-overlay__evidence-row--selected {
   border-color: var(--color-accent-gold);
-  background: rgba(201, 163, 90, 0.16);
+  background: #3a3225;
   box-shadow: inset 0 0 0 1px rgba(243, 234, 215, 0.12);
 }
 
@@ -2477,9 +2486,14 @@ img {
 }
 
 .route-map__edge--selected {
-  stroke: #d4ad5c;
-  stroke-width: 2.65;
+  stroke: #edbe62;
+  stroke-width: 2.9;
   opacity: 1;
+}
+
+.route-map-overlay[data-solved='true'] .route-map__edge--selected {
+  stroke: #b7dbaf;
+  filter: drop-shadow(0 0 1px #244f37);
 }
 
 .route-map__hit {
@@ -2527,9 +2541,9 @@ img {
 }
 
 .route-map__node--endpoint .route-map__hit {
-  fill: rgba(201, 163, 90, 0.18);
-  stroke: #c9a35a;
-  stroke-width: 0.55;
+  fill: rgba(201, 163, 90, 0.24);
+  stroke: #f0c77b;
+  stroke-width: 0.85;
 }
 
 .route-map__node--appendable .route-map__hit {
@@ -2984,9 +2998,15 @@ img {
   background: rgba(18, 31, 36, 0.55);
 }
 
+.pickup-ledger-overlay__slot[data-assigned='true'] .pickup-ledger-overlay__select {
+  border-color: #b99b63;
+  background: #302d25;
+}
+
 .pickup-ledger-overlay__slot--confirmed {
-  border-color: rgba(201, 163, 90, 0.55);
-  background: rgba(201, 163, 90, 0.14);
+  border-color: #d9b670;
+  background: #3e3524;
+  box-shadow: inset 3px 0 #e7c479;
 }
 
 .pickup-ledger-overlay__slot-id {

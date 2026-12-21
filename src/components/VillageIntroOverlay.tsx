@@ -1,4 +1,5 @@
 import { IntroReadingText } from './IntroReadingText';
+import { VillageCinematic } from './VillageCinematic';
 
 const VILLAGE_INTRO_TEXT = `Als du die Tür öffnest, schlägt dir die kalte Winterluft entgegen.
 
@@ -26,7 +27,7 @@ export function VillageIntroOverlay({ onLookAround }: VillageIntroOverlayProps) 
       aria-modal="true"
       aria-label="Ankunft auf dem Dorfplatz"
     >
-      <div className="overlay__backdrop" aria-hidden="true" />
+      <VillageCinematic />
       <div className="overlay__panel village-intro-overlay">
         <h2 className="overlay__title">Dorfplatz</h2>
         <IntroReadingText

@@ -42,6 +42,7 @@ type SceneViewProps = {
   interactionDisabled?: boolean;
   clockTowerCutscene?: ClockTowerCutsceneId;
   clockTowerGlobeFocused?: boolean;
+  clockTowerShowVillage?: boolean;
   onHotspotActivate: (hotspotId: string) => void;
 };
 
@@ -89,6 +90,7 @@ export function SceneView({
   interactionDisabled = false,
   clockTowerCutscene,
   clockTowerGlobeFocused = false,
+  clockTowerShowVillage = false,
   onHotspotActivate,
 }: SceneViewProps) {
   const rootRef = useRef<HTMLElement | null>(null);
@@ -408,6 +410,7 @@ export function SceneView({
               key={clockTowerCutscene}
               sequenceId={clockTowerCutscene}
               globeFocused={clockTowerGlobeFocused}
+              showVillage={clockTowerShowVillage}
             />
           ) : null}
         </div>

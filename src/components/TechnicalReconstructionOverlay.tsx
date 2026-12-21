@@ -12,6 +12,7 @@ import {
 import type { MaintenanceIndicatorId } from '../data/maintenanceBox';
 
 import { InstrumentDial } from './MaintenanceInstruments';
+import { TechnicalReconstructionCutscene } from './TechnicalReconstructionCutscene';
 
 type TechnicalObservation = {
   id: MaintenanceIndicatorId;
@@ -95,6 +96,8 @@ export function TechnicalReconstructionOverlay({
 
   const [sheet, setSheet] = useState(savedSheet?.current ?? 0);
   const [protocol, setProtocol] = useState(false);
+  const [submittedHere, setSubmittedHere] = useState(false);
+  const showCutscene = submittedHere && solved && evidenceGranted;
   const pages = ['Anzeigen', 'Protokoll', 'Unterlagen'] as const;
   const page = documentsExpanded ? 'Unterlagen' : protocol ? 'Protokoll' : 'Anzeigen';
 
@@ -104,7 +107,9 @@ export function TechnicalReconstructionOverlay({
     scrollRef.current?.scrollTo(0, 0);
   }
 
-  const scrollBody = (
+  const scrollBody = showCutscene ? (
+    <TechnicalReconstructionCutscene onContinue={() => setSubmittedHere(false)} />
+  ) : (
     <>
       <div className="timeline-tabs" role="group" aria-label="Technische Rekonstruktion">
         {pages.map(name => (
@@ -357,7 +362,10 @@ export function TechnicalReconstructionOverlay({
               <button
                 type="button"
                 className="overlay__primary"
-                onClick={onSubmit}
+                onClick={() => {
+                  setSubmittedHere(true);
+                  onSubmit();
+                }}
               >
                 Alle prüfen
               </button>
