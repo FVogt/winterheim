@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Metallfragment">
   <defs>
     <linearGradient id="fragment-metal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e0c07a"/>
-      <stop offset="45%" stop-color="#c9a35a"/>
-      <stop offset="100%" stop-color="#a8843d"/>
+      <stop offset="0%" stop-color="#fff0b0"/>
+      <stop offset="45%" stop-color="#e1a34b"/>
+      <stop offset="100%" stop-color="#885028"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="12" fill="#243a42"/>
-  <g transform="translate(18 24) scale(2.1)">
+  <rect width="64" height="64" rx="12" fill="#123239"/>
+  <circle cx="32" cy="32" r="29" fill="#0c2027" stroke="#cf9957" stroke-width="2"/>
+  <path d="M9 24Q14 12 25 9" fill="none" stroke="#ffe6aa" stroke-width="2"/>
+  <g transform="translate(18 12) scale(2.5)">
     <path d="M0,0 L2.2,2.2 L-1.6,4.4 L2.4,6.6 L-1.8,8.8 L2.0,11.0 L-1.4,13.2 L0.4,16 L11,11.5 L13,8 L11,4.5 Z" fill="url(#fragment-metal)" stroke="#f0dca8" stroke-width="0.7" stroke-linejoin="round"/>
     <path d="M0,0 L2.2,2.2 L-1.6,4.4 L2.4,6.6 L-1.8,8.8 L2.0,11.0 L-1.4,13.2 L0.4,16" fill="none" stroke="#5a3a14" stroke-width="1.1" stroke-linejoin="round"/>
     <line x1="0.2" y1="8" x2="10" y2="8" stroke="#3d2a12" stroke-width="0.9" stroke-linecap="round"/>

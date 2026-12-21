@@ -21,6 +21,7 @@ import { AmbientSteam } from './AmbientSteam';
 import { CabinVillageLights } from './CabinVillageLights';
 import { CharacterLayer } from './CharacterLayer';
 import { CollectedItemRemovals } from './CollectedItemRemovals';
+import { ClockTowerCutscene, type ClockTowerCutsceneId } from './ClockTowerCutscene';
 import { SceneSnowfall } from './SceneSnowfall';
 import { WindowSnowfall } from './WindowSnowfall';
 import { TavernFloorGapSlide } from './TavernFloorGapSlide';
@@ -39,6 +40,8 @@ type SceneViewProps = {
   /** DEV-only hotspot/hitbox overlay (controlled by GameScreen). */
   debugHotspots?: boolean;
   interactionDisabled?: boolean;
+  clockTowerCutscene?: ClockTowerCutsceneId;
+  clockTowerGlobeFocused?: boolean;
   onHotspotActivate: (hotspotId: string) => void;
 };
 
@@ -84,6 +87,8 @@ export function SceneView({
   villageActivated = false,
   debugHotspots = false,
   interactionDisabled = false,
+  clockTowerCutscene,
+  clockTowerGlobeFocused = false,
   onHotspotActivate,
 }: SceneViewProps) {
   const rootRef = useRef<HTMLElement | null>(null);
@@ -397,6 +402,13 @@ export function SceneView({
             <div className="scene-view__dialogue-character">
               <CharacterLayer character={dialogueCharacter} />
             </div>
+          ) : null}
+          {clockTowerCutscene ? (
+            <ClockTowerCutscene
+              key={clockTowerCutscene}
+              sequenceId={clockTowerCutscene}
+              globeFocused={clockTowerGlobeFocused}
+            />
           ) : null}
         </div>
       ) : null}

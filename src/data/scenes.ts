@@ -1,4 +1,5 @@
 import { publicUrl } from '../assets/publicUrl';
+import { SNOW_GLOBE_IMAGE_SRC } from './items';
 import type { Scene } from './types';
 
 export type SceneId =
@@ -959,9 +960,9 @@ export const clockTowerScene: Scene = {
       label: 'Schneekugel',
       inspectionText:
         'In der kleinen Schneekugel erkennst du Winterheim wieder. Sie sieht genauso aus wie der Ort, an dem du gerade stehst.',
-      // On the workbench between notes and tools; replaceable SVG placeholder (E7).
+      // On the workbench between notes and tools.
       rect: { x: 24, y: 53, width: 12, height: 13 },
-      decorationSrc: publicUrl('items/snow-globe.svg'),
+      decorationSrc: SNOW_GLOBE_IMAGE_SRC,
     },
     {
       id: 'clock-tower-tools',

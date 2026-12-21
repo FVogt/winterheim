@@ -1,0 +1,113 @@
+.dialogue-panel.testimony {
+  --trim: #d7b574;
+  --ink: #102931;
+  --glow: #285056;
+  padding: .8rem 1.15rem calc(.8rem + var(--safe-bottom));
+  gap: .75rem;
+  background:
+    radial-gradient(ellipse at 10% 0, var(--glow), transparent 70%),
+    linear-gradient(115deg, var(--ink), #091a20);
+  border-top: 4px double var(--trim);
+  box-shadow: 0 -12px 24px #08161b66, inset 0 2px 8px #0005;
+}
+
+.testimony[data-tone="warm"] {
+  --trim: #f0c183;
+  --glow: #684035;
+  --ink: #34212a;
+}
+
+.testimony .dialogue-panel__header {
+  justify-content: flex-start;
+  gap: .75rem;
+}
+
+.testimony__seal {
+  color: var(--trim);
+  width: 2.4rem;
+  flex: none;
+  filter: drop-shadow(0 2px 2px #0006);
+}
+
+.testimony__rule {
+  flex: 1;
+  height: 1px;
+  margin-right: .25rem;
+  background: linear-gradient(90deg, transparent, var(--trim));
+}
+
+.testimony__rule::after {
+  content: '';
+  display: block;
+  margin-left: auto;
+  width: .44rem;
+  height: .44rem;
+  background: var(--trim);
+  transform: translateY(-45%) rotate(45deg);
+}
+
+.testimony .dialogue-panel__speaker {
+  font-size: 1.18rem;
+  overflow-wrap: anywhere;
+}
+
+.testimony .dialogue-panel__speaker:not(.dialogue-panel__speaker--player) {
+  color: #ffe2af;
+}
+
+.testimony .dialogue-panel__body {
+  overflow: hidden;
+}
+
+.testimony .dialogue-panel__text {
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  font: 1.1rem/1.5 Georgia, serif;
+  color: #fff6df;
+}
+
+.testimony .dialogue-panel__text--narrator {
+  font-style: italic;
+  color: #f3deb9;
+}
+
+.testimony .dialogue-panel__topics {
+  flex: none;
+  gap: .75rem;
+}
+
+.testimony__progress {
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  border: none;
+  background: #fff2;
+  accent-color: var(--trim);
+}
+
+.testimony__progress::-webkit-progress-bar { background: transparent; }
+.testimony__progress::-webkit-progress-value { background: var(--trim); }
+.testimony__progress::-moz-progress-bar { background: var(--trim); }
+
+.testimony .dialogue-panel__topic {
+  min-height: 48px;
+  justify-content: center;
+  background: linear-gradient(#ffe8b5, var(--trim));
+  color: #2b2116;
+  font: bold 1.05rem var(--font-display);
+  border: 3px double #855a2e;
+  border-radius: 6px;
+}
+
+.testimony .dialogue-panel__topic::after {
+  content: '';
+  width: .45rem;
+  height: .45rem;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+.testimony .dialogue-panel__topic:active {
+  filter: brightness(.88);
+}

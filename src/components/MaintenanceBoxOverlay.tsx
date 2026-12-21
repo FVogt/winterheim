@@ -1,3 +1,4 @@
+import { ITEMS } from '../data/items';
 import { useLayoutEffect, useRef } from 'react';
 import {
   MAINTENANCE_BOX_CLOSED_INTRO,
@@ -8,6 +9,7 @@ import {
 } from '../data/maintenanceBox';
 import type { ItemId } from '../data/items';
 import { SocketFragmentMark } from './FractureSvgs';
+import { ClosedCoverArt, InstrumentDial } from './MaintenanceInstruments';
 
 type MaintenanceBoxOverlayProps = {
   opened: boolean;
@@ -40,66 +42,6 @@ function stateToneClass(state: string): string {
     return 'maintenance-box-overlay__indicator--neutral';
   }
   return 'maintenance-box-overlay__indicator--marked';
-}
-
-function ClosedCoverArt() {
-  return (
-    <svg
-      className="maintenance-box-overlay__cover-art"
-      viewBox="0 0 280 300"
-      role="img"
-      aria-hidden="true"
-    >
-      <rect
-        x="10"
-        y="10"
-        width="260"
-        height="280"
-        rx="12"
-        className="maintenance-box-overlay__frame"
-      />
-      <rect
-        x="28"
-        y="28"
-        width="224"
-        height="244"
-        rx="8"
-        className="maintenance-box-overlay__cover"
-      />
-      {[
-        [48, 48],
-        [232, 48],
-        [48, 252],
-        [232, 252],
-        [140, 48],
-        [140, 252],
-      ].map(([cx, cy], index) => (
-        <g key={index}>
-          <circle
-            cx={cx}
-            cy={cy}
-            r="10"
-            className="maintenance-box-overlay__screw"
-          />
-          <line
-            x1={cx - 6}
-            y1={cy}
-            x2={cx + 6}
-            y2={cy}
-            className="maintenance-box-overlay__screw-slot"
-          />
-        </g>
-      ))}
-      <text
-        x="140"
-        y="160"
-        textAnchor="middle"
-        className="maintenance-box-overlay__cover-label"
-      >
-        WARTUNG
-      </text>
-    </svg>
-  );
 }
 
 function OpenCabinet({
@@ -171,47 +113,10 @@ function OpenCabinet({
               stateToneClass(indicator.state),
             ].join(' ')}
             onClick={() => onInspectIndicator(indicator.id)}
-            aria-label={`${indicator.label} untersuchen`}
+            aria-label={`${indicator.code} · ${indicator.label} · ${indicator.state} · ${discovered.has(indicator.id) ? 'Erneut prüfen' : 'Untersuchen'}`}
           >
             <span className="maintenance-box-overlay__indicator-top">
-              <svg
-                className="maintenance-box-overlay__dial"
-                viewBox="0 0 40 40"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="20"
-                  cy="20"
-                  r="18"
-                  className="maintenance-box-overlay__dial-rim"
-                />
-                <circle
-                  cx="20"
-                  cy="20"
-                  r="13"
-                  className="maintenance-box-overlay__dial-face"
-                />
-                <line
-                  x1="20"
-                  y1="20"
-                  x2="20"
-                  y2="9"
-                  className="maintenance-box-overlay__dial-needle"
-                  transform={
-                    indicator.state === 'Neutral'
-                      ? 'rotate(-40 20 20)'
-                      : indicator.state === 'Ausgelöst'
-                        ? 'rotate(55 20 20)'
-                        : 'rotate(18 20 20)'
-                  }
-                />
-                <circle
-                  cx="20"
-                  cy="20"
-                  r="2.2"
-                  className="maintenance-box-overlay__dial-pivot"
-                />
-              </svg>
+              <InstrumentDial state={indicator.state} />
               <span className="maintenance-box-overlay__indicator-code">
                 {indicator.code}
               </span>
@@ -264,7 +169,8 @@ function OpenCabinet({
               className="maintenance-box-overlay__socket-lock"
             />
             {fragmentPresent ? (
-              <g transform="translate(78 30)">
+              <g transform="translate(72 21)">
+                <circle cx="15" cy="15" r="18" fill="#10252a" stroke="#cc985a" strokeWidth="2" />
                 <SocketFragmentMark />
               </g>
             ) : null}
@@ -398,13 +304,9 @@ function OpenCabinet({
               className="maintenance-box-overlay__compartment-inner"
             />
             {leftHeartHalfPresent ? (
-              <path
-                d="M78 30
-                   C70 24 66 18 70 15
-                   C73 12.5 76 14 78 17
-                   C80 14 83 12.5 86 15
-                   C90 18 86 24 78 30 Z"
-                className="maintenance-box-overlay__compartment-heart"
+              <image
+                href={ITEMS['wooden-heart-left'].iconSrc}
+                x="64" y="8" width="32" height="32"
               />
             ) : null}
           </svg>
@@ -451,6 +353,7 @@ export function MaintenanceBoxOverlay({
 }: MaintenanceBoxOverlayProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const initialScrollTopRef = useRef(scrollTop);
+  const inspected = MAINTENANCE_INDICATORS.find((item) => item.inspectionText === feedback);
 
   useLayoutEffect(() => {
     const node = scrollRef.current;
@@ -459,6 +362,14 @@ export function MaintenanceBoxOverlay({
     }
     node.scrollTop = initialScrollTopRef.current;
   }, []);
+
+  useLayoutEffect(() => {
+    if (!inspected) return;
+    // Keep the other gauges reachable when the reading takes up space below.
+    scrollRef.current
+      ?.querySelector('.maintenance-box-overlay__indicators')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [inspected]);
 
   const coverHint =
     selectedItemId === 'screwdriver'
@@ -490,7 +401,7 @@ export function MaintenanceBoxOverlay({
             onClick={onClose}
             aria-label="Schließen"
           >
-            Schließen
+            <span aria-hidden="true">×</span>
           </button>
         </div>
 
@@ -536,13 +447,18 @@ export function MaintenanceBoxOverlay({
               emergencyReleaseSolved={emergencyReleaseSolved}
             />
           )}
-
-          {feedback ? (
-            <p className="maintenance-box-overlay__feedback" role="status">
-              {feedback}
-            </p>
-          ) : null}
         </div>
+        {feedback && (
+          <div className="maintenance-box-overlay__feedback" role="status" key={feedback}>
+            {inspected && (
+              <strong className="maintenance-box-overlay__reading">
+                <InstrumentDial state={inspected.state} />
+                {inspected.code} · {inspected.label}
+              </strong>
+            )}
+            {feedback}
+          </div>
+        )}
       </div>
     </div>
   );

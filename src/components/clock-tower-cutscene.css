@@ -1,0 +1,107 @@
+.clock-tower-cutscene {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  animation: clock-tower-light-in 850ms ease-out both;
+}
+
+.clock-tower-cutscene--clock-tower-reunion {
+  background:
+    radial-gradient(ellipse at 53% 34%, rgba(255, 202, 130, 0.29), transparent 63%),
+    radial-gradient(ellipse at 50% 56%, transparent 36%, rgba(9, 15, 30, 0.62));
+}
+
+.clock-tower-cutscene--midnight-restoration {
+  z-index: 4;
+  background:
+    radial-gradient(ellipse at 15% 28%, rgba(255, 213, 139, 0.22), transparent 46%),
+    radial-gradient(ellipse at 66% 23%, rgba(255, 182, 91, 0.29), transparent 63%);
+}
+
+.clock-tower-cutscene__mechanism {
+  position: absolute;
+  left: 72%;
+  top: 16%;
+  width: 36%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+
+.clock-tower-cutscene__pulse {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(255, 226, 164, 0.83);
+  border-radius: 50%;
+  box-shadow: 0 0 1.4rem #f7bd65, inset 0 0 0.75rem #ffd888;
+  opacity: 0;
+  animation: clock-tower-bell-light 1.8s 2 ease-out both;
+}
+
+.clock-tower-cutscene__midnight {
+  z-index: 1;
+  padding: 0.18em 0.45em;
+  border: 1px solid rgba(255, 220, 151, 0.48);
+  border-radius: 50rem;
+  background: rgba(25, 16, 23, 0.82);
+  color: #ffeba9;
+  font-size: clamp(1.05rem, 5vw, 1.8rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  box-shadow: 0 0 1.2rem rgba(255, 193, 109, 0.54);
+}
+
+.clock-tower-cutscene--clock-tower-farewell {
+  background:
+    radial-gradient(ellipse at 52% 40%, rgba(255, 185, 102, 0.32), transparent 70%),
+    linear-gradient(0deg, rgba(47, 21, 17, 0.44), transparent 72%);
+}
+
+.clock-tower-cutscene--winterheim-departure {
+  z-index: 4;
+  background: radial-gradient(ellipse at 30% 59%, rgba(173, 226, 255, 0.38), transparent 46%);
+}
+
+.clock-tower-cutscene__globe {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at center, rgba(143, 191, 220, 0.24), rgba(7, 18, 30, 0.93) 78%);
+  animation: clock-tower-light-in 650ms ease-out both;
+}
+
+.clock-tower-cutscene__globe img {
+  width: 52%;
+  max-height: 65%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1.4rem rgba(158, 222, 255, 0.62));
+  animation: clock-tower-globe-in 850ms ease-out both;
+}
+
+@keyframes clock-tower-light-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes clock-tower-bell-light {
+  from { opacity: 0.75; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes clock-tower-globe-in {
+  from { opacity: 0; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-tower-cutscene,
+  .clock-tower-cutscene__pulse,
+  .clock-tower-cutscene__globe,
+  .clock-tower-cutscene__globe img {
+    animation: none;
+  }
+}

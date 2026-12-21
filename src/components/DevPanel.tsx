@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ConfrontationEvaluation } from '../data/confrontationValidation';
 import type { StorySequenceId } from '../data/storySequences';
 import type { InvestigationSuspectId } from '../data/suspectTheories';
+import { openChapter4TestTab } from '../game/devChapter4Test';
 import { DevConfrontationControl } from './DevConfrontationControl';
 import { DevInventoryControl } from './DevInventoryControl';
 import { DevResetControl } from './DevResetControl';
@@ -83,6 +84,15 @@ export function DevPanel({
           <section className="dev-panel__section" aria-label="Spielstand">
             <DevInventoryControl onGrantSampleItems={onGrantSampleItems} />
             <DevResetControl onReset={onResetProgress} />
+          </section>
+
+          <section className="dev-panel__section" aria-label="Kapitelübergang">
+            <button type="button" className="dev-reset" onClick={openChapter4TestTab}>
+              Übergang Kapitel IV → V testen
+            </button>
+            <p className="dev-panel__hint">
+              Start vor der Notentriegelung in einem neuen Tab mit eigenem Testspielstand.
+            </p>
           </section>
 
           <section className="dev-panel__section" aria-label="Hotspots">

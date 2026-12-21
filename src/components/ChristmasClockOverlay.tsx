@@ -52,12 +52,7 @@ function SocketButton({
   const occupied = Boolean(itemId);
   const item = itemId ? getItemDefinition(itemId) : undefined;
   const shortLabel = MEMORY_SOCKET_SHORT_LABELS[socketId];
-  const fullLabel =
-    socketId === 'V'
-      ? socketVLabel
-      : occupied
-        ? MEMORY_SOCKET_LABELS[socketId]
-        : MEMORY_SOCKET_LABELS[socketId];
+  const fullLabel = socketId === 'V' ? socketVLabel : MEMORY_SOCKET_LABELS[socketId];
   const isFutureLabel = socketId === 'V' && socketVCaption === 'Zukunft';
 
   return (
@@ -153,36 +148,36 @@ export function ChristmasClockOverlay({
               aria-hidden="true"
             >
               <defs>
-                <radialGradient id="clockBrassGlow" cx="50%" cy="45%" r="55%">
-                  <stop offset="0%" stopColor="#d4b06a" stopOpacity="0.55" />
-                  <stop offset="55%" stopColor="#8a6a32" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#2a1c10" stopOpacity="0.9" />
+                <linearGradient id="christmas-clock-brass" x2="70%" y2="100%">
+                  <stop offset="0%" stopColor="#795028" />
+                  <stop offset="25%" stopColor="#eed19a" />
+                  <stop offset="52%" stopColor="#956638" />
+                  <stop offset="76%" stopColor="#bf965f" />
+                  <stop offset="100%" stopColor="#593b26" />
+                </linearGradient>
+                <radialGradient id="christmas-clock-enamel" cx="40%" cy="30%" r="76%">
+                  <stop offset="0%" stopColor="#253d47" />
+                  <stop offset="100%" stopColor="#0d181e" />
                 </radialGradient>
               </defs>
-              <circle
-                cx="160"
-                cy="160"
-                r="148"
-                fill="url(#clockBrassGlow)"
-                stroke="#c9a35a"
-                strokeWidth="4"
-              />
-              <circle
-                cx="160"
-                cy="160"
-                r="118"
-                fill="#1a2a30"
-                stroke="#a8843d"
-                strokeWidth="3"
-              />
-              <circle
-                cx="160"
-                cy="160"
-                r="52"
-                fill="#243a42"
-                stroke="#c9a35a"
-                strokeWidth="3"
-              />
+              <circle cx="160" cy="160" r="151" fill="#36261c" stroke="#58402d" strokeWidth="2" />
+              <circle cx="160" cy="160" r="145" fill="url(#christmas-clock-brass)" />
+              <circle cx="160" cy="160" r="138" fill="#433024" stroke="#f6dda6" strokeOpacity=".65" />
+              <circle cx="160" cy="160" r="134" fill="url(#christmas-clock-enamel)" stroke="#130f0c" strokeWidth="3" />
+              <circle cx="160" cy="160" r="123" fill="none" stroke="#be955f" strokeOpacity=".28" />
+              <circle cx="160" cy="160" r="114" fill="none" stroke="#be955f" strokeOpacity=".42" />
+              {Array.from({ length: 60 }, (_, minute) => (
+                <path
+                  key={minute}
+                  d={minute % 5 === 0 ? 'M160 28v8' : 'M160 29v4'}
+                  transform={`rotate(${minute * 6} 160 160)`}
+                  stroke={minute % 5 === 0 ? '#e7c68e' : '#9a7952'}
+                  strokeWidth={minute % 5 === 0 ? 1.6 : 1}
+                />
+              ))}
+              <circle cx="160" cy="160" r="80" fill="none" stroke="#be955f" strokeOpacity=".24" strokeDasharray="2 6" />
+              <circle cx="160" cy="160" r="56" fill="url(#christmas-clock-brass)" stroke="#0a131a" strokeWidth="3" />
+              <circle cx="160" cy="160" r="49" fill="#101c24" stroke="#efcc91" strokeOpacity=".65" />
               <text
                 x="160"
                 y="154"
@@ -199,25 +194,6 @@ export function ChristmasClockOverlay({
               >
                 Weihnachtsuhr
               </text>
-              {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
-                const rad = (deg * Math.PI) / 180;
-                const x1 = 160 + Math.cos(rad) * 100;
-                const y1 = 160 + Math.sin(rad) * 100;
-                const x2 = 160 + Math.cos(rad) * 112;
-                const y2 = 160 + Math.sin(rad) * 112;
-                return (
-                  <line
-                    key={deg}
-                    x1={x1}
-                    y1={y1}
-                    x2={x2}
-                    y2={y2}
-                    stroke="#c9a35a"
-                    strokeWidth="2"
-                    opacity="0.55"
-                  />
-                );
-              })}
             </svg>
 
             {MEMORY_SOCKET_ORDER.map((socketId) => (

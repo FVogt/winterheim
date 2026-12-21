@@ -404,6 +404,7 @@ export type ActiveOverlay =
   | {
       type: 'chapter-transition';
       variant?: 'chapter1' | 'chapter2' | 'chapter3' | 'chapter4';
+      playTowerOpening?: boolean;
     }
   | { type: 'experience-memory-detail' }
   | { type: 'love-memory-detail' }

@@ -64,83 +64,71 @@ export function FifthSocketOverlay({
           >
             <svg
               className="fifth-socket-overlay__art"
-              viewBox="0 0 280 200"
+              viewBox="0 0 280 174"
               aria-hidden="true"
             >
-              <circle
-                cx="90"
-                cy="100"
-                r="62"
-                fill="#1a2a30"
-                stroke="#c9a35a"
-                strokeWidth="4"
-              />
-              <circle
-                cx="90"
-                cy="100"
-                r="42"
-                fill="#121c20"
-                stroke="rgba(201,163,90,0.55)"
-                strokeWidth="2"
-                strokeDasharray="6 5"
-              />
+              <defs>
+                <linearGradient id="fifth-socket-brass" x2="75%" y2="100%">
+                  <stop offset="0%" stopColor="#78512c" />
+                  <stop offset="26%" stopColor="#e9c88d" />
+                  <stop offset="54%" stopColor="#956638" />
+                  <stop offset="78%" stopColor="#bd925a" />
+                  <stop offset="100%" stopColor="#654529" />
+                </linearGradient>
+                <radialGradient id="fifth-socket-recess" cx="45%" cy="74%" r="70%">
+                  <stop offset="0%" stopColor="#2b3c44" />
+                  <stop offset="80%" stopColor="#0d161c" />
+                </radialGradient>
+              </defs>
+              <rect x="2" y="2" width="276" height="170" rx="23" fill="url(#fifth-socket-brass)" />
+              <rect x="7" y="7" width="266" height="160" rx="19" fill="#19262c" stroke="#573c28" strokeWidth="2" />
+              <g fill="#b08b57" stroke="#30231a" strokeWidth="1.5">
+                <circle cx="18" cy="18" r="4" />
+                <circle cx="262" cy="18" r="4" />
+                <circle cx="18" cy="156" r="4" />
+                <circle cx="262" cy="156" r="4" />
+              </g>
+              <circle cx="83" cy="85" r="61" fill="url(#fifth-socket-brass)" stroke="#0f171c" strokeWidth="2" />
+              <circle cx="83" cy="85" r="54" fill="url(#fifth-socket-recess)" stroke="#593d28" strokeWidth="2" />
+              <circle cx="83" cy="85" r="45" fill="none" stroke="#d7a364" strokeOpacity=".65" strokeDasharray="2 6" />
+              <path d="M56 116q27 19 54 0" fill="none" stroke="#a57c4d" strokeOpacity=".45" />
               <text
-                x="90"
-                y="108"
+                x="83"
+                y="94"
                 textAnchor="middle"
                 className="fifth-socket-overlay__roman"
               >
                 V
               </text>
               <text
-                x="90"
-                y="172"
+                x="83"
+                y="128"
                 textAnchor="middle"
                 className="fifth-socket-overlay__empty-label"
               >
                 leer
               </text>
 
-              {/* Lever base */}
-              <rect
-                x="175"
-                y="55"
-                width="78"
-                height="90"
-                rx="10"
-                fill="#243a42"
-                stroke="#a8843d"
-                strokeWidth="2"
-              />
-              <line
-                x1="214"
-                y1="70"
-                x2="214"
-                y2="130"
-                stroke="rgba(201,163,90,0.45)"
-                strokeWidth="2"
-              />
-              <circle cx="214" cy="100" r="7" fill="#c9a35a" />
+              <rect x="155" y="24" width="100" height="122" rx="16" fill="url(#fifth-socket-brass)" stroke="#131d24" strokeWidth="2" />
+              <rect x="161" y="30" width="88" height="110" rx="12" fill="url(#fifth-socket-recess)" stroke="#654529" strokeWidth="2" />
+              <path d="M181 54 Q205 39 229 54" fill="none" stroke="#987046" strokeWidth="9" strokeLinecap="round" />
+              <path d="M181 54 Q205 39 229 54" fill="none" stroke="#10171c" strokeWidth="5" strokeLinecap="round" />
+              <circle cx="205" cy="101" r="23" fill="#1f2c32" stroke="#87633f" strokeWidth="2" />
               <g
+                className="fifth-socket-overlay__lever"
                 style={{
-                  transformOrigin: '214px 100px',
                   transform:
                     leverPosition === 'freilauf'
-                      ? 'rotate(28deg)'
-                      : 'rotate(-28deg)',
+                      ? 'rotate(27deg)'
+                      : 'rotate(-27deg)',
                 }}
               >
-                <rect
-                  x="208"
-                  y="58"
-                  width="12"
-                  height="42"
-                  rx="4"
-                  fill="#e0c06a"
-                  stroke="#8a6a32"
-                  strokeWidth="1"
-                />
+                <rect x="200" y="47" width="10" height="57" rx="4" fill="url(#fifth-socket-brass)" stroke="#38251a" />
+                <circle cx="205" cy="47" r="9" fill="url(#fifth-socket-brass)" stroke="#36251b" strokeWidth="2" />
+                <path d="M201 44h8" stroke="#ffe0a6" strokeOpacity=".85" strokeLinecap="round" />
               </g>
+              <circle cx="205" cy="101" r="9" fill="url(#fifth-socket-brass)" stroke="#30231a" strokeWidth="2" />
+              <path d="M202 101h6" stroke="#58402d" />
             </svg>
 
             <div

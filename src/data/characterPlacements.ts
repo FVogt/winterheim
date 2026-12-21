@@ -198,7 +198,7 @@ export const SCENE_CHARACTER_PLACEMENTS: SceneCharacterPlacement[] = [
     contactShadow: true,
     // Opaque body; keep mechanism, pendulum, workbench and doorway tappable.
     hitbox: { left: 28, top: 2, width: 42, height: 94 },
-    label: 'Freund',
+    label: 'Flo',
     inspectionText: 'Da steht er. Endlich.',
     isVisible: (flags) => flags.chapter4TransitionSeen,
   },

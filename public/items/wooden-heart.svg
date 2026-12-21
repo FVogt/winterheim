@@ -1,59 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Zusammengesetztes Holzherz">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Zusammengesetztes Holzherz">
   <defs>
-    <linearGradient id="wood-left-full" x1="8" y1="8" x2="40" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e2b87a"/>
-      <stop offset="55%" stop-color="#c99658"/>
-      <stop offset="100%" stop-color="#a8743c"/>
+    <linearGradient id="wood" x2=".28" y2="1">
+      <stop stop-color="#ffda91"/>
+      <stop offset=".38" stop-color="#d88b45"/>
+      <stop offset=".77" stop-color="#b35825"/>
+      <stop offset="1" stop-color="#823714"/>
     </linearGradient>
-    <linearGradient id="wood-right-full" x1="24" y1="8" x2="56" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#c48a52"/>
-      <stop offset="50%" stop-color="#9a6438"/>
-      <stop offset="100%" stop-color="#734828"/>
+    <linearGradient id="walnut" x2=".3" y2="1">
+      <stop stop-color="#ea9653"/>
+      <stop offset=".4" stop-color="#b65829"/>
+      <stop offset="1" stop-color="#662311"/>
     </linearGradient>
+    <clipPath id="face"><path d="M60 28C39-4 3 12 5 44Q6 72 60 110L60 72C60 66 72 70 72 59S60 52 60 46Z M60 28C81-4 117 12 115 44Q114 72 60 110L60 72C60 66 72 70 72 59S60 52 60 46Z"/></clipPath>
+    <g id="vine" fill="none" stroke="#ffe0a0" stroke-linecap="round">
+      <path d="M56 35C39 7 11 19 13 43Q14 65 56 96" stroke-width="1.5"/>
+      <path d="M49 33Q26 14 21 41Q18 57 42 73M22 48Q26 58 38 55"/>
+      <path fill="#ffe0a0" stroke="none" d="M25 32Q28 19 39 26Q33 32 25 32M22 44Q22 32 32 34Q30 41 22 44M27 54Q26 43 37 44Q35 51 27 54M34 65Q39 55 48 59Q43 66 34 65M44 76Q51 66 56 72Q52 78 44 76"/>
+      <path d="M44 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffdb83"/>
+      <circle cx="34" cy="39" r="1.3" fill="#fff2bb"/>
+    </g>
   </defs>
-  <rect width="64" height="64" rx="12" fill="#243a42"/>
-  <!-- Assembled from the same shared cut geometry as the two halves. -->
-  <path
-    fill="url(#wood-left-full)"
-    stroke="#7a4e28"
-    stroke-width="1.1"
-    stroke-linejoin="round"
-    d="M32 16
-       C32 10 26 6 20 8
-       C12 11 8 18 8 24
-       C8 34 18 44 32 54
-       L32 40
-       A6 6 0 0 1 32 28
-       L32 16
-       Z"
-  />
-  <path
-    fill="url(#wood-right-full)"
-    stroke="#5a3218"
-    stroke-width="1.1"
-    stroke-linejoin="round"
-    d="M32 16
-       L32 28
-       A6 6 0 0 0 32 40
-       L32 54
-       C46 44 56 34 56 24
-       C56 18 52 11 44 8
-       C38 6 32 10 32 16
-       Z"
-  />
-  <path
-    d="M32 16 L32 28 A6 6 0 0 0 32 40 L32 54"
-    fill="none"
-    stroke="#5a3a20"
-    stroke-width="0.55"
-    opacity="0.4"
-  />
-  <path
-    d="M14 22 C18 26 20 32 18 38 M46 22 C42 26 40 32 42 38"
-    fill="none"
-    stroke="#6a4428"
-    stroke-width="0.65"
-    opacity="0.3"
-    stroke-linecap="round"
-  />
+  <g transform="translate(0 0)">
+    <path d="M60 28C39-4 3 12 5 44Q6 72 60 110L60 72C60 66 72 70 72 59S60 52 60 46Z M60 28C81-4 117 12 115 44Q114 72 60 110L60 72C60 66 72 70 72 59S60 52 60 46Z" transform="translate(0 3)" fill="#56230f" stroke="#361709" stroke-width="3"/>
+    <path d="M60 28C39-4 3 12 5 44Q6 72 60 110L60 72C60 66 72 70 72 59S60 52 60 46Z" fill="url(#wood)" stroke="#ffcb76" stroke-width="2"/>
+    <path d="M60 28C81-4 117 12 115 44Q114 72 60 110L60 72C60 66 72 70 72 59S60 52 60 46Z" fill="url(#walnut)" stroke="#ffcb76" stroke-width="2"/>
+    <g clip-path="url(#face)">
+      <g fill="none" stroke="#612508" opacity=".27">
+        <path stroke-width="0.6" d="M-5 7 Q26 -7 55 3 T125 -6"/>
+        <path stroke-width="1.3" d="M-5 13 Q26 2 55 9 T125 0"/>
+        <path stroke-width="0.45" d="M-5 19 Q26 11 55 15 T125 6"/>
+        <path stroke-width="0.6" d="M-5 25 Q26 20 55 21 T125 12"/>
+        <path stroke-width="1.3" d="M-5 31 Q26 17 55 27 T125 18"/>
+        <path stroke-width="0.45" d="M-5 37 Q26 26 55 33 T125 24"/>
+        <path stroke-width="0.6" d="M-5 43 Q26 35 55 39 T125 30"/>
+        <path stroke-width="1.3" d="M-5 49 Q26 44 55 45 T125 36"/>
+        <path stroke-width="0.45" d="M-5 55 Q26 41 55 51 T125 42"/>
+        <path stroke-width="0.6" d="M-5 61 Q26 50 55 57 T125 48"/>
+        <path stroke-width="1.3" d="M-5 67 Q26 59 55 63 T125 54"/>
+        <path stroke-width="0.45" d="M-5 73 Q26 68 55 69 T125 60"/>
+        <path stroke-width="0.6" d="M-5 79 Q26 65 55 75 T125 66"/>
+        <path stroke-width="1.3" d="M-5 85 Q26 74 55 81 T125 72"/>
+        <path stroke-width="0.45" d="M-5 91 Q26 83 55 87 T125 78"/>
+        <path stroke-width="0.6" d="M-5 97 Q26 92 55 93 T125 84"/>
+        <path stroke-width="1.3" d="M-5 103 Q26 89 55 99 T125 90"/>
+        <path stroke-width="0.45" d="M-5 109 Q26 98 55 105 T125 96"/>
+        <ellipse cx="85" cy="46" rx="16" ry="5"/>
+        <ellipse cx="85" cy="46" rx="10" ry="2"/>
+      </g>
+      <use href="#vine"/>
+      <use href="#vine" transform="translate(120 0) scale(-1 1)"/>
+      <path d="M46 54H75M43 58H77M47 62H73" stroke="#572009" stroke-width="1.5" stroke-dasharray="3 1 1 2 4 1"/>
+      <path d="M60 28V46C60 52 72 48 72 59S60 66 60 72V110" fill="none" stroke="#43190c" stroke-width="2"/>
+    </g>
+  </g>
 </svg>

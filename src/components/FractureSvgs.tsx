@@ -6,9 +6,6 @@ import {
   MATCHING_FRACTURE_POINTS,
   SHAFT_HEIGHT,
   SPANNER_FRACTURE_PATH,
-  SPANNER_FRACTURE_POINTS,
-  buildFragmentBodyPath,
-  pointsToPath,
 } from '../data/fractureGeometry';
 
 type SvgProps = {
@@ -22,7 +19,7 @@ const FRACTURE_EDGE = '#5a3a14';
 const GROOVE = '#3d2a12';
 const SPANNER_FILL = '#7a8a74';
 const SPANNER_STROKE = '#c5d0bc';
-const LABEL_FILL = '#c4b79a';
+const LABEL_FILL = '#ffe3aa';
 
 function metalFillUrl(gradientId: string): string {
   return `url(#${gradientId})`;
@@ -32,9 +29,12 @@ function MetalDefs({ id }: { id: string }) {
   return (
     <defs>
       <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#e0c07a" />
-        <stop offset="45%" stopColor="#c9a35a" />
-        <stop offset="100%" stopColor="#a8843d" />
+        <stop stopColor="#985220" />
+        <stop offset=".18" stopColor="#ffe5a0" />
+        <stop offset=".36" stopColor="#cf9142" />
+        <stop offset=".62" stopColor="#ffdc84" />
+        <stop offset=".91" stopColor="#99602b" />
+        <stop offset="1" stopColor="#efbb68" />
       </linearGradient>
     </defs>
   );
@@ -98,10 +98,10 @@ function DamagedKeyShape({ metalId }: { metalId: string }) {
         cy={handleCy}
         r={handleOuterR}
         fill="none"
-        stroke={METAL_STROKE}
+        stroke={metalFillUrl(metalId)}
         strokeWidth={handleStroke}
       />
-      <circle cx={handleCx} cy={handleCy} r="5" fill="#1a2f35" />
+      <circle cx={handleCx} cy={handleCy} r="9" stroke="#ffe2a1" strokeWidth=".6" fill="none" />
 
       <path
         d={shaftPath}
@@ -119,6 +119,8 @@ function DamagedKeyShape({ metalId }: { metalId: string }) {
         strokeLinejoin="round"
       />
 
+      <rect x="-53" y="-2" width="7" height="20" rx="1" fill={metalFillUrl(metalId)} stroke={GROOVE} strokeWidth=".6" />
+      <path d="M-51 -1v18 M-48 -1v18" stroke={METAL_STROKE} strokeWidth=".8" />
       <line
         x1={shaftLeft + 10}
         y1={MATCHING_ENGRAVING_Y}
@@ -140,18 +142,10 @@ const KEY_RIGHT = 0.4;
 const FRAGMENT_RIGHT = FRAGMENT_TIP_LENGTH + 2;
 
 function SpannerShape() {
-  const notchDepth = 14;
-  const damageCutout = [
-    pointsToPath(SPANNER_FRACTURE_POINTS),
-    `L${notchDepth},${SHAFT_HEIGHT}`,
-    `L${notchDepth},0`,
-    'Z',
-  ].join(' ');
-
   return (
     <g>
       <path
-        d="M0,0 H46 V16 H0 Z"
+        d={`${SPANNER_FRACTURE_PATH} H50 V0 Z`}
         fill={SPANNER_FILL}
         stroke={SPANNER_STROKE}
         strokeWidth="0.75"
@@ -166,7 +160,7 @@ function SpannerShape() {
         strokeWidth="4"
       />
       <circle cx="60" cy="8" r="4.5" fill="#1a2f35" />
-      <path d={damageCutout} fill="#1a2f35" stroke="none" />
+      <rect x="9" y="4" width="33" height="8" rx="4" fill="#485954" stroke={SPANNER_STROKE} strokeWidth=".7" />
       <path
         d={SPANNER_FRACTURE_PATH}
         fill="none"
@@ -174,6 +168,33 @@ function SpannerShape() {
         strokeWidth="1.15"
         strokeLinejoin="round"
       />
+    </g>
+  );
+}
+
+/** Both lenses trace the source polylines at the same scale. */
+function ComparisonPlate({ left, right }: { left: string; right: string }) {
+  return (
+    <g aria-hidden="true">
+      <rect width="320" height="256" fill="#143337" />
+      {Array.from({ length: 31 }, (_, i) => (
+        <path key={i} d={`M${10 + i * 10} 110v${i % 5 ? 4 : 9}`} stroke="#d4ae71" />
+      ))}
+      <path d="M10 110H310 M10 133H85 M235 133H310" stroke="#d4ae71" />
+      <ObjectLabel x={160} y={138}>Bruchprofile · Detail</ObjectLabel>
+      {[left, right].map((edge, index) => (
+        <g key={index} transform={`translate(${index ? 234 : 86} 198)`}>
+          <circle r="49" fill="#091e24" stroke="#ad7442" strokeWidth="5" />
+          <circle r="47" fill="none" stroke="#ffe3a2" strokeWidth="1.5" />
+          {[-30, -15, 0, 15, 30].map(y => (
+            <path key={y} d={`M-32 ${y}h64`} stroke="#467078" strokeDasharray="3 2" />
+          ))}
+          <path d="M0 -46V46" stroke="#799798" strokeDasharray="2 3" />
+          <path d={edge} transform="translate(0 -38) scale(4.75)" fill="none"
+            stroke="#ffe09b" strokeWidth=".8" strokeLinejoin="round" />
+          <path d="M-39 -13Q-32 -34 -13 -39" stroke="#fff9dd" opacity=".5" strokeWidth="3" fill="none" />
+        </g>
+      ))}
     </g>
   );
 }
@@ -193,7 +214,7 @@ function ObjectLabel({
       y={y}
       textAnchor="middle"
       fill={LABEL_FILL}
-      fontSize="11"
+      fontSize="14"
       fontFamily="Georgia, 'Times New Roman', serif"
     >
       {children}
@@ -213,7 +234,7 @@ export function MetalFragmentSvg({ className, title }: SvgProps) {
       {title ? <title>{title}</title> : null}
       <MetalDefs id="fracture-metal-fragment-icon" />
       <rect width="64" height="64" rx="12" fill="#243a42" />
-      <g transform="translate(18 24) scale(2.1)">
+      <g transform="translate(18 12) scale(2.5)">
         <FragmentShape metalId="fracture-metal-fragment-icon" />
       </g>
     </svg>
@@ -257,7 +278,7 @@ export function MatchingFractureComparisonSvg({ className }: SvgProps) {
   const scale = 2.2;
   const gap = 6;
   const viewW = 320;
-  const viewH = 150;
+  const viewH = 256;
   const padding = 18;
 
   const localLeft = KEY_LEFT;
@@ -268,7 +289,7 @@ export function MatchingFractureComparisonSvg({ className }: SvgProps) {
 
   const compositionMidLocal = (localLeft + localRight) / 2;
   const originX = viewW / 2 - compositionMidLocal * fittedScale;
-  const originY = 58;
+  const originY = 54;
 
   const keyCenterLocalX = (KEY_LEFT + KEY_RIGHT) / 2;
   const fragmentCenterLocalX = gap + FRAGMENT_TIP_LENGTH / 2;
@@ -281,7 +302,7 @@ export function MatchingFractureComparisonSvg({ className }: SvgProps) {
       aria-label="Passender Bruchvergleich"
     >
       <MetalDefs id="fracture-metal-match" />
-      <rect width={viewW} height={viewH} rx="10" fill="#1a2f35" />
+      <ComparisonPlate left={MATCHING_FRACTURE_PATH} right={MATCHING_FRACTURE_PATH} />
 
       <ObjectLabel
         x={originX + keyCenterLocalX * fittedScale}
@@ -313,7 +334,7 @@ export function MatchingFractureComparisonSvg({ className }: SvgProps) {
 export function MismatchedFractureComparisonSvg({ className }: SvgProps) {
   const scale = 2.05;
   const viewW = 320;
-  const viewH = 150;
+  const viewH = 256;
   const padding = 18;
   const pairGap = 28;
 
@@ -324,14 +345,9 @@ export function MismatchedFractureComparisonSvg({ className }: SvgProps) {
 
   const fragmentOriginLocalX = 0;
   const spannerOriginLocalX = fragmentWidth + pairGap;
-  const compositionMid =
-    (fragmentOriginLocalX +
-      fragmentWidth / 2 +
-      spannerOriginLocalX +
-      spannerWidth / 2) /
-    2;
+  const compositionMid = localWidth / 2;
   const originX = viewW / 2 - compositionMid * fittedScale;
-  const originY = 56;
+  const originY = 54;
 
   return (
     <svg
@@ -341,7 +357,7 @@ export function MismatchedFractureComparisonSvg({ className }: SvgProps) {
       aria-label="Nicht passender Bruchvergleich"
     >
       <MetalDefs id="fracture-metal-mismatch" />
-      <rect width={viewW} height={viewH} rx="10" fill="#1a2f35" />
+      <ComparisonPlate left={MATCHING_FRACTURE_PATH} right={SPANNER_FRACTURE_PATH} />
 
       <ObjectLabel
         x={
@@ -395,22 +411,9 @@ export function DamagedSpannerSvg({ className, title }: SvgProps) {
 /** Tiny fragment marker for the maintenance key socket. */
 export function SocketFragmentMark({ className }: SvgProps) {
   return (
-    <svg className={className} viewBox="0 0 28 20" aria-hidden="true">
+    <svg className={className} width="30" height="30" viewBox="-4 -2 20 20" aria-hidden="true">
       <MetalDefs id="fracture-metal-socket" />
-      <g transform="translate(2 2) scale(1.1)">
-        <path
-          d={buildFragmentBodyPath()}
-          fill={metalFillUrl('fracture-metal-socket')}
-          stroke={METAL_STROKE}
-          strokeWidth="0.7"
-        />
-        <path
-          d={MATCHING_FRACTURE_PATH}
-          fill="none"
-          stroke={FRACTURE_EDGE}
-          strokeWidth="1"
-        />
-      </g>
+      <FragmentShape metalId="fracture-metal-socket" />
     </svg>
   );
 }

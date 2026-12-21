@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   TECHNICAL_RECONSTRUCTION_DOCUMENT_IDS,
   TECHNICAL_RECONSTRUCTION_FIELDS,
@@ -11,6 +11,8 @@ import {
 } from '../data/investigationDocuments';
 import type { MaintenanceIndicatorId } from '../data/maintenanceBox';
 
+import { InstrumentDial } from './MaintenanceInstruments';
+
 type TechnicalObservation = {
   id: MaintenanceIndicatorId;
   code: string;
@@ -19,6 +21,7 @@ type TechnicalObservation = {
 };
 
 type TechnicalReconstructionOverlayProps = {
+  savedSheet?: { current: number };
   draft: TechnicalReconstructionDraft;
   solved: boolean;
   evidenceGranted: boolean;
@@ -56,6 +59,7 @@ function observationToneClass(state: string): string {
 }
 
 export function TechnicalReconstructionOverlay({
+  savedSheet,
   draft,
   solved,
   evidenceGranted,
@@ -89,7 +93,44 @@ export function TechnicalReconstructionOverlay({
     node.scrollTop = initialScrollTopRef.current;
   }, []);
 
+  const [sheet, setSheet] = useState(savedSheet?.current ?? 0);
+  const [protocol, setProtocol] = useState(false);
+  const pages = ['Anzeigen', 'Protokoll', 'Unterlagen'] as const;
+  const page = documentsExpanded ? 'Unterlagen' : protocol ? 'Protokoll' : 'Anzeigen';
+
+  function showPage(next: typeof pages[number]) {
+    setProtocol(next === 'Protokoll');
+    onDocumentsExpandedChange(next === 'Unterlagen');
+    scrollRef.current?.scrollTo(0, 0);
+  }
+
   const scrollBody = (
+    <>
+      <div className="timeline-tabs" role="group" aria-label="Technische Rekonstruktion">
+        {pages.map(name => (
+          <button key={name} type="button" aria-pressed={page === name} onClick={() => showPage(name)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      {page === 'Protokoll' && (
+        <div className="workshop-sheets" role="group" aria-label="Protokollblätter">
+          {TECHNICAL_RECONSTRUCTION_FIELDS.map((field, index) => {
+            const filled = !!draft[field.id] && draft.evidence[field.id].length === field.requiredEvidenceCount;
+            return (
+              <button key={field.id} type="button" aria-pressed={sheet === index}
+                aria-label={`Blatt ${index + 1}, ${field.title}, ${filled ? 'ausgefüllt' : 'offen'}`}
+                onClick={() => {
+                  setSheet(index);
+                  if (savedSheet) savedSheet.current = index;
+                  scrollRef.current?.scrollTo(0, 0);
+                }}>
+                {String(index + 1).padStart(2, '0')} {filled ? '✓' : '○'}
+              </button>
+            );
+          })}
+        </div>
+      )}
         <div
           className="technical-recon-overlay__scroll"
           ref={scrollRef}
@@ -97,6 +138,7 @@ export function TechnicalReconstructionOverlay({
             onScrollTopChange(event.currentTarget.scrollTop);
           }}
         >
+          {page === 'Anzeigen' && <>
           <p className="technical-recon-overlay__intro">
             Rekonstruiere den letzten Steuerimpuls und begründe jede
             Schlussfolgerung mit den beobachteten Zustandsanzeigen.
@@ -121,6 +163,7 @@ export function TechnicalReconstructionOverlay({
                       observationToneClass(observation.state),
                     ].join(' ')}
                   >
+                    <InstrumentDial state={observation.state} />
                     <span className="technical-recon-overlay__observation-code">
                       {observation.code}
                     </span>
@@ -136,14 +179,13 @@ export function TechnicalReconstructionOverlay({
             )}
           </section>
 
-          <details
-            className="technical-recon-overlay__documents"
-            open={documentsExpanded}
-            onToggle={(event) => {
-              onDocumentsExpandedChange(event.currentTarget.open);
-            }}
-          >
-            <summary>Technische Unterlagen</summary>
+          <button type="button" className="overlay__primary" onClick={() => showPage('Protokoll')}>
+            Zum Protokoll
+          </button>
+          </>}
+
+          {page === 'Unterlagen' && <section className="technical-recon-overlay__documents">
+            <h3 className="technical-recon-overlay__section-title">Technische Unterlagen</h3>
             {availableDocuments.length === 0 ? (
               <p className="technical-recon-overlay__empty">
                 Noch keine technischen Unterlagen gelesen.
@@ -171,9 +213,10 @@ export function TechnicalReconstructionOverlay({
                 })}
               </ul>
             )}
-          </details>
+          </section>}
 
-          {TECHNICAL_RECONSTRUCTION_FIELDS.map((field) => {
+          {page === 'Protokoll' && TECHNICAL_RECONSTRUCTION_FIELDS.map((field, index) => {
+            if (index !== sheet) return null;
             const selected = draft[field.id];
             const evidenceSelected = draft.evidence[field.id];
             const evidenceCountLabel =
@@ -214,7 +257,7 @@ export function TechnicalReconstructionOverlay({
                         disabled={solved}
                         onClick={() => onSelectField(field.id, option.value)}
                       >
-                        {option.label}
+                        {isSelected ? '● ' : '○ '}{option.label}
                       </button>
                     );
                   })}
@@ -269,10 +312,11 @@ export function TechnicalReconstructionOverlay({
                             }
                           >
                             <span className="technical-recon-overlay__evidence-code">
-                              {observation.code}
+                              {isSelected && '✓ '}{observation.code}
                             </span>
                             <span className="technical-recon-overlay__evidence-label">
                               {observation.label}
+                              <strong>{observation.state}</strong>
                             </span>
                           </button>
                         );
@@ -284,6 +328,8 @@ export function TechnicalReconstructionOverlay({
             );
           })}
 
+        </div>
+        {page === 'Protokoll' && <>
           {feedback ? (
             <p
               className={[
@@ -313,18 +359,19 @@ export function TechnicalReconstructionOverlay({
                 className="overlay__primary"
                 onClick={onSubmit}
               >
-                Rekonstruktion überprüfen
+                Alle prüfen
               </button>
               <button
                 type="button"
                 className="technical-recon-overlay__reset"
                 onClick={onResetDraft}
               >
-                Eingaben zurücksetzen
+                Alles zurücksetzen
               </button>
             </div>
           )}
-        </div>
+        </>}
+    </>
   );
 
   if (embedded) {

@@ -55,6 +55,7 @@ export function SuspectOverview({
               <button
                 type="button"
                 className="suspect-overview__card"
+                data-started={filled > 0}
                 onClick={() => onSelectSuspect(suspectId)}
               >
                 <span className="suspect-overview__portrait" aria-hidden="true">
@@ -133,7 +134,7 @@ export function SuspectTheoryEditor({
         <div className="suspect-theory__header-copy">
           <h3 className="suspect-theory__title">{character.displayName}</h3>
           <p className="suspect-theory__subtitle">
-            Theorie speichern und jederzeit anpassen.
+            {countFilledTheorySlots(theory)} von {Object.values(theory).flat().length} Plätzen belegt
           </p>
         </div>
       </div>
@@ -165,7 +166,7 @@ export function SuspectTheoryEditor({
                   {section.optional ? ' · optional' : ''}
                 </span>
                 <span className="suspect-theory__section-hint">
-                  {expanded ? 'Weniger' : 'Mehr'}
+                  {slots.filter(Boolean).length}/{slots.length} {expanded ? '−' : '+'}
                 </span>
               </button>
               <p className="suspect-theory__section-prompt">{section.prompt}</p>

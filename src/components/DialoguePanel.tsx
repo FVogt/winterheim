@@ -6,6 +6,7 @@ import {
 } from '../data/dialogues';
 import type { StoryLine } from '../data/storySequences';
 import type { ProgressFlags } from '../game/types';
+import './confrontation.css';
 
 type DialoguePanelProps = {
   dialogue: DialogueDefinition;
@@ -18,6 +19,7 @@ type DialoguePanelProps = {
   onClose: () => void;
   /** Scripted multi-line conversation (e.g. inventory item handover). */
   scriptedLine?: StoryLine | null;
+  confrontation?: { confession: boolean; position: number; total: number };
   onAdvanceScripted?: () => void;
 };
 
@@ -62,6 +64,7 @@ export function DialoguePanel({
   onSelectTopic,
   onClose,
   scriptedLine = null,
+  confrontation,
   onAdvanceScripted,
 }: DialoguePanelProps) {
   const topics = getAvailableDialogueTopics(dialogue, progressFlags);
@@ -80,12 +83,23 @@ export function DialoguePanel({
 
   return (
     <section
-      className="dialogue-panel"
+      className={confrontation ? 'dialogue-panel testimony' : 'dialogue-panel'}
+      data-tone={confrontation ? (confrontation.confession ? 'warm' : 'cool') : undefined}
       role="dialog"
       aria-modal="true"
       aria-label={`Gespräch mit ${dialogue.displayName}`}
     >
       <div className="dialogue-panel__header">
+        {confrontation && (
+          <svg className="testimony__seal" viewBox="0 0 48 48" aria-hidden="true"
+            fill="none" stroke="currentColor" strokeWidth="1.4">
+            <circle cx="24" cy="24" r="21" />
+            <circle cx="24" cy="24" r="17" strokeDasharray="1 3.45" strokeWidth="3" />
+            <path d="M24 10v4m0 20v4M10 24h4m20 0h4" />
+            <path d="M24 24l-7-5m7 5 5-10" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="24" cy="24" r="2" fill="currentColor" />
+          </svg>
+        )}
         {scriptedMode && scriptedLine ? (
           scriptedSpeakerLabel ? (
             <h2 className={getScriptedSpeakerClassName(scriptedLine)}>
@@ -102,6 +116,7 @@ export function DialoguePanel({
         ) : (
           <h2 className="dialogue-panel__speaker">{dialogue.displayName}</h2>
         )}
+        {confrontation && <span className="testimony__rule" aria-hidden="true" />}
         {scriptedMode ? null : (
           <button
             type="button"
@@ -117,6 +132,7 @@ export function DialoguePanel({
         {scriptedMode && scriptedLine ? (
           <>
             <p
+              key={confrontation?.position}
               className={getScriptedTextClassName(scriptedLine)}
               aria-live="polite"
             >
@@ -128,6 +144,10 @@ export function DialoguePanel({
               role="group"
               aria-label="Gespräch fortsetzen"
             >
+              {confrontation && (
+                <progress className="testimony__progress" aria-label="Gesprächsfortschritt"
+                  value={confrontation.position} max={confrontation.total} />
+              )}
               <button
                 type="button"
                 className="dialogue-panel__topic"

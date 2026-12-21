@@ -1,6 +1,7 @@
 import {
   EXPERIENCE_ENGRAVING_IMAGE_SRC,
   FAMILY_PHOTO_IMAGE_SRC,
+  ITEMS,
   FRIENDSHIP_ENGRAVING_IMAGE_SRC,
 } from '../data/items';
 
@@ -195,7 +196,7 @@ export function PhotoFrameDetailOverlay({
   const magnifiedVariant = isMagnifiedEngravingVariant(variant)
     ? variant
     : undefined;
-  const useScrollBody = isFamilyPhoto || magnifiedVariant != null;
+  const isHeart = variant === 'love-memory';
 
   return (
     <div
@@ -210,6 +211,7 @@ export function PhotoFrameDetailOverlay({
           'overlay__panel',
           'photo-frame-detail-overlay',
           isFamilyPhoto ? 'photo-frame-detail-overlay--family' : '',
+          isHeart ? 'photo-frame-detail-overlay--heart' : '',
           magnifiedVariant
             ? 'photo-frame-detail-overlay--magnified'
             : '',
@@ -229,42 +231,37 @@ export function PhotoFrameDetailOverlay({
           </button>
         </div>
 
-        {useScrollBody ? (
-          <div className="photo-frame-detail-overlay__body">
-            {isFamilyPhoto ? (
-              <div className="photo-frame-detail-overlay__portrait">
-                <div className="photo-frame-detail-overlay__wood-frame">
-                  <div className="photo-frame-detail-overlay__wood-inner">
-                    <img
-                      className="photo-frame-detail-overlay__photo"
-                      src={FAMILY_PHOTO_IMAGE_SRC}
-                      alt="Familienfoto"
-                      draggable={false}
-                    />
-                  </div>
+        <div className="photo-frame-detail-overlay__body">
+          {isHeart && (
+            <div className="heart-display">
+              <img src={ITEMS['wooden-heart'].iconSrc} alt="Holzherz aus zwei passgenauen Hälften" draggable={false} />
+            </div>
+          )}
+          {isFamilyPhoto ? (
+            <div className="photo-frame-detail-overlay__portrait">
+              <div className="photo-frame-detail-overlay__wood-frame">
+                <div className="photo-frame-detail-overlay__wood-inner">
+                  <img
+                    className="photo-frame-detail-overlay__photo"
+                    src={FAMILY_PHOTO_IMAGE_SRC}
+                    alt="Familienfoto"
+                    draggable={false}
+                  />
                 </div>
               </div>
-            ) : null}
+            </div>
+          ) : null}
 
-            <EngravingBlock
-              engravingDiscovered={engravingDiscovered}
-              note={copy.note}
-              engraving={copy.engraving}
-              discoveredHint={copy.discoveredHint}
-              undiscoveredHint={copy.undiscoveredHint}
-              elegantReveal={isFamilyPhoto}
-              magnifiedVariant={magnifiedVariant}
-            />
-          </div>
-        ) : (
           <EngravingBlock
             engravingDiscovered={engravingDiscovered}
             note={copy.note}
             engraving={copy.engraving}
             discoveredHint={copy.discoveredHint}
             undiscoveredHint={copy.undiscoveredHint}
+            elegantReveal={isFamilyPhoto}
+            magnifiedVariant={magnifiedVariant}
           />
-        )}
+        </div>
       </div>
     </div>
   );

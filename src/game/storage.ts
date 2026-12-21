@@ -6,6 +6,7 @@ import {
   type EvidenceLetter,
 } from '../data/deduction';
 import type { DialogueTopicId } from '../data/dialogues';
+import { createChapter4TestProgress, isChapter4TestTab } from './devChapter4Test';
 import {
   normalizeDiscoveredInvestigationDocuments,
   normalizeDiscoveredRawTimeRecords,
@@ -1054,33 +1055,30 @@ function normalizeProgress(value: unknown): GameProgress | null {
   );
 }
 
+function getSaveStorage(): Storage {
+  return isChapter4TestTab() ? window.sessionStorage : window.localStorage;
+}
+
 export function loadProgress(): GameProgress {
   try {
-    const raw = window.localStorage.getItem(SAVE_STORAGE_KEY);
-    if (!raw) {
-      return createInitialProgress();
+    const raw = getSaveStorage().getItem(SAVE_STORAGE_KEY);
+    if (raw) {
+      const progress = normalizeProgress(JSON.parse(raw));
+      if (progress) {
+        return progress;
+      }
     }
-
-    const parsed: unknown = JSON.parse(raw);
-    return normalizeProgress(parsed) ?? createInitialProgress();
   } catch {
-    return createInitialProgress();
+    // Fall back to the starting progress when storage is unavailable or invalid.
   }
+
+  return isChapter4TestTab()
+    ? createChapter4TestProgress(createStartedProgress())
+    : createInitialProgress();
 }
 
 export function hasStartedSave(): boolean {
-  try {
-    const raw = window.localStorage.getItem(SAVE_STORAGE_KEY);
-    if (!raw) {
-      return false;
-    }
-
-    const parsed: unknown = JSON.parse(raw);
-    const progress = normalizeProgress(parsed);
-    return progress?.flags.gameStarted === true;
-  } catch {
-    return false;
-  }
+  return loadProgress().flags.gameStarted;
 }
 
 export function saveProgress(progress: GameProgress): void {
@@ -1094,7 +1092,7 @@ export function saveProgress(progress: GameProgress): void {
   };
 
   try {
-    window.localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(persisted));
+    getSaveStorage().setItem(SAVE_STORAGE_KEY, JSON.stringify(persisted));
   } catch {
     // Ignore quota / private-mode failures; gameplay can continue in-memory.
   }
@@ -1102,7 +1100,7 @@ export function saveProgress(progress: GameProgress): void {
 
 export function clearSavedProgress(): void {
   try {
-    window.localStorage.removeItem(SAVE_STORAGE_KEY);
+    getSaveStorage().removeItem(SAVE_STORAGE_KEY);
   } catch {
     // Ignore storage failures.
   }

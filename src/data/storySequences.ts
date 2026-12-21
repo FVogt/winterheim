@@ -2787,11 +2787,11 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'memory-socket-completion': {
     id: 'memory-socket-completion',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Die Erinnerungen liefern dem Uhrwerk wieder seine Kraft.',
       },
       {
@@ -2800,7 +2800,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Das Taktwerk muss beim Unfall durcheinandergeraten sein. Die Impulse kommen nicht mehr im richtigen Abstand an.',
       },
       {
@@ -2812,7 +2812,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'rhythm-mechanism-completion': {
     id: 'rhythm-mechanism-completion',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'narrator',
@@ -2824,7 +2824,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Die fünfte Fassung. Genau an der bin ich vor dem Unfall hängen geblieben.',
       },
       {
@@ -2836,7 +2836,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'midnight-restoration': {
     id: 'midnight-restoration',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'narrator',
@@ -2856,7 +2856,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Wir haben es geschafft, Schatz.',
       },
       {
@@ -2975,7 +2975,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Danke euch. Ohne eure Hilfe hätte ich das alles nicht geschafft.',
         portraitNpcId: 'freund',
       },
@@ -3020,7 +3020,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Danke, dass ihr alle mitgeholfen habt.',
         portraitNpcId: 'freund',
       },
@@ -3040,11 +3040,11 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'winterheim-departure': {
     id: 'winterheim-departure',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Bereit, nach Hause zu gehen?',
       },
       {
@@ -3053,7 +3053,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Nichts. Es bleibt hier.',
       },
       {
@@ -3062,7 +3062,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Natürlich. Unsere Erinnerungen verschwinden ja nicht, nur weil wir neue sammeln.',
       },
       {
@@ -3071,7 +3071,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Außerdem wartet da draußen noch etwas auf dich.',
       },
       {
@@ -3080,7 +3080,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Diesmal sogar eine, bei der du keine Uhr reparieren musst.',
       },
       {
@@ -3092,7 +3092,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'fifth-socket-revelation': {
     id: 'fifth-socket-revelation',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'player',
@@ -3100,7 +3100,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Was denn?',
       },
       {
@@ -3109,7 +3109,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Ja, genau.',
       },
       {
@@ -3118,7 +3118,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Was noch vor uns liegt ...',
       },
       {
@@ -3131,12 +3131,12 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Weißt du, ich wollte diesen Ort unbedingt perfekt machen, bevor ich ihn dir zeige.',
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Vielleicht hätte ich einfach ein bisschen Platz für das lassen sollen, was wir noch gemeinsam erleben.',
       },
       {
@@ -3148,7 +3148,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'clock-tower-reunion': {
     id: 'clock-tower-reunion',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'narrator',
@@ -3164,7 +3164,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Hey, mein Schatz.',
       },
       {
@@ -3177,7 +3177,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Ich bin so froh, dich zu sehen.',
       },
       {
@@ -3186,7 +3186,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Das tut mir leid. So hatte ich mir deine Überraschung wirklich nicht vorgestellt.',
       },
       {
@@ -3195,7 +3195,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Ja. Ich wollte dir dieses Jahr etwas ganz Besonderes schenken.',
       },
       {
@@ -3208,7 +3208,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Wir haben allerdings noch ein kleines Problem.',
       },
       {
@@ -3217,7 +3217,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Genau. Solange sie stillsteht, können wir Winterheim nicht verlassen.',
       },
       {
@@ -3226,7 +3226,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Zusammen?',
       },
       {
@@ -3238,7 +3238,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'topic-freund-winterheim-creation': {
     id: 'topic-freund-winterheim-creation',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'player',
@@ -3246,12 +3246,12 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Die Schneekugel hat mir gezeigt, dass sie aus Erinnerungen und Wünschen eine eigene Welt machen kann. Also habe ich versucht, daraus etwas für dich zu erschaffen.',
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Und ohne die Hilfe der anderen hätte ich das niemals hinbekommen.',
       },
     ],
@@ -3259,7 +3259,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'topic-freund-tower-accident': {
     id: 'topic-freund-tower-accident',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'player',
@@ -3267,12 +3267,12 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Ich hatte das Uhrwerk in den Wartungsbetrieb geschaltet. Plötzlich gab es einen Lichtblitz, und die Tür fiel zu.',
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Die Erinnerungsstücke waren verschwunden. Ich konnte die Tür von innen nicht öffnen.',
       },
       {
@@ -3284,7 +3284,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'topic-freund-who-is-responsible': {
     id: 'topic-freund-who-is-responsible',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'player',
@@ -3292,7 +3292,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Wirklich? Wer war es?',
       },
       {
@@ -3301,7 +3301,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Das passt irgendwie zu ihm. Hauptsache, jetzt ist alles wieder in Ordnung.',
       },
       {
@@ -3313,7 +3313,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
   'topic-freund-how-clock-works': {
     id: 'topic-freund-how-clock-works',
     npcId: 'freund',
-    title: 'Freund',
+    title: 'Flo',
     lines: [
       {
         speaker: 'player',
@@ -3321,12 +3321,12 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Vier Fassungen erhalten ihre Kraft aus unseren Erinnerungen. Auf den Gegenständen müssten Gravuren stehen, die zeigen, wo sie hingehören.',
       },
       {
         speaker: 'npc',
-        speakerName: 'Freund',
+        speakerName: 'Flo',
         text: 'Über die fünfte Fassung bin ich mir selbst noch nicht sicher. Ich habe meine bisherigen Beobachtungen dort auf dem Arbeitstisch notiert.',
       },
     ],

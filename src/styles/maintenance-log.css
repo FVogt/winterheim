@@ -1,0 +1,127 @@
+.overlay__panel.record-panel {
+  width: min(100%, 27rem);
+  padding: .5rem;
+}
+
+.record-panel .overlay__header {
+  margin: 0 .25rem .4rem;
+  padding-bottom: .4rem;
+}
+
+.record-panel__scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.maintenance-log {
+  padding: 9px 10px 12px 14px;
+  border: 1px solid #ad7947;
+  border-radius: 6px 13px 13px 6px;
+  background:
+    linear-gradient(90deg, #28150f, #76402c 6px, #33180e 11px, transparent 17px),
+    repeating-linear-gradient(120deg, #ffd48b0d 0 1px, transparent 1px 3px),
+    linear-gradient(112deg, #412519, #804a2b 25%, #49281c 55%, #67381d);
+  box-shadow: inset 0 0 0 3px #311b13, inset 0 0 0 4px #b58950;
+  font-family: var(--font-display);
+  color: #50351d;
+}
+
+.log-page {
+  position: relative;
+  padding: .85rem .88rem .6rem 1.24rem;
+  border-radius: 2px 6px 12px 2px;
+  background:
+    radial-gradient(circle at 91% 98%, #28395470 1px, transparent 2px),
+    radial-gradient(circle at 89% 97.6%, #28395442 2px, transparent 3px),
+    radial-gradient(circle at 88% 98.5%, #28395455 .8px, transparent 1px),
+    radial-gradient(ellipse at 98% 6%, #b9833c38, transparent 22%),
+    radial-gradient(ellipse at 4% 92%, #ad752f40, transparent 24%),
+    linear-gradient(90deg, #79543788, #e1bf8333 5%, transparent 14%, #fff8df55 55%, transparent),
+    #f2e3bf;
+  box-shadow: inset 0 0 15px #8e55194d, 1px 2px #967847, 2px 4px #e1c992;
+}
+
+.log-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .13;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='155' height='155'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h155v155H0z'/%3E%3C/svg%3E");
+}
+
+.log-page::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 7%;
+  width: 18px;
+  height: 54px;
+  background: linear-gradient(90deg, #52151a, #a23c38 17%, #742027 80%, #491015);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 81%, 0 100%);
+}
+
+.log-seal {
+  display: block;
+  width: min(74%, 13rem);
+  margin: auto;
+  color: #855b25;
+}
+
+.log-page h3 {
+  margin: .15rem 0 .55rem;
+  text-align: center;
+  font: bold 1.6rem/1.2 var(--font-display);
+  letter-spacing: .035em;
+}
+
+.log-imprint {
+  padding: .45rem 0;
+  border-block: 3px double #956f42a6;
+  text-align: center;
+  font-size: .88rem;
+  line-height: 1.45;
+}
+
+.log-entries {
+  margin-top: .75rem;
+  font: 1.08rem/1.58 "Ink Free", "Chalkboard SE", "Bradley Hand", "Segoe Print", cursive;
+  color: #173556;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log-entries p {
+  margin: 0 0 .85rem;
+  background: repeating-linear-gradient(transparent 0 calc(1.58em - 1px), #53647940 calc(1.58em - 1px) 1.58em);
+}
+
+.log-time {
+  display: inline-block;
+  padding: 0 .36rem;
+  border: 1px solid #84623f;
+  border-radius: 2px;
+  color: #55371f;
+  font: bold .92rem/1.32 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+
+.log-end {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .55rem;
+  text-align: center;
+  color: #865927;
+  font-size: .7rem;
+}
+
+.log-end::before,
+.log-end::after {
+  content: "";
+  width: 2.5rem;
+  border-top: 1px solid #956f42a6;
+}

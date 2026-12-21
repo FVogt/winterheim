@@ -2951,7 +2951,7 @@ export function useGameState() {
               : 'chapter1';
 
     if (variant === 'chapter4') {
-      setProgress((current) => ({
+      setProgress((current) => goToScene({
         ...current,
         chapter: Math.max(current.chapter, 5),
         flags: {
@@ -2960,7 +2960,11 @@ export function useGameState() {
           chapter4TransitionPending: false,
           chapter4TransitionSeen: true,
         },
-      }));
+      }, 'clock-tower'));
+      setSelectedItemId(null);
+      setInspectionText(getScene('clock-tower').description ?? DEFAULT_INSPECTION_TEXT);
+      setInspectionAction(null);
+      setInspectionSecondaryAction(null);
     } else if (variant === 'chapter3') {
       setProgress((current) => ({
         ...current,
@@ -2995,7 +2999,11 @@ export function useGameState() {
       }));
     }
 
-    setActiveOverlay(null);
+    setActiveOverlay(
+      variant === 'chapter4' && !progress.flags.clockTowerReunionCompleted
+        ? { type: 'story-sequence', sequenceId: 'clock-tower-reunion' }
+        : null,
+    );
     setChestFeedback(null);
     setDoorFeedback(null);
     setOrderFeedback(null);
@@ -3321,7 +3329,7 @@ export function useGameState() {
         };
       });
       setStorySequenceLineIndex(0);
-      setActiveOverlay({ type: 'chapter-transition', variant: 'chapter4' });
+      setActiveOverlay({ type: 'chapter-transition', variant: 'chapter4', playTowerOpening: true });
       return;
     }
 

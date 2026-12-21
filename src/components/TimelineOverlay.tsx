@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   buildTimelinePreview,
   formatTimelineClock,
@@ -17,7 +17,10 @@ import {
 } from '../data/investigationDocuments';
 import type { InvestigationEvidenceDisplay } from '../data/investigationEvidence';
 
+export type TimelinePositions = Record<'events' | 'preview' | 'documents', number>;
+
 type TimelineOverlayProps = {
+  savedPositions?: { current: TimelinePositions };
   draft: TimelineDraft;
   solved: boolean;
   feedback: string | null;
@@ -39,6 +42,7 @@ type TimelineOverlayProps = {
 };
 
 export function TimelineOverlay({
+  savedPositions,
   draft,
   solved,
   feedback,
@@ -58,7 +62,11 @@ export function TimelineOverlay({
   onScrollTopChange,
 }: TimelineOverlayProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const initialScrollTopRef = useRef(scrollTop);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const page = documentsExpanded ? 'documents' : previewOpen ? 'preview' : 'events';
+  const localPositions = useRef({ events: 0, preview: 0, documents: 0, [page]: scrollTop });
+  const positions = savedPositions ?? localPositions;
+  const filled = discoveredEvents.filter((event) => draft[event.id] !== null).length;
   const discoveredSet = new Set(discoveredDocumentIds);
   const availableDocuments = TIMELINE_DOCUMENT_IDS.filter((id) =>
     discoveredSet.has(id),
@@ -71,17 +79,36 @@ export function TimelineOverlay({
     if (!node) {
       return;
     }
-    node.scrollTop = initialScrollTopRef.current;
-  }, []);
+    node.scrollTop = positions.current[page];
+  }, [page, positions]);
 
   const scrollBody = (
+    <>
+      <div className="timeline-tabs" role="group" aria-label="Ansicht der Zeitleiste">
+        {([['events', 'Ereignisse'], ['preview', 'Vorschau'], ['documents', 'Unterlagen']] as const).map(([id, label]) => (
+          <button
+            type="button"
+            key={id}
+            aria-pressed={page === id}
+            onClick={() => {
+              positions.current[page] = scrollRef.current?.scrollTop ?? 0;
+              setPreviewOpen(id === 'preview');
+              onDocumentsExpandedChange(id === 'documents');
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
         <div
           className="timeline-overlay__scroll"
           ref={scrollRef}
           onScroll={(event) => {
+            positions.current[page] = event.currentTarget.scrollTop;
             onScrollTopChange(event.currentTarget.scrollTop);
           }}
         >
+          {page === 'events' && <>
           <p className="timeline-overlay__intro">
             Ordne den entdeckten Ereignissen die korrigierte Referenzzeit zu. Der
             Lichtblitz bleibt fest bei 23:59.
@@ -106,7 +133,7 @@ export function TimelineOverlay({
 
           <section aria-label="Entdeckte Ereignisse">
             <h3 className="timeline-overlay__section-title">
-              Entdeckte Ereignisse
+              Entdeckte Ereignisse · {filled} von {discoveredEvents.length} zugeordnet
             </h3>
             {discoveredEvents.length === 0 ? (
               <p className="timeline-overlay__empty">
@@ -117,7 +144,7 @@ export function TimelineOverlay({
                 {discoveredEvents.map((event) => {
                   const value = draft[event.id];
                   return (
-                    <li key={event.id} className="timeline-overlay__event">
+                    <li key={event.id} className="timeline-overlay__event" data-filled={value !== null}>
                       <div className="timeline-overlay__event-head">
                         <p className="timeline-overlay__event-title">
                           {event.title}
@@ -141,7 +168,7 @@ export function TimelineOverlay({
                             );
                           }}
                         >
-                          <option value="">— wählen —</option>
+                          <option value="">Wählen</option>
                           {TIMELINE_TIME_OPTIONS.map((minutes) => (
                             <option key={minutes} value={minutes}>
                               {formatTimelineClock(minutes)}
@@ -161,7 +188,8 @@ export function TimelineOverlay({
             ) : null}
           </section>
 
-          <section aria-label="Chronologische Vorschau">
+          </>}
+          {page === 'preview' && <section aria-label="Chronologische Vorschau">
             <h3 className="timeline-overlay__section-title">
               Chronologische Vorschau
             </h3>
@@ -193,16 +221,10 @@ export function TimelineOverlay({
                 ))}
               </ol>
             )}
-          </section>
+          </section>}
 
-          <details
-            className="timeline-overlay__documents"
-            open={documentsExpanded}
-            onToggle={(event) => {
-              onDocumentsExpandedChange(event.currentTarget.open);
-            }}
-          >
-            <summary>Gesammelte Aufzeichnungen</summary>
+          {page === 'documents' && <section className="timeline-overlay__documents">
+            <h3 className="timeline-overlay__section-title">Gesammelte Aufzeichnungen</h3>
             {availableDocuments.length === 0 &&
             witnessObservations.length === 0 ? (
               <p className="timeline-overlay__empty">
@@ -250,8 +272,10 @@ export function TimelineOverlay({
                 ))}
               </ul>
             )}
-          </details>
+          </section>}
+        </div>
 
+        <div className="timeline-footer">
           {feedback ? (
             <p
               className={[
@@ -278,18 +302,19 @@ export function TimelineOverlay({
                 className="overlay__primary"
                 onClick={onSubmit}
               >
-                Zeitleiste überprüfen
+                Überprüfen
               </button>
               <button
                 type="button"
                 className="timeline-overlay__reset"
                 onClick={onResetDraft}
               >
-                Eingaben zurücksetzen
+                Zurücksetzen
               </button>
             </div>
           )}
         </div>
+    </>
   );
 
   if (embedded) {

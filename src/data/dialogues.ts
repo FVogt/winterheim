@@ -565,7 +565,8 @@ export const DETECTIVE_DIALOGUE: DialogueDefinition = {
       response: '…',
       opensStorySequence: 'topic-detective-light-flash',
       discoverEvidence: [{ id: 'a1', source: 'Meisterdetektiv' }],
-      isAvailable: (flags) => flags.investigationStarted,
+      isAvailable: (flags) =>
+        flags.investigationStarted && !flags.confessionCompleted,
     },
     {
       id: 'detective-confront-theory',
@@ -857,7 +858,7 @@ export const BESTE_FREUNDIN_DIALOGUE: DialogueDefinition = {
 
 export const FREUND_DIALOGUE: DialogueDefinition = {
   npcId: 'freund',
-  displayName: 'Freund',
+  displayName: 'Flo',
   greeting: 'Schön, dass du da bist. Wir schaffen das.',
   getGreeting: (flags) => {
     if (flags.farewellCompleted) {

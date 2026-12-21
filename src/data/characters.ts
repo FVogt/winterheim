@@ -75,7 +75,7 @@ export const HUND_CHARACTER: CharacterDefinition = {
 
 export const FREUND_CHARACTER: CharacterDefinition = {
   id: 'freund',
-  displayName: 'Freund',
+  displayName: 'Flo',
   imageSrc: publicUrl('characters/Freund.png'),
   position: 'center',
 };

@@ -1,5 +1,5 @@
-import { publicUrl } from '../assets/publicUrl';
 import { getChestCodeDisplay } from '../data/chestCode';
+import { SNOW_GLOBE_IMAGE_SRC } from '../data/items';
 
 type CompletionScreenProps = {
   onReturnToTitle: () => void;
@@ -21,7 +21,9 @@ export function CompletionScreen({ onReturnToTitle }: CompletionScreenProps) {
 
           <img
             className="completion-screen__globe"
-            src={publicUrl('items/snow-globe.svg')}
+            src={SNOW_GLOBE_IMAGE_SRC}
+            width={768}
+            height={768}
             alt=""
             draggable={false}
           />

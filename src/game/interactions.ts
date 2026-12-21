@@ -2735,7 +2735,7 @@ function resolveClockTowerHotspot(options: {
       message: getFallbackText(scene, hotspotId),
       action: {
         id: 'talk-to-freund',
-        label: 'Mit Freund sprechen',
+        label: 'Mit Flo sprechen',
       },
       selectedItemId: null,
       progress,

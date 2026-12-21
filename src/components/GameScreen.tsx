@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TowerOpening } from './TowerOpening';
 import type { ChestSymbolId } from '../data/chestLock';
 import { getVisibleCharacterPlacements } from '../data/characterPlacements';
 import { CHARACTERS } from '../data/characters';
@@ -705,6 +706,16 @@ export function GameScreen({
   const explorationPlacements = conversationActive
     ? []
     : getVisibleCharacterPlacements(scene.id, progressFlags);
+  const storyId = activeStorySequence?.id;
+  const clockTowerCutscene =
+    scene.id === 'clock-tower' &&
+    (storyId === 'clock-tower-reunion' ||
+      storyId === 'midnight-restoration' ||
+      storyId === 'clock-tower-farewell' ||
+      storyId === 'winterheim-departure')
+      ? storyId
+      : undefined;
+
   return (
     <div
       className={[
@@ -732,6 +743,11 @@ export function GameScreen({
             villageActivated={progressFlags.villageActivated}
             debugHotspots={import.meta.env.DEV ? debugHotspots : false}
             interactionDisabled={overlayOpen || devPanelOpen}
+            clockTowerCutscene={clockTowerCutscene}
+            clockTowerGlobeFocused={
+              clockTowerCutscene === 'winterheim-departure' &&
+              storySequenceLineIndex + 1 === activeStorySequence?.lines.length
+            }
             onHotspotActivate={onHotspotActivate}
           />
         ) : null}
@@ -799,6 +815,15 @@ export function GameScreen({
           onSelectTopic={onSelectDialogueTopic}
           onClose={onCloseOverlay}
           scriptedLine={scriptedLine}
+          confrontation={
+            activeStorySequence?.id.startsWith('confrontation-')
+              ? {
+                  confession: activeStorySequence.id.startsWith('confrontation-confession'),
+                  position: storySequenceLineIndex + 1,
+                  total: activeStorySequence.lines.length,
+                }
+              : undefined
+          }
           onAdvanceScripted={onAdvanceStorySequence}
         />
       ) : null}
@@ -807,9 +832,6 @@ export function GameScreen({
         <DocumentOverlay
           document={DOCUMENTS[activeOverlay.documentId as DocumentId]}
           onClose={onCloseOverlay}
-          showSchematic={
-            activeOverlay.documentId === 'clock-control-schematic-006'
-          }
           continueLabel={
             activeOverlay.documentId === 'winterheim-draft-message'
               ? 'Weiter'
@@ -1334,7 +1356,9 @@ export function GameScreen({
         />
       ) : null}
 
-      {activeOverlay?.type === 'chapter-transition' ? (
+      {activeOverlay?.type === 'chapter-transition' && activeOverlay.playTowerOpening ? (
+        <TowerOpening onContinue={onCompleteChapterTransition} />
+      ) : activeOverlay?.type === 'chapter-transition' ? (
         <ChapterTransitionOverlay
           content={
             activeOverlay.variant === 'chapter4'

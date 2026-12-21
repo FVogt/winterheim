@@ -54,6 +54,7 @@ export type ItemDefinition = {
 
 /** Approved personalized family illustration (4:3). Shared by detail, inventory, scene. */
 export const FAMILY_PHOTO_IMAGE_SRC = publicUrl('scenes/family-photo.png');
+export const SNOW_GLOBE_IMAGE_SRC = publicUrl('items/snow-globe-winterheim.webp');
 
 /** Transparent 512×512 memory sprites — inventory, quick slots, Chapter 5 sockets. */
 export const FRIENDSHIP_MEMORY_IMAGE_SRC = publicUrl(

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import {
   getImpulseCountsPerBeat,
   getImpulsePair,
@@ -26,10 +27,10 @@ type RhythmMechanismOverlayProps = {
 };
 
 const GENERATOR_COLORS: Record<RhythmGeneratorId, string> = {
-  I: '#c9a35a',
-  II: '#6a9e8a',
-  III: '#7a8fc4',
-  IV: '#b87a7a',
+  I: '#e5b961',
+  II: '#88cbb2',
+  III: '#98b3ee',
+  IV: '#e4a4a4',
 };
 
 export function RhythmMechanismOverlay({
@@ -119,12 +120,13 @@ export function RhythmMechanismOverlay({
                     .filter(Boolean)
                     .join(' ')}
                   disabled={solved}
+                  style={{ '--impulse-color': color } as CSSProperties}
                   aria-pressed={selected}
                   aria-label={`${label.roman} · ${label.name}${fixed ? ', fest' : ''}`}
                   onClick={() => onSelectGenerator(generatorId)}
                 >
                   <span className="rhythm-overlay__row-label">
-                    <strong style={{ color }}>{label.roman}</strong>
+                    <strong>{label.roman}</strong>
                     <span>{label.name}</span>
                     {fixed ? (
                       <span className="rhythm-overlay__fixed-tag">fest</span>
@@ -144,18 +146,8 @@ export function RhythmMechanismOverlay({
                           ]
                             .filter(Boolean)
                             .join(' ')}
-                          style={
-                            hasImpulse
-                              ? { borderColor: color, backgroundColor: `${color}33` }
-                              : undefined
-                          }
                         >
-                          {hasImpulse ? (
-                            <span
-                              className="rhythm-overlay__pulse"
-                              style={{ backgroundColor: color }}
-                            />
-                          ) : null}
+                          {hasImpulse ? <span className="rhythm-overlay__pulse" /> : null}
                         </span>
                       );
                     })}
@@ -170,7 +162,7 @@ export function RhythmMechanismOverlay({
                         y1="5"
                         x2={((second - 0.5) / RHYTHM_BEAT_COUNT) * 100}
                         y2="5"
-                        stroke={color}
+                        stroke="var(--impulse-color)"
                         strokeWidth="2"
                         strokeLinecap="round"
                       />
@@ -179,49 +171,23 @@ export function RhythmMechanismOverlay({
                 </button>
               );
             })}
-          </div>
-
-          <div
-            className="rhythm-overlay__overview"
-            aria-label="Impulse je Takt"
-          >
-            <span className="rhythm-overlay__overview-label">Impulse</span>
-            {Array.from({ length: RHYTHM_BEAT_COUNT }, (_, index) => {
-              const beat = index + 1;
-              return (
-                <span
-                  key={beat}
-                  className={[
-                    'rhythm-overlay__overview-cell',
-                    beat === 9 ? 'rhythm-overlay__overview-cell--nine' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  {impulseCounts[beat]}
-                </span>
-              );
-            })}
-          </div>
-
-          <ul className="rhythm-overlay__legend">
-            {RHYTHM_GENERATOR_ORDER.map((generatorId) => {
-              const label = RHYTHM_GENERATOR_LABELS[generatorId];
-              return (
-                <li key={generatorId}>
+            <div className="rhythm-overlay__overview" role="group" aria-label="Impulse je Takt">
+              <span className="rhythm-overlay__overview-label">Impulse</span>
+              {Array.from({ length: RHYTHM_BEAT_COUNT }, (_, index) => {
+                const beat = index + 1;
+                return (
                   <span
-                    className="rhythm-overlay__legend-swatch"
-                    style={{ backgroundColor: GENERATOR_COLORS[generatorId] }}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    {label.roman} · {label.name}
-                    {generatorId === 'I' ? ' (fest)' : ''}
+                    key={beat}
+                    className={beat === 9
+                      ? 'rhythm-overlay__overview-cell rhythm-overlay__overview-cell--nine'
+                      : 'rhythm-overlay__overview-cell'}
+                  >
+                    {impulseCounts[beat]}
                   </span>
-                </li>
-              );
-            })}
-          </ul>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="rhythm-overlay__controls">
             <p className="rhythm-overlay__selection">

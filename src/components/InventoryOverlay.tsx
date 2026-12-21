@@ -15,7 +15,13 @@ type InventoryOverlayProps = {
 };
 
 function isMemoryDetailIcon(itemId: ItemId): boolean {
-  return itemId === 'friendship-memory' || itemId === 'experience-memory';
+  return (
+    itemId === 'friendship-memory' ||
+    itemId === 'experience-memory' ||
+    itemId === 'wooden-heart' ||
+    itemId === 'wooden-heart-left' ||
+    itemId === 'wooden-heart-right'
+  );
 }
 
 export function InventoryOverlay({

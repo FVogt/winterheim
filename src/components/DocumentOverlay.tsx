@@ -1,5 +1,6 @@
 import type { GameDocument } from '../data/documents';
-import { ClockControlSchematic } from './ClockControlSchematic';
+import { getInvestigationDocumentMetaByDocumentId } from '../data/investigationDocuments';
+import { InvestigationDocumentView } from './InvestigationDocumentView';
 
 type DocumentOverlayProps = {
   document: GameDocument;
@@ -7,7 +8,6 @@ type DocumentOverlayProps = {
   /** Optional explicit continuation (e.g. revelation message). */
   continueLabel?: string | null;
   onContinue?: (() => void) | null;
-  showSchematic?: boolean;
 };
 
 export function DocumentOverlay({
@@ -15,15 +15,17 @@ export function DocumentOverlay({
   onClose,
   continueLabel = null,
   onContinue = null,
-  showSchematic = false,
 }: DocumentOverlayProps) {
+  const record = getInvestigationDocumentMetaByDocumentId(document.id);
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-label="Dokument">
       <div className="overlay__backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="overlay__panel document-overlay">
+      <div
+        className={record ? 'overlay__panel record-panel' : 'overlay__panel document-overlay'}
+      >
         <div className="overlay__header">
           <h2 className="overlay__title">
-            {document.title ?? 'Brief'}
+            {record ? 'Dokument' : document.title ?? 'Brief'}
           </h2>
           <button
             type="button"
@@ -34,18 +36,23 @@ export function DocumentOverlay({
             Schließen
           </button>
         </div>
-        <div className="document-overlay__parchment">
-          <div className="document-overlay__scroll">
-            {document.title ? (
-              <h3 className="document-overlay__heading">{document.title}</h3>
-            ) : null}
-            {document.clockBasis ? (
-              <p className="document-overlay__clock-basis">{document.clockBasis}</p>
-            ) : null}
-            {showSchematic ? <ClockControlSchematic /> : null}
-            <pre className="document-overlay__body">{document.body}</pre>
+        {record ? (
+          <div className="record-panel__scroll">
+            <InvestigationDocumentView documentId={record.id} />
           </div>
-        </div>
+        ) : (
+          <div className="document-overlay__parchment">
+            <div className="document-overlay__scroll">
+              {document.title ? (
+                <h3 className="document-overlay__heading">{document.title}</h3>
+              ) : null}
+              {document.clockBasis ? (
+                <p className="document-overlay__clock-basis">{document.clockBasis}</p>
+              ) : null}
+              <pre className="document-overlay__body">{document.body}</pre>
+            </div>
+          </div>
+        )}
         {continueLabel && onContinue ? (
           <button
             type="button"

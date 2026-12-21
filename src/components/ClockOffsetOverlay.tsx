@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 import {
   CLOCK_OFFSET_CARDS,
   CLOCK_OFFSET_DOCUMENT_IDS,
@@ -35,14 +35,24 @@ type ClockOffsetOverlayProps = {
   onScrollTopChange: (scrollTop: number) => void;
 };
 
+const emblems = {
+  workshop: 'M-6 0H6M0 -6V6M-4 -4L4 4M-4 4L4 -4M-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',
+  postOffice: 'M-6 -4H6V4H-6Z M-6 -4L0 1 6 -4',
+  cafe: 'M-5 -2H3Q3 4 -1 4Q-5 4 -5 -2ZM3 -1Q9 -1 3 2M-6 5H5M-2 -4V-6M1 -4V-6',
+  gym: 'M-7 0H7M-5 -4V4M-3 -5V5M5 -4V4M3 -5V5',
+};
+
 function AnalogClockFace({
+  clock,
   totalMinutes,
   label,
 }: {
+  clock: keyof typeof emblems;
   totalMinutes: number;
   label: string;
 }) {
   const { hourDegrees, minuteDegrees } = getAnalogHandAngles(totalMinutes);
+  const metal = useId();
 
   return (
     <svg
@@ -51,48 +61,36 @@ function AnalogClockFace({
       role="img"
       aria-label={label}
     >
-      <circle
-        cx="50"
-        cy="50"
-        r="46"
-        className="clock-offset-overlay__face-rim"
-      />
-      <circle
-        cx="50"
-        cy="50"
-        r="40"
-        className="clock-offset-overlay__face-dial"
-      />
-      {Array.from({ length: 12 }, (_, index) => {
-        const angle = (index * 30 - 90) * (Math.PI / 180);
-        const outer = 36;
-        const inner = index % 3 === 0 ? 30 : 32.5;
+      <defs>
+        <linearGradient id={metal} x2=".45" y2="1">
+          <stop stopColor="var(--rim)" /><stop offset=".23" stopColor="#fff4cc" />
+          <stop offset=".44" stopColor="var(--rim)" /><stop offset=".62" stopColor="#69462c" />
+          <stop offset=".84" stopColor="var(--shine)" /><stop offset="1" stopColor="var(--rim)" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="49" fill={`url(#${metal})`} stroke="#241c15" />
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#36251b" strokeWidth=".7" />
+      <circle cx="50" cy="50" r="43" fill="var(--ivory)" stroke="#44301e" strokeWidth="1.6" />
+      {Array.from({ length: 60 }, (_, i) => (
+        <path key={i} transform={`rotate(${i * 6} 50 50)`} stroke="var(--dial-ink)"
+          strokeWidth={i % 5 ? .55 : 1.5} d={i % 5 ? 'M50 9v2' : 'M50 9v4'} />
+      ))}
+      {Array.from({ length: 12 }, (_, i) => {
+        const angle = i * Math.PI / 6;
         return (
-          <line
-            key={index}
-            x1={50 + Math.cos(angle) * inner}
-            y1={50 + Math.sin(angle) * inner}
-            x2={50 + Math.cos(angle) * outer}
-            y2={50 + Math.sin(angle) * outer}
-            className="clock-offset-overlay__tick"
-          />
+          <text key={i} x={50 + 31 * Math.sin(angle)} y={53.5 - 31 * Math.cos(angle)}
+            textAnchor="middle" fill="var(--dial-ink)" fontSize="10" fontWeight="bold"
+            fontFamily={clock === 'gym' ? 'sans-serif' : 'Georgia, serif'}>
+            {i || 12}
+          </text>
         );
       })}
-      <line
-        x1="50"
-        y1="50"
-        x2={50 + Math.sin((hourDegrees * Math.PI) / 180) * 22}
-        y2={50 - Math.cos((hourDegrees * Math.PI) / 180) * 22}
-        className="clock-offset-overlay__hand clock-offset-overlay__hand--hour"
-      />
-      <line
-        x1="50"
-        y1="50"
-        x2={50 + Math.sin((minuteDegrees * Math.PI) / 180) * 30}
-        y2={50 - Math.cos((minuteDegrees * Math.PI) / 180) * 30}
-        className="clock-offset-overlay__hand clock-offset-overlay__hand--minute"
-      />
-      <circle cx="50" cy="50" r="2.4" className="clock-offset-overlay__pivot" />
+      <circle cx="50" cy="50" r="23" fill="none" stroke="var(--rim)" strokeWidth=".6" />
+      <path d={emblems[clock]} transform="translate(50 64)" fill="none" stroke="var(--dial-ink)" strokeWidth="1.2" />
+      <path d="M50 26L53 42 51 54H49L47 42Z" transform={`rotate(${hourDegrees} 50 50)`} fill="#171c23" />
+      <path d="M50 12L51.6 45 51 57H49L48.4 45Z" transform={`rotate(${minuteDegrees} 50 50)`} fill="#941f18" />
+      <circle cx="50" cy="50" r="3" fill={`url(#${metal})`} stroke="#402a15" />
+      <path d="M12 43Q24 4 67 13Q31 20 21 63Z" fill="#fff" opacity=".23" />
     </svg>
   );
 }
@@ -157,6 +155,7 @@ export function ClockOffsetOverlay({
               return (
                 <article
                   key={card.id}
+                  data-clock={card.id}
                   className={[
                     'clock-offset-overlay__card',
                     !card.adjustable
@@ -178,6 +177,7 @@ export function ClockOffsetOverlay({
                   </header>
 
                   <AnalogClockFace
+                    clock={card.id}
                     totalMinutes={displayedMinutes}
                     label={`${card.label}: ${digital}`}
                   />

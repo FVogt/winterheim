@@ -1,8 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { AdjustableClockId, ClockOffsetState } from '../data/clockOffsetPuzzle';
-import { DOCUMENTS } from '../data/documents';
 import {
-  INVESTIGATION_DOCUMENTS,
   type InvestigationDocumentId,
   type RawTimeRecordId,
 } from '../data/investigationDocuments';
@@ -36,8 +34,10 @@ import {
   type TheorySectionId,
 } from '../data/suspectTheories';
 import { ClockOffsetOverlay } from './ClockOffsetOverlay';
-import { ClockControlSchematic } from './ClockControlSchematic';
-import { TimelineOverlay } from './TimelineOverlay';
+import { CaseIllustration, CaseOverview } from './CaseOverview';
+import './case-sections.css';
+import { InvestigationDocumentView } from './InvestigationDocumentView';
+import { TimelineOverlay, type TimelinePositions } from './TimelineOverlay';
 import { TechnicalReconstructionOverlay } from './TechnicalReconstructionOverlay';
 import {
   SuspectOverview,
@@ -48,6 +48,7 @@ import {
 type HomeScrollState = { scrollTop: number };
 
 type EvidenceViewState = {
+  group: 'documents' | 'observations' | 'evidenceEntries';
   scrollTop: number;
   expandedDocumentId: InvestigationDocumentId | null;
 };
@@ -109,29 +110,6 @@ const DEFAULT_THEORY_SECTIONS: TheorySectionId[] = [
   'connection',
   'contradiction',
 ];
-
-const HOME_ENTRIES = [
-  {
-    id: 'evidence' as const,
-    title: 'Beweismaterial',
-    description: 'Unterlagen, Beobachtungen und Hinweise der Ermittlung.',
-  },
-  {
-    id: 'temporal' as const,
-    title: 'Zeitliche Rekonstruktion',
-    description: 'Uhrabweichungen und die Zeitleiste der Unfallnacht.',
-  },
-  {
-    id: 'technical' as const,
-    title: 'Technische Rekonstruktion',
-    description: 'Letzter Steuerimpuls und beobachtete Zustandsanzeigen.',
-  },
-  {
-    id: 'suspects' as const,
-    title: 'Verdächtige',
-    description: 'Eigene Theorien zu allen acht Personen anlegen.',
-  },
-] as const;
 
 function formatSources(sources: string[]): string {
   return sources.join(', ');
@@ -275,6 +253,9 @@ export function InvestigationWorkspace({
   const [locationGuidance, setLocationGuidance] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const restoreScrollTopRef = useRef(0);
+  const suspectsScroll = useRef(0);
+  const technicalSheet = useRef(0);
+  const timelinePositions = useRef<TimelinePositions>({ events: 0, preview: 0, documents: 0 });
 
   const technicalEvidenceGranted = hasTechnicalReconstructionEvidence(
     investigationEvidence,
@@ -358,7 +339,7 @@ export function InvestigationWorkspace({
       case 'picker':
         return 'Hinweis wählen';
       case 'document':
-        return INVESTIGATION_DOCUMENTS[nav.state.documentId].title;
+        return 'Fallakte';
       default:
         return investigationCase.title;
     }
@@ -381,8 +362,8 @@ export function InvestigationWorkspace({
         setNav({ screen: 'temporal', state: { scrollTop: 0 } });
         return;
       case 'theory':
-        restoreScrollTopRef.current = 0;
-        setNav({ screen: 'suspects', state: { scrollTop: 0 } });
+        restoreScrollTopRef.current = suspectsScroll.current;
+        setNav({ screen: 'suspects', state: { scrollTop: suspectsScroll.current } });
         return;
       case 'picker': {
         const theoryState: TheoryViewState = {
@@ -411,41 +392,45 @@ export function InvestigationWorkspace({
     }
   };
 
-  const showBack = nav.screen !== 'home';
-
   return (
     <div
       className="investigation-workspace"
+      data-screen={nav.screen}
       role="dialog"
       aria-modal="true"
       aria-label={investigationCase.title}
     >
-      <header className="investigation-workspace__header">
-        <div className="investigation-workspace__header-start">
-          {showBack ? (
+      {nav.screen === 'home' ? (
+        <button type="button" className="case-close" onClick={onClose} aria-label="Fallakte schließen">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      ) : (
+        <header className="investigation-workspace__header">
+          <div className="investigation-workspace__header-start">
             <button
               type="button"
               className="investigation-workspace__back"
+              aria-label="Zurück"
               onClick={handleBack}
             >
-              Zurück
+              <span aria-hidden="true">‹</span>
             </button>
-          ) : (
-            <span className="investigation-workspace__header-spacer" />
-          )}
-        </div>
-        <h2 className="investigation-workspace__title">{titleForScreen()}</h2>
-        <div className="investigation-workspace__header-end">
-          <button
-            type="button"
-            className="investigation-workspace__close"
-            onClick={onClose}
-            aria-label="Fallakte schließen"
-          >
-            Schließen
-          </button>
-        </div>
-      </header>
+          </div>
+          <h2 className="investigation-workspace__title">{titleForScreen()}</h2>
+          <div className="investigation-workspace__header-end">
+            <button
+              type="button"
+              className="investigation-workspace__close"
+              onClick={onClose}
+              aria-label="Fallakte schließen"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+        </header>
+      )}
 
       {usesParentScroll ? (
         <div
@@ -473,74 +458,50 @@ export function InvestigationWorkspace({
           }}
         >
           {nav.screen === 'home' ? (
-            <div className="investigation-workspace__home">
-              <p className="investigation-workspace__lede">
-                Sammle Hinweise, rekonstruiere den Ablauf und lege für jede
-                Person eine eigene Theorie an.
-              </p>
-              <ul className="investigation-workspace__nav-grid">
-                {HOME_ENTRIES.map((entry) => (
-                  <li key={entry.id}>
-                    <button
-                      type="button"
-                      className="investigation-workspace__nav-card"
-                      onClick={() => {
-                        const homeScroll = captureParentScroll();
-                        if (entry.id === 'evidence') {
-                          restoreScrollTopRef.current = 0;
-                          setNav({
-                            screen: 'evidence',
-                            state: {
-                              scrollTop: 0,
-                              expandedDocumentId: null,
-                            },
-                          });
-                          return;
-                        }
-                        if (entry.id === 'temporal') {
-                          restoreScrollTopRef.current = 0;
-                          setNav({
-                            screen: 'temporal',
-                            state: { scrollTop: 0 },
-                          });
-                          return;
-                        }
-                        if (entry.id === 'technical') {
-                          onEnterTechnicalView();
-                          restoreScrollTopRef.current = 0;
-                          setNav({
-                            screen: 'technical',
-                            state: {
-                              scrollTop: 0,
-                              documentsExpanded: false,
-                            },
-                          });
-                          return;
-                        }
-                        restoreScrollTopRef.current = 0;
-                        setNav({
-                          screen: 'suspects',
-                          state: { scrollTop: 0 },
-                        });
-                        void homeScroll;
-                      }}
-                    >
-                      <span className="investigation-workspace__nav-card-title">
-                        {entry.title}
-                      </span>
-                      <span className="investigation-workspace__nav-card-text">
-                        {entry.description}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <CaseOverview
+              title={investigationCase.title}
+              documents={investigationCase.documents.length}
+              theories={suspectTheories}
+              temporalDone={clockOffsetSolved && timelineSolved}
+              technicalDone={technicalSolved}
+              onOpen={(screen) => {
+                restoreScrollTopRef.current = 0;
+                if (screen === 'technical') {
+                  technicalSheet.current = 0;
+                  onEnterTechnicalView();
+                  setNav({ screen, state: { scrollTop: 0, documentsExpanded: false } });
+                } else if (screen === 'evidence') {
+                  setNav({ screen, state: { group: 'documents', scrollTop: 0, expandedDocumentId: null } });
+                } else {
+                  setNav({ screen, state: { scrollTop: 0 } });
+                }
+              }}
+            />
           ) : null}
 
           {nav.screen === 'evidence' ? (
             <div className="investigation-workspace__section-stack">
-              <section aria-label="Unterlagen">
+              <div className="case-register" role="group" aria-label="Beweismaterial anzeigen">
+                {([
+                  ['documents', 'Unterlagen'],
+                  ['observations', 'Beobachtungen'],
+                  ['evidenceEntries', 'Hinweise'],
+                ] as const).map(([group, label]) => (
+                  <button
+                    key={group}
+                    type="button"
+                    aria-pressed={nav.state.group === group}
+                    onClick={() => {
+                      scrollRef.current?.scrollTo(0, 0);
+                      setNav({ screen: 'evidence', state: { ...nav.state, group, scrollTop: 0 } });
+                    }}
+                  >
+                    {label}
+                    <span>{investigationCase[group].length}</span>
+                  </button>
+                ))}
+              </div>
+              <section aria-label="Unterlagen" hidden={nav.state.group !== 'documents'}>
                 <h3 className="investigation-workspace__section-title">
                   Unterlagen
                 </h3>
@@ -622,7 +583,7 @@ export function InvestigationWorkspace({
                 )}
               </section>
 
-              <section aria-label="Beobachtungen">
+              <section aria-label="Beobachtungen" hidden={nav.state.group !== 'observations'}>
                 <h3 className="investigation-workspace__section-title">
                   Beobachtungen
                 </h3>
@@ -632,7 +593,7 @@ export function InvestigationWorkspace({
                 />
               </section>
 
-              <section aria-label="Aussagen und Hinweise">
+              <section aria-label="Aussagen und Hinweise" hidden={nav.state.group !== 'evidenceEntries'}>
                 <h3 className="investigation-workspace__section-title">
                   Aussagen und Hinweise
                 </h3>
@@ -646,6 +607,9 @@ export function InvestigationWorkspace({
 
           {nav.screen === 'temporal' ? (
             <div className="investigation-workspace__section-stack">
+              <div className="case-timepiece">
+                <CaseIllustration section="temporal" />
+              </div>
               <p className="investigation-workspace__lede">
                 Rekonstruiere zuerst die Abweichungen der Dorfuhren und ordne
                 danach die Ereignisse der Unfallnacht zeitlich zu.
@@ -665,6 +629,7 @@ export function InvestigationWorkspace({
                     });
                   }}
                 >
+                  <span className="case-step" aria-hidden="true">I</span>
                   {clockOffsetSolved
                     ? 'Uhrabweichungen ansehen'
                     : 'Uhrabweichungen rekonstruieren'}
@@ -675,6 +640,7 @@ export function InvestigationWorkspace({
                     className="investigation-workspace__action investigation-workspace__action--block"
                     onClick={() => {
                       onEnterTimelineView();
+                      timelinePositions.current = { events: 0, preview: 0, documents: 0 };
                       setNav({
                         screen: 'timeline',
                         state: {
@@ -684,11 +650,17 @@ export function InvestigationWorkspace({
                       });
                     }}
                   >
+                    <span className="case-step" aria-hidden="true">II</span>
                     {timelineSolved
                       ? 'Zeitleiste ansehen'
                       : 'Zeitleiste rekonstruieren'}
                   </button>
-                ) : null}
+                ) : (
+                  <div className="case-time-locked">
+                    <span className="case-step" aria-hidden="true">II</span>
+                    <span>Zeitleiste<small>Nach den Uhrabweichungen verfügbar</small></span>
+                  </div>
+                )}
               </div>
               {clockOffsetSolved ? (
                 <p className="investigation-workspace__card-meta">
@@ -707,6 +679,7 @@ export function InvestigationWorkspace({
             <SuspectOverview
               theories={suspectTheories}
               onSelectSuspect={(suspectId) => {
+                suspectsScroll.current = captureParentScroll();
                 restoreScrollTopRef.current = 0;
                 setLocationGuidance(null);
                 setNav({
@@ -856,6 +829,12 @@ export function InvestigationWorkspace({
         </div>
       ) : (
         <div className="investigation-workspace__embed">
+          {nav.screen === 'technical' && (
+            <div className="case-workshop">
+              <CaseIllustration section="technical" />
+              <span>Werkstattprotokoll</span>
+            </div>
+          )}
           {nav.screen === 'clock' ? (
             <ClockOffsetOverlay
               embedded
@@ -896,6 +875,7 @@ export function InvestigationWorkspace({
           {nav.screen === 'timeline' ? (
             <TimelineOverlay
               embedded
+              savedPositions={timelinePositions}
               draft={timelineDraft}
               solved={timelineSolved}
               feedback={timelineFeedback}
@@ -936,6 +916,7 @@ export function InvestigationWorkspace({
           {nav.screen === 'technical' ? (
             <TechnicalReconstructionOverlay
               embedded
+              savedSheet={technicalSheet}
               draft={technicalDraft}
               solved={technicalSolved}
               evidenceGranted={technicalEvidenceGranted}
@@ -974,31 +955,6 @@ export function InvestigationWorkspace({
           ) : null}
         </div>
       )}
-    </div>
-  );
-}
-
-function InvestigationDocumentView({
-  documentId,
-}: {
-  documentId: InvestigationDocumentId;
-}) {
-  const meta = INVESTIGATION_DOCUMENTS[documentId];
-  const document = DOCUMENTS[meta.documentId];
-
-  return (
-    <div className="investigation-document">
-      <div className="investigation-document__parchment">
-        {document.title ? (
-          <h3 className="investigation-document__heading">{document.title}</h3>
-        ) : null}
-        {document.clockBasis ? (
-          <p className="investigation-document__meta">{document.clockBasis}</p>
-        ) : null}
-        <p className="investigation-document__meta">Quelle: {meta.source}</p>
-        {meta.presentation === 'schematic' ? <ClockControlSchematic /> : null}
-        <pre className="investigation-document__body">{document.body}</pre>
-      </div>
     </div>
   );
 }
