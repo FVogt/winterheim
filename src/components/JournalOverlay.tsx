@@ -44,7 +44,7 @@ export function JournalOverlay({
               </span>
             </p>
 
-            <section className="journal-overlay__section" aria-label="Ziel">
+            <section className="journal-overlay__section journal-overlay__section--objective" aria-label="Ziel">
               <h3 className="journal-overlay__heading">Aktuelles Ziel</h3>
               <p className="journal-overlay__objective">{content.objective}</p>
             </section>

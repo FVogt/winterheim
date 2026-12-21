@@ -176,6 +176,11 @@ export function InventoryOverlay({
                     <span className="inventory-overlay__cell-name">
                       {item.name}
                     </span>
+                    {isCombineSource ? (
+                      <span className="inventory-overlay__item-state">Kombination</span>
+                    ) : selectedItemId === item.id ? (
+                      <span className="inventory-overlay__item-state">Ausgewählt</span>
+                    ) : null}
                   </button>
                 );
               })}

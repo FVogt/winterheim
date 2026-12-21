@@ -21,6 +21,7 @@ export function InventoryBar({
     {},
   );
   const recognized = new Set(recognizedItemIds);
+  const selectedItem = selectedItemId ? getItemDefinition(selectedItemId) : null;
 
   useEffect(() => {
     if (!selectedItemId) {
@@ -34,7 +35,7 @@ export function InventoryBar({
     }
 
     selectedButton.scrollIntoView({
-      behavior: 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'nearest',
       inline: 'nearest',
     });
@@ -42,7 +43,16 @@ export function InventoryBar({
 
   return (
     <section className="inventory-bar" aria-label="Inventar">
-      <p className="inventory-bar__label">Inventar</p>
+      <p className="inventory-bar__label" aria-live="polite">
+        {selectedItem ? (
+          <>
+            <span className="inventory-bar__selection-label">Ausgewählt</span>
+            <span className="inventory-bar__selection-name" title={selectedItem.name}>
+              {selectedItem.name}
+            </span>
+          </>
+        ) : 'Inventar'}
+      </p>
       <div ref={itemsRef} className="inventory-bar__items">
         {itemIds.length === 0 ? (
           <p className="inventory-bar__empty">Leer</p>
@@ -72,6 +82,9 @@ export function InventoryBar({
                 aria-pressed={isSelected}
                 onClick={() => onToggleItem(item.id)}
               >
+                {isSelected ? (
+                  <span className="inventory-bar__check" aria-hidden="true">✓</span>
+                ) : null}
                 <span
                   className={[
                     'inventory-bar__thumb',

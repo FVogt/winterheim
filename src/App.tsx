@@ -199,8 +199,8 @@ function App() {
     resetProgress,
   } = useGameState();
 
-  const enterGame = () => {
-    prepareGameEntry();
+  const enterGame = (resuming = false) => {
+    prepareGameEntry(resuming);
     setPhase('game');
   };
 
@@ -215,7 +215,7 @@ function App() {
       return;
     }
 
-    enterGame();
+    enterGame(true);
   };
 
   const handleNewGame = () => {

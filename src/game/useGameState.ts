@@ -46,6 +46,7 @@ import {
   type InvestigationEvidenceId,
 } from '../data/investigationEvidence';
 import {
+  getJournalObjective,
   getPickupPuzzleClues,
   getRoutePuzzleClues,
   hasCompletedChapter1MamaTopics,
@@ -549,7 +550,7 @@ export function useGameState() {
     }));
   };
 
-  const prepareGameEntry = () => {
+  const prepareGameEntry = (resuming = false) => {
     if (shouldShowChapter1Transition(progress)) {
       setActiveOverlay({ type: 'chapter-transition', variant: 'chapter1' });
       return;
@@ -666,6 +667,12 @@ export function useGameState() {
       return;
     }
 
+    if (resuming && progress.flags.cabinCompleted) {
+      const objective = getJournalObjective(progress.flags);
+      if (objective) {
+        setInspectionText(`Aktuelles Ziel · ${objective}`);
+      }
+    }
     setActiveOverlay(null);
   };
 
