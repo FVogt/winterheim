@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { countFilledTheorySlots, type SuspectTheories } from '../data/suspectTheories';
 import './case-overview.css';
 
@@ -138,18 +139,31 @@ export function CaseOverview({ title, documents, theories, temporalDone, technic
         <p className="case-title">{title}</p>
         <ul className="case-index">
           {sections.map((entry) => (
-            <li key={entry.id}>
-              <button type="button" className={`case-card case-card--${entry.id}`} onClick={() => onOpen(entry.id)}>
-                <CaseIllustration section={entry.id} />
-                <span className="case-copy">
-                  <strong>{entry.label}</strong>
-                  <span>{entry.text}</span>
-                  {'note' in entry && <span className="case-note">{entry.note}</span>}
-                  {'done' in entry && entry.done && <span className="case-stamp">Rekonstruiert</span>}
-                </span>
-                <span className="case-tab" aria-hidden="true">›</span>
-              </button>
-            </li>
+            <Fragment key={entry.id}>
+              {entry.id === 'temporal' ? (
+                <li className="case-reconstruction-hint">
+                  <p>
+                    <strong>Wer konnte zur richtigen Zeit am Turm sein – und was hat dort den Lichtblitz ausgelöst?</strong>
+                  </p>
+                  <p>
+                    Bringe zuerst die Uhrzeiten auf eine gemeinsame Grundlage.
+                    Untersuche dann die Anzeigen am Wartungskasten, um die Unfallursache zu belegen.
+                  </p>
+                </li>
+              ) : null}
+              <li>
+                <button type="button" className={`case-card case-card--${entry.id}`} onClick={() => onOpen(entry.id)}>
+                  <CaseIllustration section={entry.id} />
+                  <span className="case-copy">
+                    <strong>{entry.label}</strong>
+                    <span>{entry.text}</span>
+                    {'note' in entry && <span className="case-note">{entry.note}</span>}
+                    {'done' in entry && entry.done && <span className="case-stamp">Rekonstruiert</span>}
+                  </span>
+                  <span className="case-tab" aria-hidden="true">›</span>
+                </button>
+              </li>
+            </Fragment>
           ))}
         </ul>
         <div className="case-rule" aria-hidden="true">❄</div>
