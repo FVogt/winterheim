@@ -1,4 +1,5 @@
 import { publicUrl } from '../assets/publicUrl';
+import { IntroReadingText } from './IntroReadingText';
 
 const INTRO_TEXT = `Als du langsam die Augen öffnest, hörst du das leise Knistern eines Kamins.
 
@@ -29,7 +30,7 @@ export function IntroScreen({ onLookAround }: IntroScreenProps) {
         <div className="intro-screen__content">
           <div className="intro-screen__panel">
             <h1 className="intro-screen__title">Ankunft</h1>
-            <pre className="intro-screen__text">{INTRO_TEXT}</pre>
+            <IntroReadingText className="intro-screen__text" text={INTRO_TEXT} />
             <button
               type="button"
               className="title-screen__button title-screen__button--primary"

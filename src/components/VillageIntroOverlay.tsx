@@ -1,3 +1,5 @@
+import { IntroReadingText } from './IntroReadingText';
+
 const VILLAGE_INTRO_TEXT = `Als du die Tür öffnest, schlägt dir die kalte Winterluft entgegen.
 
 Für einen Moment vergisst du völlig, dass du gerade noch in einer Hütte eingesperrt warst.
@@ -27,7 +29,10 @@ export function VillageIntroOverlay({ onLookAround }: VillageIntroOverlayProps) 
       <div className="overlay__backdrop" aria-hidden="true" />
       <div className="overlay__panel village-intro-overlay">
         <h2 className="overlay__title">Dorfplatz</h2>
-        <pre className="village-intro-overlay__text">{VILLAGE_INTRO_TEXT}</pre>
+        <IntroReadingText
+          className="village-intro-overlay__text"
+          text={VILLAGE_INTRO_TEXT}
+        />
         <button
           type="button"
           className="overlay__primary"
