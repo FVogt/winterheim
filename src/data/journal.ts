@@ -816,7 +816,7 @@ export function getJournalObjective(flags: ProgressFlags): string {
     }
 
     if (flags.packageDeductionSolved) {
-      return 'Finde heraus, wohin der Hund das verschwundene Paket gebracht hat.';
+      return 'Tippe in der Meisterdetektei auf die Dorfkarte auf dem Schreibtisch, um die Spur zu rekonstruieren.';
     }
 
     if (flags.learnedMissingPackageStory) {

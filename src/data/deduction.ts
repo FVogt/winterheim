@@ -281,42 +281,7 @@ export function validateDeductionSubmission(options: {
     verdict: 'success',
     feedback: [
       'Okay, das ergibt tatsächlich Sinn. Natürlich hatte ich den Hund auch schon im Verdacht.',
-      'Aber wo er das Paket hingeschleppt hat, weiß ich leider auch nicht. Das müssen wir noch herausfinden.',
+      'Wo er das Paket hingeschleppt hat, weiß ich auch nicht. Tippe hier in meiner Detektei auf die Dorfkarte auf dem Schreibtisch. Dort kannst du seine Spur rekonstruieren.',
     ],
   };
-}
-
-/** Prefer the valid chain for which the player already has the most letters. */
-export function getPreferredValidChain(
-  caseDef: DeductionCaseDefinition,
-  flags: ProgressFlags,
-): EvidenceLetter[] {
-  let best = caseDef.validChains[0];
-  let bestCount = -1;
-
-  for (const chain of caseDef.validChains) {
-    const count = chain.filter((letter) => {
-      const def = caseDef.evidence.find((entry) => entry.id === letter);
-      return def?.isDiscovered(flags) ?? false;
-    }).length;
-
-    if (count > bestCount) {
-      best = chain;
-      bestCount = count;
-    }
-  }
-
-  return [...best];
-}
-
-export function formatEvidenceChainLabel(
-  caseDef: DeductionCaseDefinition,
-  chain: readonly EvidenceLetter[],
-): string {
-  return chain
-    .map((letter) => {
-      const def = caseDef.evidence.find((entry) => entry.id === letter);
-      return def ? `${letter} (${def.label})` : letter;
-    })
-    .join(' + ');
 }

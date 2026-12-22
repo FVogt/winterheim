@@ -994,7 +994,7 @@ export const STORY_SEQUENCES: Partial<Record<StorySequenceId, StorySequence>> = 
       },
       {
         speaker: 'player',
-        text: 'Ihr seid doch alle verrückt.',
+        text: 'Mama, sag mal … träum ich noch?',
       },
     ],
   },

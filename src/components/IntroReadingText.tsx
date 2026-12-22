@@ -3,9 +3,10 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 type IntroReadingTextProps = {
   className: string;
   text: string;
+  pageCue?: boolean;
 };
 
-export function IntroReadingText({ className, text }: IntroReadingTextProps) {
+export function IntroReadingText({ className, text, pageCue = false }: IntroReadingTextProps) {
   const textId = useId();
   const textRef = useRef<HTMLPreElement>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -28,7 +29,7 @@ export function IntroReadingText({ className, text }: IntroReadingTextProps) {
   }, []);
 
   return (
-    <div className="intro-reading">
+    <div className={pageCue ? 'intro-reading intro-reading--page-cue' : 'intro-reading'}>
       <pre
         id={textId}
         ref={textRef}
@@ -49,10 +50,16 @@ export function IntroReadingText({ className, text }: IntroReadingTextProps) {
               if (!element) return;
 
               element.focus({ preventScroll: true });
-              element.scrollBy({ top: element.clientHeight * 0.8 });
+              const lineHeight = Number.parseFloat(window.getComputedStyle(element).lineHeight);
+              element.scrollBy({
+                top: pageCue
+                  ? Math.max(lineHeight, element.clientHeight - lineHeight)
+                  : element.clientHeight * 0.8,
+              });
             }}
           >
-            Weiterlesen <span aria-hidden="true">↓</span>
+            {pageCue ? <><span aria-hidden="true">↓</span> Weiterlesen</> :
+              <>Weiterlesen <span aria-hidden="true">↓</span></>}
           </button>
         </div>
       ) : null}

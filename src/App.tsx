@@ -131,6 +131,7 @@ function App() {
     submitGearOrder,
     assignPickupPerson,
     cyclePickupScratch,
+    acceptPickupScratch,
     submitPickupList,
     completeChapterTransition,
     advanceStorySequence,
@@ -389,6 +390,7 @@ function App() {
         onSubmitGearOrder={submitGearOrder}
         onAssignPickupPerson={assignPickupPerson}
         onCyclePickupScratch={cyclePickupScratch}
+        onAcceptPickupScratch={acceptPickupScratch}
         onSubmitPickupList={submitPickupList}
         onOpenDocumentFromLetterTray={openDocumentFromLetterTray}
         onOpenClockTowerNoteFromDesk={openClockTowerNoteFromDesk}

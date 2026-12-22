@@ -90,6 +90,23 @@ export function cycleScratchMark(current: ScratchMark): ScratchMark {
   return 'unknown';
 }
 
+export function cyclePickupScratchpadCell(
+  scratchpad: ScratchMark[][],
+  personIndex: number,
+  slotIndex: number,
+): ScratchMark[][] {
+  const row = scratchpad[personIndex];
+  if (!row || row[slotIndex] === undefined) {
+    return scratchpad;
+  }
+
+  const next = [...scratchpad];
+  const nextRow = [...row];
+  nextRow[slotIndex] = cycleScratchMark(row[slotIndex]);
+  next[personIndex] = nextRow;
+  return next;
+}
+
 export function isCorrectPickupAssignment(
   assignments: Array<PickupPersonId | null>,
 ): boolean {

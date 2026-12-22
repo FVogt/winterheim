@@ -147,7 +147,7 @@ export function BlueprintOverlay({ onClose }: BlueprintOverlayProps) {
 
         <div className="blueprint-overlay__scroll">
           <p className="blueprint-overlay__requirement">
-            Bei acht Umdrehungen des Antriebsrads muss das letzte Zahnrad genau
+            Bei acht Umdrehungen des Eingangsrads (Antrieb) muss das letzte Zahnrad genau
             drei Umdrehungen ausführen.
           </p>
 

@@ -373,31 +373,6 @@ export function buildTimelinePreview(
   });
 }
 
-export function buildTimelineSolutionHint(
-  discoveredRawTimeRecords: readonly RawTimeRecordId[],
-  investigationEvidence: readonly DiscoveredInvestigationEvidence[],
-): string {
-  const discovered = getDiscoveredTimelineEvents(
-    discoveredRawTimeRecords,
-    investigationEvidence,
-  );
-
-  if (discovered.length === 0) {
-    return 'Sammle zunächst zeitliche Aufzeichnungen. Danach kannst du die korrigierten Zeiten zuordnen.';
-  }
-
-  const lines = discovered.map(
-    (event) =>
-      `${event.id}: ${formatTimelineClock(event.correctMinutes)} (${event.title})`,
-  );
-
-  if (discovered.length < TIMELINE_EVENTS.length) {
-    return `${lines.join(' · ')}. Sammle weitere Aufzeichnungen, um die übrigen Ereignisse zu ergänzen.`;
-  }
-
-  return `${lines.join(' · ')}. Der Lichtblitz bleibt fest bei 23:59.`;
-}
-
 export function collectTimelineDerivedEvidenceDiscoveries(options: {
   timelineSolved: boolean;
   discoveredDocuments: readonly InvestigationDocumentId[];

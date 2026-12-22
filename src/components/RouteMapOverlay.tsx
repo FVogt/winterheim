@@ -392,14 +392,16 @@ export function RouteMapOverlay({
             )}
           </details>
 
-          {feedback ? (
-            <p className="route-map-overlay__feedback" aria-live="polite">
-              {feedback}
-            </p>
-          ) : null}
         </div>
 
         <div className="route-map-overlay__actions">
+          <div role="status">
+            {feedback ? (
+              <p className={`route-map-overlay__feedback route-map-overlay__feedback--${solved ? 'success' : 'error'}`}>
+                {feedback}
+              </p>
+            ) : null}
+          </div>
           {!solved ? (
             <>
               <div className="route-map-overlay__actions-row">

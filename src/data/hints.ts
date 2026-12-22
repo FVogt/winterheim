@@ -1,13 +1,4 @@
-import {
-  formatEvidenceChainLabel,
-  getDeductionCase,
-  getPreferredValidChain,
-} from './deduction';
 import type { ProgressFlags } from '../game/types';
-import type { DiscoveredInvestigationEvidence } from './investigationEvidence';
-import type { RawTimeRecordId } from './investigationDocuments';
-import { buildTimelineSolutionHint } from './timelineReconstruction';
-import { buildTechnicalReconstructionHints } from './technicalReconstruction';
 import {
   areAllMemoriesInstalled,
   type InstalledMemories,
@@ -92,7 +83,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Der Rätselzettel in der Schublade hilft dir bei der Holztruhe.',
       'Tanne und Stern müssen nebeneinanderstehen. Die Kerze darf nicht außen stehen.',
-      'Die Reihenfolge lautet: Tanne, Stern, Kerze, Glocke.',
+      'Nimm das benachbarte Paar als Block. Prüfe, an welchen Stellen es stehen kann, ohne die restlichen Regeln auf dem Zettel zu verletzen.',
     ],
   },
   'activate-village': {
@@ -109,8 +100,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Öffne die Tür',
     hints: [
       'Hast du die Wegbeschreibung aus der Truhe gelesen?',
-      'Beginne bei der Starthütte. Folge dem Weg über Bäckerei, Postamt und Glockenturm.',
-      'Der Türcode lautet 472.',
+      'Beginne an der Starthütte. Lies die Richtungen auf dem Zettel nacheinander.',
+      'Die Starthütte ist nur der Startpunkt. Notiere die Zahl erst, wenn du nach einem Schritt bei einem anderen Gebäude angekommen bist.',
     ],
   },
   'leave-cabin': {
@@ -145,8 +136,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Finde die richtige Bestellung',
     hints: [
       'Schau dir an, wie die Zahnräder miteinander verbunden sind. Nicht jedes Zahnrad treibt das nächste direkt an.',
-      'Die gemeinsame Welle dreht sich viermal. Das 18er-Zahnrad bewegt dabei 72 Zähne. Achte auf das Material und den Storno-Vermerk.',
-      '72 Zähne bei drei Umdrehungen ergeben 24 Zähne. Quadratische Welle, Messing, nicht storniert: Bestellung W-17.',
+      'Zahnräder auf derselben Welle machen gleich viele Umdrehungen. Leite zuerst aus den Zähnezahlen ab, wie oft sich die Zwischenwelle dreht.',
+      'Berechne, wie viele Zähne das Zwischenrad in der zweiten Ebene bewegt. Verteile sie auf die geforderten Umdrehungen des letzten Rads und gleiche das Ergebnis mit den Proben, der Wellenform und dem Storno ab.',
     ],
   },
   'solve-pickup-list': {
@@ -155,7 +146,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Sammle Aussagen und Notizen im Postamt. Das optionale Raster hilft dir, Möglichkeiten auszuschließen.',
       'Mama und Bruder stehen direkt hintereinander. Zwischen Wirt und Meisterdetektiv liegen genau zwei Personen – der Wirt war früher da.',
-      'Die Reihenfolge lautet: Wirt, Mama, Bruder, Meisterdetektiv, Köchin, Cafébesitzerin. Paket W-17 holte der Meisterdetektiv ab.',
+      'Teste im Notizraster eine mögliche Position für den Wirt. Prüfe, wo dann der Meisterdetektiv und das benachbarte Paar Platz finden. Wenn zwei Aussagen einander widersprechen, verwirf die Annahme.',
     ],
   },
   'talk-to-detective': {
@@ -191,8 +182,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Nicht jeder Hinweis ist gleich wichtig. Trenne greifbare Spuren von bloßer Spekulation.',
       'Verbinde das Paket entweder mit den tierischen Spuren – oder mit dem beobachteten Band.',
-      // Level 3 filled dynamically in getActiveHintGroup.
-      'Der Hund. Eine gültige Beweiskette reicht.',
+      'Frag dich, welche Hinweise das Paket mit demselben Verdächtigen verbinden. Ein Hinweis, der nur zeigt, dass jemand vorbeigekommen ist, reicht dafür allein nicht.',
     ],
   },
   'reconstruct-dog-route': {
@@ -201,7 +191,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Nicht nur die besuchten Orte sind wichtig, sondern auch die Reihenfolge, in der der Hund diese passiert hat. Außerdem ist nicht jeder eingezeichnete Weg passierbar.',
       'Das Fitnessstudio muss vor dem Brunnen besucht worden sein. Berücksichtige außerdem die Laufrichtung an der Postkreuzung.',
-      'Die korrekte Route lautet: Bank → Laternengasse → Fitnessstudio → Postkreuzung → Brunnen → Holzweg → Holzlager.',
+      'Markiere zuerst die Orte, deren Reihenfolge du kennst. Prüfe an jeder Kreuzung, welcher nächste Schritt zu deinen Richtungsangaben passt und welche Wege gesperrt sind.',
     ],
   },
   'distract-hideout-dog': {
@@ -237,7 +227,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Am Rahmen gibt es mehr zu sehen als nur die Vorderseite.',
       'Eine winzige Gravur lässt sich mit bloßem Auge kaum lesen.',
-      'Kombiniere die Lupe mit dem Familienfoto im Inventar – oder betrachte den Rahmen und setze die Lupe ein.',
+      'Betrachte die Rückseite des Rahmens. Welcher Gegenstand im Inventar hilft dir, winzige Schrift zu entziffern?',
     ],
   },
   'show-photo-to-papa': {
@@ -264,7 +254,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Der Rahmen der Glasbildplatte besteht aus Metall. Vielleicht hilft dir diese Eigenschaft weiter.',
       'Ein Magnet könnte den Rahmen anziehen. Allerdings musst du damit tief genug in die Spalte gelangen.',
-      'Kombiniere den Magneten mit der Schnur und benutze den Magneten an der Schnur auf der Bodenspalte. Den Magneten findest du in der Uhrmacherwerkstatt, die Schnur im Postamt.',
+      'Überlege, wie du den Rahmen zugleich greifen und etwas bis in die Spalte hinablassen könntest. Im Inventar lassen sich passende Gegenstände kombinieren.',
     ],
   },
   'apply-brass-stencil': {
@@ -273,7 +263,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Die Messingschablone und der Bauplan scheinen dieselbe Form zu haben.',
       'Lege die Schablone auf den Bauplan. Der entschlüsselte Brief verrät dir, wie du sie ausrichten musst.',
-      'Richte die Spitze der Schablone nach Norden aus. Lies die Ablageorte in der Reihenfolge aus dem Brief ab und suche ihre Symbole auf dem Lieferzettel.',
+      'Vergleiche die Spitze der Schablone mit der Richtung im Brief. Übertrage erst dann die markierten Ablageorte auf den Lieferzettel.',
     ],
   },
   'solve-tavern-symbol-lock': {
@@ -282,7 +272,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Für die fünf Symbolräder brauchst du eine bestimmte Reihenfolge. Vielleicht helfen dir die Unterlagen der geheimen Treffen.',
       'Der Bauplan, die Messingschablone und der Lieferzettel gehören zusammen. Der entschlüsselte Brief erklärt, wie du sie verwenden musst.',
-      'Richte die Spitze der Schablone auf dem Bauplan nach Norden aus. Lies die Ablageorte in der Reihenfolge D – B – E – A – C ab und übersetze sie mithilfe des Lieferzettels in Symbole.',
+      'Jedes Rad steht für einen Ablageort. Lies die Reihenfolge am Bauplan ab und suche für jeden Ort das zugehörige Symbol auf dem Lieferzettel.',
     ],
   },
   'solve-contact-plate-puzzle': {
@@ -344,8 +334,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Uhrabweichungen rekonstruieren',
     hints: [
       'Vergleiche Ereignisse, die an zwei Orten gleichzeitig dokumentiert wurden.',
-      'Die Postuhr geht vier Minuten vor. Vergleiche danach das Telefonat mit dem Café und die Reservierung.',
-      'Postamt +4, Café −2, Fitnessstudio +1 Minute.',
+      'Vergleiche zuerst die Einträge zum gleichen Ereignis auf Werkstatt- und Postuhr. Benutze diese Beziehung für die weiteren Vergleiche.',
+      'Eine Uhr, die zu viel anzeigt, liegt vor der Referenzzeit. Achte bei jeder Differenz auch auf das Vorzeichen.',
     ],
   },
   'reconstruct-timeline': {
@@ -353,17 +343,17 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Zeitleiste rekonstruieren',
     hints: [
       'Ziehe die Abweichung der jeweiligen Uhr von der notierten Uhrzeit ab.',
-      'Eine vorgehende Postuhr kann schon Mitternacht anzeigen, obwohl es noch davor ist. 00:02 minus vier Minuten ergibt 23:58.',
-      'Ordne den entdeckten Ereignissen die korrigierten Referenzzeiten zu.',
+      'Eine vorgehende Uhr kann schon Mitternacht anzeigen, obwohl es nach der Referenzuhr noch davor ist.',
+      'Lies bei jedem Ereignis zuerst die Zeitbasis. Rechne in Minuten und denke beim Übergang zwischen 00:00 und 23:59 an den Tageswechsel.',
     ],
   },
   'reconstruct-technical': {
     id: 'reconstruct-technical',
     title: 'Technische Rekonstruktion',
     hints: [
-      'Welche Impulsart kann überhaupt eine Sicherheitsabschaltung auslösen?',
+      'Sammle die Zustandsanzeigen am äußeren Wartungskasten. Jede Schlussfolgerung braucht die dazu passenden Beobachtungen.',
       'Vergleiche die neutrale Lastanzeige mit den Regeln für die Sperrklinke. Betrachte anschließend H und K gemeinsam.',
-      'Wartungsbetrieb, äußerer Wartungskasten, Startimpuls, frei bewegliches Hauptgetriebe.',
+      'Prüfe für jede Antwort, welche Anzeigen die anderen Möglichkeiten ausschließen. Zwei Anzeigen können erst zusammen eindeutig sein.',
     ],
   },
   'solve-light-flash-case': {
@@ -372,7 +362,6 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Weißt du bereits, was genau den Lichtblitz ausgelöst hat?',
       'Der Besitzer eines Gegenstands muss nicht zwangsläufig derjenige sein, der ihn benutzt hat. Lassen sich die Bruchstellen vergleichen?',
-      // Level 3 filled dynamically on explicit request.
       'Vergleiche Gelegenheit, Schlüsselzugang und die physischen Spuren.',
     ],
   },
@@ -381,8 +370,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Notentriegelung',
     hints: [
       'Die Auswirkungen mehrerer Drehungen lassen sich addieren. Eine vollständige Umdrehung mit sechs Schritten verändert die Endpositionen nicht.',
-      'Vom Ausgangszustand aus: D einmal links und C einmal links. Überlege dann, welche zwei Räder noch gedreht werden müssen. Wenn du bereits gedreht hast, kannst du freiwillig auf den Ausgangszustand zurücksetzen.',
-      'Ab Ausgangszustand: D einmal links, C einmal links, B dreimal links, A dreimal links.',
+      'Schau nach, welche Räder sich gegenseitig bewegen. Dreh ein Rad probeweise und mach den Schritt rückgängig, um seine Wirkung getrennt zu beobachten.',
+      'Suche in der Anleitung ein Rad, das ein anderes mitbewegt, aber selbst kaum beeinflusst wird. Stell zuerst die stärker gekoppelten Räder ein und prüfe danach, welche Restabweichungen übrig sind.',
     ],
   },
   'install-memory-sockets': {
@@ -391,7 +380,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Die Gravuren verbinden die Gegenstände mit den Fassungen.',
       'Die römischen Zahlen auf den Erinnerungsstücken entsprechen den Zahlen an der Uhr.',
-      'Familienfoto: I. Zwei kleine Weizengläser: II. Kleines Abenteuerbuch: III. Holzherz: IV.',
+      'Wenn du eine Zuordnung nicht erkennst, lies die Gravur des Erinnerungsstücks noch einmal. Vergleiche ihre Zahl mit der Zahl an der Fassung.',
     ],
   },
   'complete-memory-socket-dialogue': {
@@ -408,8 +397,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Taktwerk',
     hints: [
       'Beginne mit Freundschaft. Der längste Impulsabstand lässt nur wenige Positionen zu, wenn Familie bereits Takt 1 und 3 belegt.',
-      'Freundschaft muss auf Takt 4 und Takt 8 liegen.',
-      'Familie: 1; Freundschaft: 4; Erlebnisse: 2; Liebe: 6.',
+      'Probier für Freundschaft nur Positionen, bei denen beide Impulse in die ersten acht Takte fallen und keinen festen Familienimpuls überdecken.',
+      'Schau nach den noch leeren Takten. Welches der übrigen Impulspaare hat genau den Abstand, den diese Lücken erfordern? Der neunte Takt muss frei bleiben.',
     ],
   },
   'complete-rhythm-dialogue': {
@@ -426,8 +415,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Fünfte Fassung',
     hints: [
       'Die fünfte Fassung ist anders aufgebaut als die ersten vier.',
-      'Was noch nicht geschehen ist, kann nicht als Erinnerung gespeichert werden. Der Freilauf führt die Energie weiter, statt sie zurückzuführen.',
-      'Lass Fassung V leer, stelle den Hebel auf Freilauf und überprüfe die Einstellung.',
+      'Was noch nicht geschehen ist, kann nicht als Erinnerung gespeichert werden. Vergleiche die beiden Hebelstellungen mit den Aufzeichnungen.',
+      'Frag dich, ob der Mechanismus die Zeit zurückführen oder weiterlaufen lassen soll. Welche Hebelstellung erfüllt genau diese Aufgabe?',
     ],
   },
   'complete-fifth-socket-revelation': {
@@ -499,29 +488,7 @@ function buildLightFlashCaseHints(flags: ProgressFlags): [string, string, string
   const stage2 =
     'Der Besitzer eines Gegenstands muss nicht zwangsläufig derjenige sein, der ihn benutzt hat. Lassen sich die Bruchstellen vergleichen? Überprüfe auch, wo die Person zum tatsächlichen Unfallzeitpunkt war.';
 
-  return [stage1, stage2, buildLightFlashSolutionHint()];
-}
-
-function buildLightFlashSolutionHint(): string {
-  return [
-    'Der Meisterdetektiv hat den äußeren Startmechanismus betätigt, während die Uhr im Wartungsbetrieb war.',
-    'Eine gültige Argumentation verbindet zum Beispiel: seinen Caféabgang und die Gestalt am Wartungskasten (Gelegenheit),',
-    'die Ausleihe von W-03 (Zugang), die technische Unfallursache (äußerer Startimpuls),',
-    'sowie den passenden Bruchvergleich und die beschädigte Rückgabe (Verbindung).',
-    'Quellen findest du unter anderem im Café, am Wartungskasten, im Ausleihbuch und in der technischen Rekonstruktion.',
-  ].join(' ');
-}
-
-function buildPackageTheoryHints(flags: ProgressFlags): [string, string, string] {
-  const caseDef = getDeductionCase('missing-package');
-  const chain = getPreferredValidChain(caseDef, flags);
-  const chainLabel = formatEvidenceChainLabel(caseDef, chain);
-
-  return [
-    'Nicht jeder Hinweis ist gleich wichtig. Trenne greifbare Spuren von bloßer Spekulation.',
-    'Verbinde das Paket entweder mit den tierischen Spuren – oder mit dem beobachteten Band.',
-    `Der Hund. Eine vollständige Kette lautet: ${chainLabel}.`,
-  ];
+  return [stage1, stage2, HINT_GROUPS['solve-light-flash-case'].hints[2]];
 }
 
 /**
@@ -532,7 +499,6 @@ export function getActiveHintGroupId(
   flags: ProgressFlags,
   sceneId?: string,
   options?: {
-    investigationEvidence?: readonly DiscoveredInvestigationEvidence[];
     installedMemories?: InstalledMemories;
   },
 ): HintGroupId | null {
@@ -805,44 +771,12 @@ export function getActiveHintGroup(
   flags: ProgressFlags,
   sceneId?: string,
   options?: {
-    discoveredRawTimeRecords?: readonly RawTimeRecordId[];
-    investigationEvidence?: readonly DiscoveredInvestigationEvidence[];
     installedMemories?: InstalledMemories;
   },
 ): HintGroup | null {
   const id = getActiveHintGroupId(flags, sceneId, options);
   if (!id) {
     return null;
-  }
-
-  if (id === 'present-package-theory') {
-    return {
-      ...HINT_GROUPS[id],
-      hints: buildPackageTheoryHints(flags),
-    };
-  }
-
-  if (id === 'reconstruct-timeline') {
-    return {
-      ...HINT_GROUPS[id],
-      hints: [
-        HINT_GROUPS[id].hints[0],
-        HINT_GROUPS[id].hints[1],
-        buildTimelineSolutionHint(
-          options?.discoveredRawTimeRecords ?? [],
-          options?.investigationEvidence ?? [],
-        ),
-      ],
-    };
-  }
-
-  if (id === 'reconstruct-technical') {
-    return {
-      ...HINT_GROUPS[id],
-      hints: buildTechnicalReconstructionHints(
-        options?.investigationEvidence ?? [],
-      ),
-    };
   }
 
   if (id === 'solve-light-flash-case') {

@@ -484,21 +484,3 @@ export function collectTechnicalReconstructionEvidenceDiscoveries(options: {
 
   return [{ id: 'u1', source: 'Technische Rekonstruktion' }];
 }
-
-export function buildTechnicalReconstructionHints(
-  investigationEvidence: readonly DiscoveredInvestigationEvidence[],
-): [string, string, string] {
-  const hasAllObservations = hasDiscoveredAllMaintenanceIndicators(
-    investigationEvidence,
-  );
-
-  return [
-    'Begründe jede Schlussfolgerung mit den passenden Zustandsanzeigen S, L, K und H. Eine Anzeige darf in mehreren Gruppen vorkommen.',
-    hasAllObservations
-      ? 'Die ausgelöste Sperrklinke schließt Prüfimpulse aus. Mit der neutralen Lastanzeige folgt daraus der Wartungsbetrieb; H und K grenzen den Impulsgeber ein.'
-      : 'Untersuche die Zustandsanzeigen am äußeren Wartungskasten am Glockenturm, bevor du die Begründungen ausfüllen kannst.',
-    hasAllObservations
-      ? 'Impulsart: Startimpuls (S). Hauptgetriebe: frei beweglich (L). Betriebsart: Wartungsbetrieb (S und L). Impulsgeber: äußerer Wartungskasten (H und K).'
-      : 'Sammle zuerst alle vier Zustandsanzeigen am äußeren Wartungskasten, bevor die vollständige Lösung sinnvoll ist.',
-  ];
-}

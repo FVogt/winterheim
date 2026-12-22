@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   CORRECT_PICKUP_FEEDBACK,
+  cyclePickupScratchpadCell,
   getPickupPersonLabel,
   getPickupPersonStorageIndex,
   PICKUP_PEOPLE_DISPLAY,
@@ -24,6 +25,7 @@ type PickupLedgerOverlayProps = {
   onClose: () => void;
   onAssign: (slotIndex: number, personId: PickupPersonId | null) => void;
   onCycleScratch: (personIndex: number, slotIndex: number) => void;
+  onAcceptScratch: (scratchpad: ScratchMark[][]) => void;
   onSubmit: () => void;
 };
 
@@ -58,10 +60,13 @@ export function PickupLedgerOverlay({
   onClose,
   onAssign,
   onCycleScratch,
+  onAcceptScratch,
   onSubmit,
 }: PickupLedgerOverlayProps) {
   const [activeTab, setActiveTab] = useState<LedgerTab>('assignment');
   const [cluesOpen, setCluesOpen] = useState(clues.length > 0);
+  const [hypothesis, setHypothesis] = useState<ScratchMark[][] | null>(null);
+  const workingNotes = !solved ? hypothesis : null;
 
   const assignedPeople = new Set(
     assignments.filter((entry): entry is PickupPersonId => entry !== null),
@@ -232,6 +237,31 @@ export function PickupLedgerOverlay({
               wechseln. Das Raster prüft nichts selbst.
             </p>
 
+            {!solved ? (
+              <div className="pickup-ledger-overlay__hypothesis">
+                {workingNotes ? (
+                  <>
+                    <p role="status">Annahme aktiv. Änderungen gelten nur für diesen Versuch.</p>
+                    <div className="pickup-ledger-overlay__hypothesis-actions">
+                      <button type="button" className="overlay__close" onClick={() => setHypothesis(null)}>
+                        Annahme verwerfen
+                      </button>
+                      <button type="button" className="overlay__primary" onClick={() => {
+                        onAcceptScratch(workingNotes);
+                        setHypothesis(null);
+                      }}>
+                        Notizen übernehmen
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <button type="button" className="overlay__close" onClick={() => setHypothesis(scratchpad)}>
+                    Annahme testen
+                  </button>
+                )}
+              </div>
+            ) : null}
+
             <div
               className="pickup-ledger-overlay__legend"
               aria-label="Legende Notizenraster"
@@ -290,7 +320,7 @@ export function PickupLedgerOverlay({
                     </span>
                     {PICKUP_SLOTS.map((slotId, slotIndex) => {
                       const mark =
-                        scratchpad[storageIndex]?.[slotIndex] ?? 'unknown';
+                        (workingNotes ?? scratchpad)[storageIndex]?.[slotIndex] ?? 'unknown';
                       return (
                         <button
                           key={`${person.id}-${slotId}`}
@@ -299,9 +329,15 @@ export function PickupLedgerOverlay({
                           className={`pickup-ledger-overlay__grid-cell pickup-ledger-overlay__grid-cell--${mark}`}
                           aria-label={`${person.label} / ${slotId}: ${scratchMeaning(mark)}`}
                           disabled={solved || storageIndex < 0}
-                          onClick={() =>
-                            onCycleScratch(storageIndex, slotIndex)
-                          }
+                          onClick={() => {
+                            if (workingNotes) {
+                              setHypothesis((current) => current
+                                ? cyclePickupScratchpadCell(current, storageIndex, slotIndex)
+                                : null);
+                            } else {
+                              onCycleScratch(storageIndex, slotIndex);
+                            }
+                          }}
                         >
                           {scratchLabel(mark)}
                         </button>

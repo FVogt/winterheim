@@ -2,25 +2,26 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CORRECT_GEAR_ORDER_ID,
   GEAR_ORDERS,
-  type GearOrderId,
+  type GearOrderDraft,
 } from '../data/gearOrders';
 
 type OrderArchiveOverlayProps = {
   solved: boolean;
   feedback: string | null;
+  draft: GearOrderDraft;
+  onDraftChange: (draft: GearOrderDraft) => void;
   onClose: () => void;
-  onSubmitOrder: (orderId: GearOrderId) => void;
+  onSubmitOrder: (draft: GearOrderDraft) => void;
 };
 
 export function OrderArchiveOverlay({
   solved,
   feedback,
+  draft,
+  onDraftChange,
   onClose,
   onSubmitOrder,
 }: OrderArchiveOverlayProps) {
-  const [selectedOrderId, setSelectedOrderId] = useState<GearOrderId | null>(
-    null,
-  );
   const listRef = useRef<HTMLDivElement | null>(null);
   const [canScrollMore, setCanScrollMore] = useState(false);
 
@@ -74,7 +75,7 @@ export function OrderArchiveOverlay({
 
         {!solved ? (
           <p className="order-archive-overlay__intro">
-            Wähle eine Bestellung und zeige sie Papa.
+            Wähle eine Bestellung und beantworte beide Fragen.
           </p>
         ) : null}
 
@@ -102,7 +103,7 @@ export function OrderArchiveOverlay({
               <span>Material</span>
             </div>
             {GEAR_ORDERS.map((order) => {
-              const selected = selectedOrderId === order.id;
+              const selected = !solved && draft.orderId === order.id;
               const confirmed = solved && order.id === CORRECT_GEAR_ORDER_ID;
               const className = [
                 'order-archive-overlay__row',
@@ -120,7 +121,7 @@ export function OrderArchiveOverlay({
                   aria-selected={selected}
                   className={className}
                   disabled={solved}
-                  onClick={() => setSelectedOrderId(order.id)}
+                  onClick={() => onDraftChange({ ...draft, orderId: order.id })}
                 >
                   <span>{order.id}</span>
                   <span>{order.teeth}</span>
@@ -154,18 +155,45 @@ export function OrderArchiveOverlay({
             Papa hat W-17 bestätigt. Das Paket sollte im Postamt liegen.
           </p>
         ) : (
-          <button
-            type="button"
-            className="overlay__primary"
-            disabled={!selectedOrderId}
-            onClick={() => {
-              if (selectedOrderId) {
-                onSubmitOrder(selectedOrderId);
-              }
+          <form
+            className="order-archive-overlay__answers"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSubmitOrder(draft);
             }}
           >
-            Bestellung Papa zeigen
-          </button>
+            <label>
+              <span>Wie oft dreht sich die Zwischenwelle bei 8 Umdrehungen des Eingangsrads?</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]+"
+                required
+                value={draft.shaftTurns}
+                onChange={(event) => onDraftChange({ ...draft, shaftTurns: event.target.value })}
+              />
+            </label>
+            <label>
+              <span>An welcher Probe bleibt der Magnet haften?</span>
+              <select
+                required
+                value={draft.sample}
+                onChange={(event) => {
+                  const sample = event.target.value;
+                  if (sample === '' || sample === 'Messing' || sample === 'Stahl') {
+                    onDraftChange({ ...draft, sample });
+                  }
+                }}
+              >
+                <option value="">Bitte wählen</option>
+                <option value="Messing">Messing</option>
+                <option value="Stahl">Stahl</option>
+              </select>
+            </label>
+            <button type="submit" className="overlay__primary" disabled={!draft.orderId || !draft.shaftTurns || !draft.sample}>
+              Bestellung bestätigen
+            </button>
+          </form>
         )}
       </div>
     </div>

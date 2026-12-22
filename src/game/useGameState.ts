@@ -23,7 +23,6 @@ import {
 } from '../data/clockTowerNotes';
 import {
   getActiveHintGroup,
-  getActiveHintGroupId,
   type HintGroupId,
 } from '../data/hints';
 import {
@@ -58,11 +57,7 @@ import {
   applyTimelineDerivedEvidence,
   recoverEmergencyReleaseInstructions,
 } from './investigationDiscovery';
-import {
-  CORRECT_GEAR_ORDER_ID,
-  getGearOrderFeedback,
-  type GearOrderId,
-} from '../data/gearOrders';
+import { isCorrectGearOrder, type GearOrderDraft } from '../data/gearOrders';
 import { rotateStencilOrientation } from '../data/brassStencil';
 import { findCombinationRecipe } from '../data/itemCombinations';
 import { getDevSampleItemIds, type ItemId } from '../data/items';
@@ -187,7 +182,7 @@ import {
 } from '../data/midnight';
 import {
   CORRECT_PICKUP_FEEDBACK,
-  cycleScratchMark,
+  cyclePickupScratchpadCell,
   INCORRECT_PICKUP_FEEDBACK,
   isCorrectPickupAssignment,
   type PickupPersonId,
@@ -2373,7 +2368,7 @@ export function useGameState() {
         progress.flags.packageDeductionSolved
           ? [
               'Okay, das ergibt tatsächlich Sinn. Natürlich hatte ich den Hund auch schon im Verdacht.',
-              'Aber wo er das Paket hingeschleppt hat, weiß ich leider auch nicht. Das müssen wir noch herausfinden.',
+              'Tippe in meiner Detektei auf die Dorfkarte auf dem Schreibtisch, um seine Spur zu rekonstruieren.',
             ]
           : null,
       );
@@ -2448,21 +2443,19 @@ export function useGameState() {
     setActiveDialogueTopicId(topicId);
   };
 
-  const submitGearOrder = (orderId: GearOrderId) => {
-    const feedback = getGearOrderFeedback(orderId);
-    setOrderFeedback(feedback);
-
-    if (orderId !== CORRECT_GEAR_ORDER_ID) {
-      return;
-    }
-
+  const submitGearOrder = (draft: GearOrderDraft) => {
     if (progress.flags.gearOrderSolved) {
       return;
     }
 
-    const nextProgress = markGearOrderSolved(progress);
-    setProgress(nextProgress);
-    setInspectionText(feedback);
+    if (!isCorrectGearOrder(draft)) {
+      setOrderFeedback('Bestellung und Antworten passen noch nicht zusammen. Überprüfe deine Hinweise und versuch es noch einmal.');
+      return;
+    }
+
+    setProgress((current) => current.flags.gearOrderSolved ? current : markGearOrderSolved(current));
+    setOrderFeedback(null);
+    setInspectionText('Genau das! W-17 muss es sein. Das Paket sollte längst im Postamt angekommen sein.');
     setInspectionAction(null);
   };
 
@@ -2493,23 +2486,21 @@ export function useGameState() {
   };
 
   const cyclePickupScratch = (personIndex: number, slotIndex: number) => {
-    if (progress.flags.pickupListSolved) {
-      return;
-    }
-
     setProgress((current) => {
-      const nextScratchpad = current.pickupScratchpad.map((row) => [...row]);
-      const currentMark =
-        nextScratchpad[personIndex]?.[slotIndex] ?? 'unknown';
-      if (!nextScratchpad[personIndex]) {
+      if (current.flags.pickupListSolved) {
         return current;
       }
-      nextScratchpad[personIndex][slotIndex] = cycleScratchMark(currentMark);
       return {
         ...current,
-        pickupScratchpad: nextScratchpad,
+        pickupScratchpad: cyclePickupScratchpadCell(current.pickupScratchpad, personIndex, slotIndex),
       };
     });
+  };
+
+  const acceptPickupScratch = (scratchpad: GameProgress['pickupScratchpad']) => {
+    setProgress((current) => current.flags.pickupListSolved
+      ? current
+      : { ...current, pickupScratchpad: scratchpad });
   };
 
   const submitPickupList = () => {
@@ -4392,19 +4383,10 @@ export function useGameState() {
     setInspectionSecondaryAction(null);
   };
 
-  const activeHintGroupId = getActiveHintGroupId(
-    progress.flags,
-    progress.sceneId,
-    {
-      investigationEvidence: progress.investigationEvidence,
-      installedMemories: progress.installedMemories,
-    },
-  );
   const activeHintGroup = getActiveHintGroup(progress.flags, progress.sceneId, {
-    discoveredRawTimeRecords: progress.discoveredRawTimeRecords,
-    investigationEvidence: progress.investigationEvidence,
     installedMemories: progress.installedMemories,
   });
+  const activeHintGroupId = activeHintGroup?.id ?? null;
   const revealedHintCount = activeHintGroupId
     ? (hintRevealedCounts[activeHintGroupId] ?? 0)
     : 0;
@@ -5957,6 +5939,7 @@ export function useGameState() {
     submitGearOrder,
     assignPickupPerson,
     cyclePickupScratch,
+    acceptPickupScratch,
     submitPickupList,
     completeChapterTransition,
     advanceStorySequence,

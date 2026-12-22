@@ -21,7 +21,17 @@ export type GearOrder = {
 };
 
 export const CORRECT_GEAR_ORDER_ID: GearOrderId = 'W-17';
-export const CANCELLED_GEAR_ORDER_ID: GearOrderId = 'W-31';
+export type GearOrderDraft = {
+  orderId: GearOrderId | null;
+  shaftTurns: string;
+  sample: GearMaterial | '';
+};
+
+export function isCorrectGearOrder(draft: GearOrderDraft): boolean {
+  return draft.orderId === CORRECT_GEAR_ORDER_ID &&
+    draft.shaftTurns.trim() === '4' &&
+    draft.sample === 'Stahl';
+}
 
 export const GEAR_ORDERS: readonly GearOrder[] = [
   { id: 'W-08', teeth: 24, shaft: 'Rund', material: 'Messing' },
@@ -35,36 +45,3 @@ export const GEAR_ORDERS: readonly GearOrder[] = [
   { id: 'W-53', teeth: 32, shaft: 'Quadratisch', material: 'Messing' },
   { id: 'W-61', teeth: 48, shaft: 'Quadratisch', material: 'Messing' },
 ];
-
-export function getGearOrder(orderId: string): GearOrder | undefined {
-  return GEAR_ORDERS.find((order) => order.id === orderId);
-}
-
-export function getGearOrderFeedback(orderId: GearOrderId): string {
-  if (orderId === CORRECT_GEAR_ORDER_ID) {
-    return 'Genau das! W-17 muss es sein. Das Paket sollte längst im Postamt angekommen sein.';
-  }
-
-  if (orderId === CANCELLED_GEAR_ORDER_ID) {
-    return 'W-31? Schau noch einmal in die Storno-Unterlagen. Die Auslieferung fällt aus.';
-  }
-
-  const order = getGearOrder(orderId);
-  if (!order) {
-    return 'Das scheint nicht die passende Bestellung zu sein.';
-  }
-
-  if (order.material === 'Stahl') {
-    return 'Stahl in der Nähe von Magneten? Da knirscht bei mir schon der Ordnungssinn.';
-  }
-
-  if (order.shaft !== 'Quadratisch') {
-    return 'Die Wellenform passt nicht zur quadratischen Aufnahme.';
-  }
-
-  if (order.teeth !== 24) {
-    return 'Die Zähnezahl stimmt nicht zum gewünschten Übersetzungsverhältnis.';
-  }
-
-  return 'Nah dran, aber noch nicht die richtige Bestellung.';
-}

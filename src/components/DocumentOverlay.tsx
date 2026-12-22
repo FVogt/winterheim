@@ -1,6 +1,7 @@
 import type { GameDocument } from '../data/documents';
 import { getInvestigationDocumentMetaByDocumentId } from '../data/investigationDocuments';
 import { InvestigationDocumentView } from './InvestigationDocumentView';
+import { IntroReadingText } from './IntroReadingText';
 
 type DocumentOverlayProps = {
   document: GameDocument;
@@ -39,6 +40,10 @@ export function DocumentOverlay({
         {record ? (
           <div className="record-panel__scroll">
             <InvestigationDocumentView documentId={record.id} />
+          </div>
+        ) : document.id === 'letter' ? (
+          <div className="document-overlay__parchment document-overlay__parchment--cabin-letter">
+            <IntroReadingText className="document-overlay__body" text={document.body} pageCue />
           </div>
         ) : (
           <div className="document-overlay__parchment">

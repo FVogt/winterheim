@@ -5,7 +5,7 @@ import { getVisibleCharacterPlacements } from '../data/characterPlacements';
 import { CHARACTERS } from '../data/characters';
 import { DIALOGUES, type DialogueTopicId } from '../data/dialogues';
 import { DOCUMENTS, type DocumentId } from '../data/documents';
-import type { GearOrderId } from '../data/gearOrders';
+import type { GearOrderDraft } from '../data/gearOrders';
 import type { StencilOrientation } from '../data/brassStencil';
 import type { HintGroup } from '../data/hints';
 import type { TavernSymbolLockWheels } from '../data/tavernSymbolLock';
@@ -43,7 +43,7 @@ import type {
   SuspectTheories,
   TheorySectionId,
 } from '../data/suspectTheories';
-import type { ActiveOverlay, ProgressFlags } from '../game/types';
+import type { ActiveOverlay, GameProgress, ProgressFlags } from '../game/types';
 import { BottomNav } from './BottomNav';
 import { BlueprintOverlay } from './BlueprintOverlay';
 import {
@@ -229,12 +229,13 @@ type GameScreenProps = {
   onUndoRouteNode: () => void;
   onResetRouteDraft: () => void;
   onSubmitRouteReconstruction: () => void;
-  onSubmitGearOrder: (orderId: GearOrderId) => void;
+  onSubmitGearOrder: (draft: GearOrderDraft) => void;
   onAssignPickupPerson: (
     slotIndex: number,
     personId: PickupPersonId | null,
   ) => void;
   onCyclePickupScratch: (personIndex: number, slotIndex: number) => void;
+  onAcceptPickupScratch: (scratchpad: GameProgress['pickupScratchpad']) => void;
   onSubmitPickupList: () => void;
   onOpenDocumentFromLetterTray: (documentId: DocumentId) => void;
   onOpenClockTowerNoteFromDesk: (noteId: ClockTowerNoteId) => void;
@@ -458,6 +459,7 @@ export function GameScreen({
   onSubmitGearOrder,
   onAssignPickupPerson,
   onCyclePickupScratch,
+  onAcceptPickupScratch,
   onSubmitPickupList,
   onOpenDocumentFromLetterTray,
   onOpenClockTowerNoteFromDesk,
@@ -548,6 +550,11 @@ export function GameScreen({
   onSubmitSuspectConfrontation,
 }: GameScreenProps) {
   const [devPanelOpen, setDevPanelOpen] = useState(false);
+  const [gearOrderDraft, setGearOrderDraft] = useState<GearOrderDraft>({
+    orderId: null,
+    shaftTurns: '',
+    sample: '',
+  });
   const [debugHotspots, setDebugHotspots] = useState(false);
   /** DEV presentation replay counter for contact-plate success FX. */
   const [contactPlateCelebrationReplayKey, setContactPlateCelebrationReplayKey] =
@@ -981,6 +988,8 @@ export function GameScreen({
         <OrderArchiveOverlay
           solved={progressFlags.gearOrderSolved}
           feedback={orderFeedback}
+          draft={gearOrderDraft}
+          onDraftChange={setGearOrderDraft}
           onClose={onCloseOverlay}
           onSubmitOrder={onSubmitGearOrder}
         />
@@ -996,6 +1005,7 @@ export function GameScreen({
           onClose={onCloseOverlay}
           onAssign={onAssignPickupPerson}
           onCycleScratch={onCyclePickupScratch}
+          onAcceptScratch={onAcceptPickupScratch}
           onSubmit={onSubmitPickupList}
         />
       ) : null}

@@ -61,7 +61,7 @@ export function HintOverlay({
                 Hinweis anzeigen
               </button>
             ) : (
-              <p className="hint-overlay__complete">Alle Hinweise für diesen Schritt.</p>
+              <p className="hint-overlay__complete">Das war der letzte Denkanstoß.</p>
             )}
           </>
         )}
