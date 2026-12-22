@@ -65,7 +65,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Vielleicht hat dir jemand eine Nachricht hinterlassen.',
       'Auf dem Tisch liegt ein Brief. Darin findest du einen Hinweis.',
-      'Untersuche die Winterjacke und nimm den Schlüssel aus der Tasche.',
+      'Achte im Brief auf den Tipp für den Moment, bevor du nach draußen gehst. Was würdest du bei der Kälte zuerst tun?',
     ],
   },
   'unlock-drawer': {
@@ -74,7 +74,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Der Schlüssel ist vermutlich für ein kleineres Schloss gedacht.',
       'Schau dir den Schreibtisch genauer an.',
-      'Wähle den Schlüssel aus und tippe auf den Schreibtisch.',
+      'Vergleiche das kleine Schloss mit der Größe des Schlüssels. Wie kannst du einen Gegenstand aus deinem Inventar hier ausprobieren?',
     ],
   },
   'solve-symbol-lock': {
@@ -92,7 +92,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'In der geöffneten Truhe liegt noch etwas Nützliches.',
       'Die Kurbel könnte zu einer mechanischen Vorrichtung passen.',
-      'Nimm die Kurbel auf und benutze sie am Miniaturdorf.',
+      'Suche nach einer Öffnung, in der sich die Kurbel drehen ließe. Was könnte sie dort in Bewegung setzen?',
     ],
   },
   'solve-door-lock': {
@@ -110,7 +110,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Das Zahlenschloss ist bereits geöffnet.',
       'Untersuche noch einmal die Eingangstür.',
-      'Wähle „Hütte verlassen“.',
+      'Das Schloss hält dich nicht mehr auf. Was kannst du an der Tür jetzt tun, was vorher nicht möglich war?',
     ],
   },
   'visit-mama': {
@@ -118,8 +118,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Sprich mit Mama',
     hints: [
       'Jemand in der Bäckerei könnte mehr über Winterheim wissen.',
-      'Sprich mit Mama über die Uhr und über deinen Freund.',
-      'Betritt die Weihnachtsbäckerei und frage Mama nach der Uhr und deinem Freund.',
+      'Mama kennt das Dorf besser als du und hat mitbekommen, dass heute etwas Ungewöhnliches passiert ist.',
+      'Überlege, welche deiner Fragen den Zustand des Dorfs betreffen und welche die Person, die du suchst. Könnte beides zusammenhängen?',
     ],
   },
   'visit-papa': {
@@ -127,8 +127,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Finde Papa',
     hints: [
       'Mama hat erwähnt, dass Papa die Uhr untersucht.',
-      'In der Werkstatt erklärt Papa die stehen gebliebene Uhr und das fehlende Zahnrad.',
-      'Geh in die Uhrmacherwerkstatt und sprich mit Papa über die Weihnachtsuhr und das fehlende Zahnrad.',
+      'Wo im Dorf würde jemand arbeiten, der sich mit Zahnrädern auskennt?',
+      'Was müsste jemand untersuchen können, um zu erklären, warum eine Uhr stehen bleibt?',
     ],
   },
   'identify-gear-order': {
@@ -155,7 +155,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Wer W-17 abgeholt hat, könnte wissen, wo das Paket jetzt ist.',
       'Die Meisterdetektei ist auf der Karte freigeschaltet.',
-      'Geh in die Meisterdetektei und frage den Meisterdetektiv nach Paket W-17.',
+      'Welche Information auf der Abholliste hilft dir, gezielt nach diesem Paket zu fragen?',
     ],
   },
   'investigate-evidence': {
@@ -163,8 +163,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Untersuche die Spuren',
     hints: [
       'In der Detektei liegen physische Hinweise bereit. Manche Details braucht man genauer.',
-      'Nimm die Lupe mit und schau dir das Verpackungspapier noch einmal an. Am Ermittlungsbrett hängen Fotos.',
-      'Wähle die Lupe im Inventar und tippe auf das Verpackungspapier. Schau dir außerdem den Schuhabdruck am Brett an.',
+      'Auf dem Papier sind Details, die auf den ersten Blick leicht untergehen. Auf den Fotos findest du Vergleichsmaterial.',
+      'Welche Spuren auf dem Papier kannst du aus der Nähe besser erkennen? Überlege, womit du ihre Form vergleichen könntest.',
     ],
   },
   'ask-bruder': {
@@ -173,7 +173,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Jemand war in der Nähe des Dorfplatzes, als das Paket verschwand.',
       'Dein Bruder trainiert im Fitnessstudio und beobachtet gern nebenbei.',
-      'Geh ins Fitnessstudio und frage ihn, was er am Dorfplatz gesehen hat.',
+      'Welche Lücke lassen die Gegenstände und Fotos offen, die nur jemand schließen kann, der zur richtigen Zeit dort war?',
     ],
   },
   'present-package-theory': {
@@ -199,8 +199,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Lenke den Hund ab',
     hints: [
       'Der Hund lässt seine Schätze nicht einfach so. Vielleicht hilft etwas, das er noch mehr mag.',
-      'Ein Leckerli von Mama, sein Spielzeug am Dorfplatz oder die Leine aus dem Fitnessstudio könnten ihn ablenken.',
-      'Wähle Leckerli, Spielzeug oder Leine aus und tippe auf den Hund.',
+      'Denk an Dinge, auf die dieser Hund im Dorf schon aufmerksam geworden ist.',
+      'Was würde ihn eher von seinem Versteck weglocken als der Versuch, ihm etwas wegzunehmen?',
     ],
   },
   'collect-hideout-finds': {
@@ -208,8 +208,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Untersuche die Fundstücke',
     hints: [
       'Die Decke des Hundes birgt mehr als nur Komfort.',
-      'Paket, Bilderrahmen und Schlüssel lassen sich einzeln mitnehmen.',
-      'Nimm Zahnrad W-17, das Familienfoto und den alten Schlüssel aus dem Holzlager.',
+      'Unter dem Stoff zeichnen sich mehrere unterschiedliche Formen ab.',
+      'Unterscheide zwischen dem, was du gesucht hast, und den Dingen, die du hier zufällig entdeckt hast. Könnte beides später wichtig werden?',
     ],
   },
   'bring-gear-to-papa': {
@@ -218,7 +218,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Das Zahnrad gehört in Papas Werkstatt, nicht in deine Tasche.',
       'Papa prüft Teile am liebsten selbst – und zwar persönlich.',
-      'Wähle Zahnrad W-17 aus und tippe auf Papa in der Uhrmacherwerkstatt.',
+      'Wer kann beurteilen, ob das gefundene Teil zur Uhr passt?',
     ],
   },
   'examine-family-photo': {
@@ -235,8 +235,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Zeige Papa das Foto',
     hints: [
       'Papa reagiert merkwürdig auf Dinge, die „eigentlich nicht dort sein“ sollten.',
-      'Das gravierte Foto gehört in seine Hände – zumindest kurz.',
-      'Wähle das Familienfoto aus und tippe auf Papa in der Werkstatt.',
+      'Papa könnte die Gravur anders verstehen als du.',
+      'Was würdest du jemandem zeigen, der dir erklären soll, warum dieses Bild am falschen Ort lag?',
     ],
   },
   'talk-to-schwester-photo': {
@@ -245,7 +245,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Papa hat dich nicht ohne Grund zur Schwester geschickt.',
       'Diesmal geht es nicht um Pakete.',
-      'Weitere Gespräche folgen in Kapitel 3.',
+      'Was könnte sie über das Foto wissen, das Papa dir bisher nicht erzählt hat?',
     ],
   },
   'retrieve-glass-slide': {
@@ -262,8 +262,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Schablone und Bauplan',
     hints: [
       'Die Messingschablone und der Bauplan scheinen dieselbe Form zu haben.',
-      'Lege die Schablone auf den Bauplan. Der entschlüsselte Brief verrät dir, wie du sie ausrichten musst.',
-      'Vergleiche die Spitze der Schablone mit der Richtung im Brief. Übertrage erst dann die markierten Ablageorte auf den Lieferzettel.',
+      'Im entschlüsselten Brief steht etwas zur Ausrichtung. Ohne diese Angabe lässt sich der Plan auf mehrere Arten lesen.',
+      'Welche Form in der Schablone gibt eine Richtung vor? Überlege, was sich auf dem Plan ändert, wenn sie in die falsche Richtung zeigt.',
     ],
   },
   'solve-tavern-symbol-lock': {
@@ -272,7 +272,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Für die fünf Symbolräder brauchst du eine bestimmte Reihenfolge. Vielleicht helfen dir die Unterlagen der geheimen Treffen.',
       'Der Bauplan, die Messingschablone und der Lieferzettel gehören zusammen. Der entschlüsselte Brief erklärt, wie du sie verwenden musst.',
-      'Jedes Rad steht für einen Ablageort. Lies die Reihenfolge am Bauplan ab und suche für jeden Ort das zugehörige Symbol auf dem Lieferzettel.',
+      'Der Bauplan und der Lieferzettel enthalten unterschiedliche Angaben. Welche Unterlage verrät dir die Reihenfolge und welche hilft dir, sie in Symbole zu übersetzen?',
     ],
   },
   'solve-contact-plate-puzzle': {
@@ -281,7 +281,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Achte auf die Kontaktsymbole an den Kanten der Bildplatten. Benachbarte Platten benötigen dasselbe Symbol.',
       'Beginne mit den Eckplatten. Sie besitzen zwei leere Außenkanten. Die vier Randplatten haben jeweils eine leere Außenkante.',
-      'Das Fenster gehört nach oben links, das Haus direkt daneben. Nutze diese beiden Positionen als Ausgangspunkt und ergänze die passenden Randplatten.',
+      'Suche zwei Platten, die sowohl an den oberen Rand als auch zueinander passen. Wenn mehrere Paare infrage kommen, prüfe, welche Anschlusskanten sie für die nächste Platte übrig lassen.',
     ],
   },
   'read-winterheim-message': {
@@ -289,8 +289,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Verborgene Nachricht',
     hints: [
       'Im Bildbetrachter ist etwas Neues sichtbar geworden.',
-      'Untersuche den Bildbetrachter und lies die verborgene Nachricht.',
-      'Wähle „Nachricht lesen“ und tippe danach auf „Weiter“.',
+      'Die Platten ergeben jetzt ein zusammenhängendes Bild. Was fällt dir daran auf?',
+      'Was kannst du im fertigen Bild erkennen, das auf keiner einzelnen Platte lesbar war?',
     ],
   },
   'collect-friendship-memory': {
@@ -298,8 +298,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Zweites Erinnerungsstück',
     hints: [
       'Jemand im Gasthaus könnte nach dem Lichtblitz etwas Besonderes gefunden haben.',
-      'Sprich mit dem Wirt über den merkwürdigen Fund.',
-      'Nimm die beiden kleinen Weizengläser vom Wirt entgegen.',
+      'Wer im Gasthaus könnte wissen, was kurz nach dem Blitz liegen geblieben ist?',
+      'Was könnte jemand für dich aufgehoben haben, obwohl es hier ganz alltäglich aussieht?',
     ],
   },
   'examine-friendship-engraving': {
@@ -307,8 +307,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Gravur der Weizengläser',
     hints: [
       'Am Holzsockel der Weizengläser ist eine winzige Schrift zu erahnen.',
-      'Die Lupe hilft bei Gravuren, die mit bloßem Auge kaum lesbar sind.',
-      'Wähle die Lupe und untersuche die Weizengläser.',
+      'Mit bloßem Auge kannst du die Linien sehen, aber kaum voneinander unterscheiden.',
+      'Der Holzsockel ist mehr als eine Halterung. Wie könntest du die kleinen Linien deutlicher erkennen?',
     ],
   },
   'collect-experience-memory': {
@@ -317,7 +317,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Im geheimen Vorbereitungsraum steht noch ein Schrank mit vielen Schubladen.',
       'Eine der Schubladen steht ein kleines Stück offen.',
-      'Öffne die Schublade und nimm das kleine Abenteuerbuch mit.',
+      'Woran erkennst du, welche Schublade zuletzt benutzt worden sein könnte?',
     ],
   },
   'examine-experience-engraving': {
@@ -325,8 +325,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Gravur des Abenteuerbuchs',
     hints: [
       'Auf dem Einband des Abenteuerbuchs ist eine winzige Gravur zu erkennen.',
-      'Die Lupe hilft bei Gravuren, die mit bloßem Auge kaum lesbar sind.',
-      'Wähle die Lupe und untersuche das kleine Abenteuerbuch.',
+      'Die Linien auf dem Einband sind zu fein, um sie aus normalem Abstand zu lesen.',
+      'Schau auf die Oberfläche des Einbands. Was könnte dir helfen, die winzigen Zeichen zu unterscheiden?',
     ],
   },
   'reconstruct-clock-offsets': {
@@ -362,7 +362,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Weißt du bereits, was genau den Lichtblitz ausgelöst hat?',
       'Der Besitzer eines Gegenstands muss nicht zwangsläufig derjenige sein, der ihn benutzt hat. Lassen sich die Bruchstellen vergleichen?',
-      'Vergleiche Gelegenheit, Schlüsselzugang und die physischen Spuren.',
+      'Prüfe, welche Spur den Zugang erklärt und welche die Person mit dem Unfall verbindet. Tragen deine Belege beide Schlüsse?',
     ],
   },
   'solve-emergency-release': {
@@ -387,9 +387,9 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     id: 'complete-memory-socket-dialogue',
     title: 'Zurück zum Uhrwerk',
     hints: [
-      'Die vier Erinnerungen sitzen fest. Kehre zum großen Uhrwerk zurück.',
+      'Die vier Erinnerungen sitzen fest. Vielleicht hat der Mechanismus darauf reagiert.',
       'Im Glockenturm wartet noch etwas am Mechanismus der Weihnachtsuhr.',
-      'Tippe erneut auf das große Uhrwerk im Glockenturm.',
+      'Was hat sich am Uhrwerk verändert, seit die vier Stücke eingesetzt sind?',
     ],
   },
   'examine-rhythm-mechanism': {
@@ -405,9 +405,9 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     id: 'complete-rhythm-dialogue',
     title: 'Zurück zum Uhrwerk',
     hints: [
-      'Das Taktwerk ist synchronisiert. Kehre zum Glockenturm zurück.',
+      'Das Taktwerk ist synchronisiert. Seine Impulse wirken auch außerhalb des Taktwerks.',
       'Im Glockenturm wartet noch etwas am Mechanismus.',
-      'Tippe erneut auf das große Uhrwerk im Glockenturm.',
+      'Woran könntest du erkennen, dass das wiederhergestellte Taktwerk auch den großen Mechanismus verändert hat?',
     ],
   },
   'solve-fifth-socket': {
@@ -423,9 +423,9 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     id: 'complete-fifth-socket-revelation',
     title: 'Zurück zum Uhrwerk',
     hints: [
-      'Die Einstellung am Freilauf ist bestätigt. Kehre zum Glockenturm zurück.',
+      'Die Einstellung an der fünften Fassung ist bestätigt. Jetzt lässt sich erkennen, welche Rolle die leere Fassung spielt.',
       'Im Glockenturm wartet noch ein Gespräch am Mechanismus.',
-      'Tippe erneut auf das große Uhrwerk oder die fünfte Fassung.',
+      'Was bedeutet die neue Einstellung für die Fassung, die im Unterschied zu den anderen leer bleibt?',
     ],
   },
   'start-clock-time': {
@@ -433,26 +433,26 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Zeit weiterlaufen lassen',
     hints: [
       'Die fünfte Fassung bleibt leer. Die Uhr ist bereit.',
-      'Öffne die Weihnachtsuhr und lass die Zeit weiterlaufen.',
-      'Tippe in der Weihnachtsuhr auf „Die Zeit weiterlaufen lassen“.',
+      'Die Vorbereitungen sind abgeschlossen. Was fehlt dem Mechanismus noch, um aus der letzten Minute herauszukommen?',
+      'Welche Einstellung betrifft die Zeit selbst, nachdem die Arbeit an den Fassungen und am Taktwerk erledigt ist?',
     ],
   },
   'complete-midnight-sequence': {
     id: 'complete-midnight-sequence',
     title: 'Mitternacht',
     hints: [
-      'Die Uhr hat Mitternacht erreicht. Bleib im Glockenturm.',
+      'Die Uhr hat Mitternacht erreicht. Im Turm verändert sich jetzt etwas.',
       'Im Glockenturm wartet noch der Moment der Mitternacht.',
-      'Tippe erneut auf das große Uhrwerk, falls die Sequenz unterbrochen wurde.',
+      'Woran kannst du am Uhrwerk erkennen, dass die Zeit im Glockenturm weitergelaufen ist?',
     ],
   },
   'remain-in-clock-tower': {
     id: 'remain-in-clock-tower',
     title: 'Im Glockenturm bleiben',
     hints: [
-      'Die Zeit läuft wieder. Bleib im Glockenturm.',
-      'Untersuche das restaurierte Uhrwerk und warte auf das, was als Nächstes kommt.',
-      'Verlasse den Glockenturm noch nicht.',
+      'Die Zeit läuft wieder. Was verändert sich zuerst in deiner Nähe?',
+      'Das restaurierte Uhrwerk ist der erste Ort, an dem die Veränderung sichtbar wird.',
+      'Wenn die Zeit wieder läuft, was könntest du als Erstes am restaurierten Mechanismus beobachten?',
     ],
   },
   'complete-farewell-sequence': {
@@ -460,8 +460,8 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     title: 'Abschied im Glockenturm',
     hints: [
       'Mitternacht ist da. Im Glockenturm versammeln sich alle zum Abschied.',
-      'Der Abschied läuft im Glockenturm weiter. Tippe auf Weiter.',
-      'Tippe erneut auf das große Uhrwerk, falls die Sequenz unterbrochen wurde.',
+      'Alle sind zum Abschied versammelt. Wer hat noch etwas zu sagen?',
+      'Was fehlt noch, bevor ihr aufbrechen könnt? Denk daran, warum sich alle im Turm versammelt haben.',
     ],
   },
   'leave-winterheim-with-partner': {
@@ -470,7 +470,7 @@ export const HINT_GROUPS: Record<HintGroupId, HintGroup> = {
     hints: [
       'Die Schneekugel verbindet Winterheim mit der Welt außerhalb.',
       'Auf dem Arbeitstisch im Glockenturm steht die Schneekugel.',
-      'Untersuche die Schneekugel und wähle „Winterheim verlassen“.',
+      'Was unterscheidet die Schneekugel von den anderen Gegenständen im Turm? Denk daran, was sie mit der Welt außerhalb verbindet.',
     ],
   },
 };

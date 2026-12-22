@@ -1633,6 +1633,19 @@ img {
   white-space: pre-wrap;
 }
 
+.inspection-panel > .intro-reading {
+  flex: 1 1 auto;
+}
+
+.inspection-panel .intro-reading--page-cue > pre {
+  min-height: 0;
+  font-family: inherit;
+}
+
+.game-main.game-main--letter-preview {
+  --scene-max-h: min(54dvh, calc(100dvh - 23rem));
+}
+
 .inspection-panel__actions {
   flex: 0 0 auto;
   display: grid;

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { InspectionAction } from '../game/interactions';
+import { IntroReadingText } from './IntroReadingText';
 
 type InspectionPanelProps = {
   text: string;
@@ -36,9 +37,13 @@ export function InspectionPanel({
       aria-live="polite"
       aria-label="Beschreibung"
     >
-      <div ref={textRef} className="inspection-panel__text">
-        <p className="inspection-panel__copy">{text}</p>
-      </div>
+      {action?.id === 'read-letter' ? (
+        <IntroReadingText key={text} className="inspection-panel__text inspection-panel__copy" text={text} pageCue />
+      ) : (
+        <div ref={textRef} className="inspection-panel__text">
+          <p className="inspection-panel__copy">{text}</p>
+        </div>
+      )}
       {actions.length > 0 ? (
         <div className="inspection-panel__actions">
           {actions.map((entry) => (
