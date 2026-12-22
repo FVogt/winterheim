@@ -740,7 +740,7 @@ export function GameScreen({
           clockTime={clockTime}
         />
       ) : null}
-      <main className={inspectionAction?.id === 'read-letter' ? 'game-main game-main--letter-preview' : 'game-main'}>
+      <main className="game-main">
         {!investigationActive ? (
           <SceneView
             scene={scene}

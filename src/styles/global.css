@@ -1642,8 +1642,40 @@ img {
   font-family: inherit;
 }
 
-.game-main.game-main--letter-preview {
-  --scene-max-h: min(54dvh, calc(100dvh - 23rem));
+.inspection-panel .intro-reading--page-cue .intro-reading__cue {
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.inspection-panel .intro-reading__more {
+  min-height: 1.65rem;
+  padding: 0.1rem 0.25rem;
+  border: 0;
+  background: none;
+}
+
+@media (max-height: 650px) {
+  .game-main:has(.inspection-panel--has-actions),
+  .explore-chrome:has(.inspection-panel--has-actions) {
+    gap: 0.25rem;
+  }
+
+  .inspection-panel--has-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) fit-content(48%);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.45rem;
+    padding-block: 0.3rem;
+  }
+
+  .inspection-panel--has-actions .inspection-panel__actions {
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .inspection-panel--has-actions .inspection-panel__action {
+    padding-inline: 0.55rem;
+  }
 }
 
 .inspection-panel__actions {
