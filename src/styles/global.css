@@ -1635,6 +1635,10 @@ img {
 
 .inspection-panel > .intro-reading {
   flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2rem;
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 0.3rem;
 }
 
 .inspection-panel .intro-reading--page-cue > pre {
@@ -1643,15 +1647,16 @@ img {
 }
 
 .inspection-panel .intro-reading--page-cue .intro-reading__cue {
-  justify-content: flex-start;
+  align-items: flex-end;
   padding: 0;
 }
 
 .inspection-panel .intro-reading__more {
-  min-height: 1.65rem;
-  padding: 0.1rem 0.25rem;
-  border: 0;
-  background: none;
+  width: 100%;
+  min-height: min(2.75rem, 100%);
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
 }
 
 @media (max-height: 650px) {

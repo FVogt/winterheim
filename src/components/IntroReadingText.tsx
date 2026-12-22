@@ -4,9 +4,15 @@ type IntroReadingTextProps = {
   className: string;
   text: string;
   pageCue?: boolean;
+  compactCue?: boolean;
 };
 
-export function IntroReadingText({ className, text, pageCue = false }: IntroReadingTextProps) {
+export function IntroReadingText({
+  className,
+  text,
+  pageCue = false,
+  compactCue = false,
+}: IntroReadingTextProps) {
   const textId = useId();
   const textRef = useRef<HTMLPreElement>(null);
   const [hasMore, setHasMore] = useState(false);
@@ -45,6 +51,7 @@ export function IntroReadingText({ className, text, pageCue = false }: IntroRead
             type="button"
             className="intro-reading__more"
             aria-controls={textId}
+            aria-label={compactCue ? 'Weiterlesen' : undefined}
             onClick={() => {
               const element = textRef.current;
               if (!element) return;
@@ -58,7 +65,8 @@ export function IntroReadingText({ className, text, pageCue = false }: IntroRead
               });
             }}
           >
-            {pageCue ? <><span aria-hidden="true">↓</span> Weiterlesen</> :
+            {compactCue ? <span aria-hidden="true">↓</span> :
+              pageCue ? <><span aria-hidden="true">↓</span> Weiterlesen</> :
               <>Weiterlesen <span aria-hidden="true">↓</span></>}
           </button>
         </div>

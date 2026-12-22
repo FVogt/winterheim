@@ -29,6 +29,7 @@ export function InspectionPanel({
         className="inspection-panel__text inspection-panel__copy"
         text={text}
         pageCue
+        compactCue
       />
       {actions.length > 0 ? (
         <div className="inspection-panel__actions">
