@@ -3998,6 +3998,8 @@ img {
 .completion-screen__footer {
   flex: 0 0 auto;
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   justify-content: center;
   padding-top: 0.65rem;
   border-top: 1px solid rgba(208, 175, 112, 0.2);
@@ -4019,6 +4021,11 @@ img {
 .completion-screen__menu-button:focus-visible {
   outline: 2px solid var(--color-accent-gold);
   outline-offset: 2px;
+}
+
+.completion-screen__explore-button {
+  background: var(--color-accent-gold);
+  color: #101c22;
 }
 
 /* —— GP1.1 cinematic intro —— */

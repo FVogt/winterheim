@@ -5,9 +5,10 @@ import { GameScreen } from './components/GameScreen';
 import { IntroScreen } from './components/IntroScreen';
 import { TitleScreen } from './components/TitleScreen';
 import type { MapLocationDefinition } from './data/map';
+import { isPostMidnightTravelLocked } from './data/midnight';
 import { useGameState } from './game/useGameState';
 
-type AppPhase = 'title' | 'intro' | 'game';
+type AppPhase = 'title' | 'intro' | 'game' | 'explore';
 
 function App() {
   const [phase, setPhase] = useState<AppPhase>('title');
@@ -261,9 +262,19 @@ function App() {
     return <IntroScreen onLookAround={handleLookAround} />;
   }
 
-  if (progress.flags.gameCompleted) {
+  if (progress.flags.gameCompleted && phase !== 'explore') {
     return (
-      <CompletionScreen onReturnToTitle={() => setPhase('title')} />
+      <CompletionScreen
+        onExplore={() => {
+          if (progress.sceneId === 'clock-tower') {
+            travelToMapLocation('village-square');
+          } else {
+            prepareGameEntry();
+          }
+          setPhase('explore');
+        }}
+        onReturnToTitle={() => setPhase('title')}
+      />
     );
   }
 
@@ -290,7 +301,7 @@ function App() {
         showClock={progress.flags.cabinCompleted}
         clockTime={centralClockDisplay}
         mapUnlocked={
-          progress.flags.cabinCompleted && !progress.flags.midnightReached
+          progress.flags.cabinCompleted && !isPostMidnightTravelLocked(progress.flags)
         }
         journalUnlocked={progress.flags.cabinCompleted}
         progressFlags={progress.flags}
@@ -493,7 +504,7 @@ function App() {
         }
         onReadWinterheimMessage={openWinterheimMessage}
         onContinueWinterheimMessage={continueWinterheimMessage}
-        onOpenHelp={openHints}
+        onOpenHelp={phase === 'explore' ? () => setPhase('game') : openHints}
         onRevealNextHint={revealNextHint}
         onResetProgress={resetProgress}
         onEvaluateTheoryConfrontation={evaluateTheoryConfrontation}

@@ -656,6 +656,10 @@ export function hasCompletedChapter1MamaTopics(flags: ProgressFlags): boolean {
 }
 
 export function getJournalObjective(flags: ProgressFlags): string {
+  if (flags.gameCompleted) {
+    return '';
+  }
+
   if (!hasCompletedChapter1MamaTopics(flags)) {
     if (!flags.mamaIntroCompleted) {
       return 'Besuche Mama in der Weihnachtsbäckerei.';
@@ -676,10 +680,6 @@ export function getJournalObjective(flags: ProgressFlags): string {
     if (flags.chapter2TransitionSeen) {
       if (flags.chapter3TransitionSeen) {
         if (flags.chapter4TransitionSeen) {
-          if (flags.gameCompleted) {
-            return '';
-          }
-
           if (flags.farewellCompleted) {
             return 'Verlasse Winterheim gemeinsam mit deinem Schatz.';
           }

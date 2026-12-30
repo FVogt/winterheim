@@ -58,7 +58,7 @@ export function isMidnightSequencePending(
   );
 }
 
-/** Regular travel to other locations is locked once midnight is reached. */
+/** Keep the player in the tower during the finale. */
 export function isPostMidnightTravelLocked(flags: ProgressFlags): boolean {
-  return flags.midnightReached;
+  return flags.midnightReached && !flags.gameCompleted;
 }

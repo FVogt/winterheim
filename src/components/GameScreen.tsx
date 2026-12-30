@@ -793,6 +793,7 @@ export function GameScreen({
           journalUnlocked={journalUnlocked}
           inventoryUnlocked
           onOpenHelp={onOpenHelp}
+          showChestCode={progressFlags.gameCompleted}
           onOpenMap={onOpenMap}
           onOpenJournal={onOpenJournal}
           onOpenInventory={onOpenInventory}

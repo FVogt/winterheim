@@ -9,6 +9,7 @@ type BottomNavProps = {
   mapUnlocked?: boolean;
   journalUnlocked?: boolean;
   inventoryUnlocked?: boolean;
+  showChestCode?: boolean;
   onOpenHelp?: () => void;
   onOpenMap?: () => void;
   onOpenJournal?: () => void;
@@ -121,6 +122,7 @@ export function BottomNav({
   mapUnlocked = false,
   journalUnlocked = false,
   inventoryUnlocked = true,
+  showChestCode = false,
   onOpenHelp,
   onOpenMap,
   onOpenJournal,
@@ -140,7 +142,7 @@ export function BottomNav({
       icon: 'inventory',
     },
     { id: 'notes', label: 'Notizen', enabled: journalUnlocked, icon: 'notes' },
-    { id: 'help', label: 'Hilfe', enabled: true, icon: 'lightbulb' },
+    { id: 'help', label: showChestCode ? 'Truhencode' : 'Hilfe', enabled: true, icon: showChestCode ? undefined : 'lightbulb' },
   ];
 
   return (

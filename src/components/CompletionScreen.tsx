@@ -2,10 +2,11 @@ import { getChestCodeDisplay } from '../data/chestCode';
 import { SNOW_GLOBE_IMAGE_SRC } from '../data/items';
 
 type CompletionScreenProps = {
+  onExplore: () => void;
   onReturnToTitle: () => void;
 };
 
-export function CompletionScreen({ onReturnToTitle }: CompletionScreenProps) {
+export function CompletionScreen({ onExplore, onReturnToTitle }: CompletionScreenProps) {
   const chestCode = getChestCodeDisplay();
 
   return (
@@ -63,6 +64,13 @@ export function CompletionScreen({ onReturnToTitle }: CompletionScreenProps) {
         </div>
 
         <div className="completion-screen__footer">
+          <button
+            type="button"
+            className="completion-screen__menu-button completion-screen__explore-button"
+            onClick={onExplore}
+          >
+            Umschauen
+          </button>
           <button
             type="button"
             className="completion-screen__menu-button"
